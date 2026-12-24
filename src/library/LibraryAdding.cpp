@@ -74,7 +74,7 @@ void takeTags (Track& track, analysis::TagData&& tags)
 }
 
 /** The known track with what the other library adds to it, or nothing if that is nothing. */
-std::optional<Entry> withMore (const Entry& known, Track given)
+std::optional<Entry> withMore (const Entry& known, Track given, bool isThere)
 {
     auto track = std::make_shared<Track> (*known.track);
     given.analysis = track->analysis;
@@ -82,7 +82,9 @@ std::optional<Entry> withMore (const Entry& known, Track given)
 
     // Cues that were set here are right already, and must not move with the other program's grid.
     const auto areOurOwn = ! track->cues.empty() && ! track->fileGrid.isValid();
-    if (! fillIn (*track, given)) return {};
+    const auto isBack = isThere && track->isMissing && pathKey (track->path) == pathKey (given.path);
+    if (isBack) track->isMissing = false;
+    if (! fillIn (*track, given) && ! isBack) return {};
     const auto areAligned = known.cuesAreAligned || areOurOwn || track->analysis != nullptr;
     return Entry (std::move (track), areAligned);
 }
@@ -161,6 +163,7 @@ ImportReport Library::add (const std::vector<std::string>& paths, const std::fun
             if (! found.empty() && ! byName) byName.emplace (impl->catalog);
 
             Batch batch;
+            int added = 0, updated = 0;
             for (auto& track : found)
             {
                 const auto* known = impl->catalog.findPath (track->path);
@@ -173,23 +176,23 @@ ImportReport Library::add (const std::vector<std::string>& paths, const std::fun
                     back->path = track->path;
                     back->isMissing = false;
                     batch.tracks.push_back (Entry (std::move (back), known->cuesAreAligned));
-                    ++report.updated;
+                    ++updated;
                 }
                 else
                 {
                     track->addedAt = secondsNow();
                     batch.tracks.push_back (Entry (track));
-                    ++report.added;
+                    ++added;
                 }
             }
 
-            const auto numChanged = batch.tracks.size();
             if (auto done = impl->commit (std::move (batch), &change); ! done)
             {
                 addProblem (report, done.error().message);
-                report.added = std::max (0, report.added - (int) numChanged);
-                wasStopped = true;
+                break;
             }
+            report.added += added;
+            report.updated += updated;
         }
         if (wasStopped) break;
     }
@@ -198,7 +201,8 @@ ImportReport Library::add (const std::vector<std::string>& paths, const std::fun
     if (changed.empty()) return report;
     {
         const std::scoped_lock lock (impl->writing);
-        change.what = "added " + std::to_string (report.added) + (report.added == 1 ? " track" : " tracks");
+        const auto count = report.added > 0 ? report.added : report.updated;
+        change.what = (report.added > 0 ? "added " : "found again ") + std::to_string (count) + (count == 1 ? " track" : " tracks");
         impl->remember (std::move (change));
     }
     impl->notify (changed);
@@ -238,6 +242,7 @@ ImportReport Library::merge (const Collection& collection, const std::function<b
 
         const std::scoped_lock lock (impl->writing);
         Batch batch;
+        ImportReport part;
         std::unordered_map<std::string, std::vector<std::size_t>> newOnes;     // by path; the same file can be listed twice
 
         for (auto i = start; i < end; ++i)
@@ -255,10 +260,10 @@ ImportReport Library::merge (const Collection& collection, const std::function<b
             {
                 ids[i] = known->track->id;
                 const auto isInBatch = std::any_of (batch.tracks.begin(), batch.tracks.end(), [&] (auto& e) { return e.track->id == ids[i]; });
-                auto entry = isInBatch ? std::nullopt : withMore (*known, given);
+                auto entry = isInBatch ? std::nullopt : withMore (*known, given, isThere[i]);
                 if (! entry) continue;
                 batch.tracks.push_back (std::move (*entry));
-                ++report.updated;
+                ++part.updated;
                 continue;
             }
 
@@ -277,15 +282,19 @@ ImportReport Library::merge (const Collection& collection, const std::function<b
             if (track->addedAt == 0) track->addedAt = secondsNow();
             nameAfterFile (*track);
             batch.tracks.push_back (Entry (std::move (track)));
-            ++report.added;
-            if (! isThere[i]) ++report.missing;
+            ++part.added;
+            if (! isThere[i]) ++part.missing;
         }
 
         if (auto done = impl->commit (std::move (batch), &change); ! done)
         {
             addProblem (report, done.error().message);
-            return report;
+            wasStopped = true;
+            break;
         }
+        report.added += part.added;
+        report.updated += part.updated;
+        report.missing += part.missing;
         for (auto& [path, places] : newOnes)
             if (const auto* entry = impl->catalog.findPath (collection.tracks[places[0]].path))
                 for (const auto i : places) ids[i] = entry->track->id;

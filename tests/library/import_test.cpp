@@ -99,6 +99,12 @@ TEST_CASE ("Playlists from rekordbox keep their folders, order and repetitions")
     CHECK (library->search ({ "crate='rekordbox/gigs/friday'" }).total == 2);
     CHECK (library->search ({ "crate='by place'" }).total == 1);
 
+    // A file that has turned up in the meantime isn't missing any more.
+    CHECK (library->search ({ "missing=yes" }).total == 1);
+    folder.write ("music/gone.mp3");
+    CHECK (importRekordboxXml (*library, xml).updated == 1);
+    CHECK (library->search ({ "missing=yes" }).total == 0);
+
     // What a person changes here stays when the same file is imported again.
     auto edited = *t;
     edited.title = "Mine";

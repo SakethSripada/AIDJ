@@ -106,6 +106,8 @@ TEST_CASE ("A file that was moved is found again, with everything known about it
         CHECK (report.updated == 1);
         CHECK (library->find (edited.id)->path == folder / "new/song.mp3");
         CHECK (library->find (edited.id)->rating == 4);
+        CHECK (library->undo() == "found again 1 track");
+        CHECK (library->find (edited.id)->path == folder / "old/song.mp3");
     }
 }
 
