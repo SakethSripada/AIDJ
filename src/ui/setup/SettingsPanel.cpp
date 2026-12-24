@@ -2,6 +2,7 @@
 #include "ui/setup/AboutPage.h"
 #include "ui/setup/AgentsPage.h"
 #include "ui/setup/AudioPage.h"
+#include "ui/setup/KeysPage.h"
 #include "ui/setup/LibraryPage.h"
 #include "ui/setup/RecordingPage.h"
 #include "ui/setup/StemsPage.h"
@@ -16,6 +17,7 @@ SettingsPanel::SettingsPanel (SetupHost& host, std::unique_ptr<SetupPage> contro
     entries.push_back ({ Tab::audio, "Audio", std::make_unique<AudioPage> (host) });
     entries.push_back ({ Tab::library, "Library", std::make_unique<LibraryPage> (host) });
     if (controllers != nullptr) entries.push_back ({ Tab::controllers, "Controllers", std::move (controllers) });
+    entries.push_back ({ Tab::keys, "Keys", std::make_unique<KeysPage> (host) });
     entries.push_back ({ Tab::agents, "Agents", std::make_unique<AgentsPage> (host) });
     entries.push_back ({ Tab::recording, "Recording", std::make_unique<RecordingPage> (host) });
     entries.push_back ({ Tab::stems, "Stems", std::make_unique<StemsPage> (host) });

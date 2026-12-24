@@ -73,7 +73,7 @@ TEST_CASE ("The cue is never mixed into the master of a card with two outputs", 
 
 TEST_CASE ("Music waits for a card that was unplugged, and never moves to the laptop", "[devices]")
 {
-    Desk desk ({ speakers(), interface() });
+    Desk desk ({ speakers(), usbCard() });
     devices::CardSettings s;
     s.output = "Interface";
     REQUIRE (desk.card->open (s));
@@ -99,7 +99,7 @@ TEST_CASE ("Music waits for a card that was unplugged, and never moves to the la
 
 TEST_CASE ("The card that the system uses is followed while the old one is there, and not when it was pulled out", "[devices]")
 {
-    Desk desk ({ speakers(), interface() });
+    Desk desk ({ speakers(), usbCard() });
     desk.type->usual = "Interface";
     REQUIRE (desk.card->open ({}));
     CHECK (desk.card->status().name == "Interface");
@@ -118,7 +118,7 @@ TEST_CASE ("The card that the system uses is followed while the old one is there
 
 TEST_CASE ("A card that stops asking for sound counts as lost, and is opened again", "[devices]")
 {
-    Desk desk ({ interface() });
+    Desk desk ({ usbCard() });
     REQUIRE (desk.card->open ({}));
     auto& card = desk.at ("Interface");
     card.run (5);

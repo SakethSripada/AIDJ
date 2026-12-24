@@ -61,6 +61,7 @@ int main (int argc, char* argv[])
         show (Tab::audio, "audio");
         show (Tab::library, "library");
         show (Tab::controllers, "controllers");
+        show (Tab::keys, "keys");
         show (Tab::agents, "agents");
         show (Tab::recording, "recording");
         show (Tab::stems, "stems");
