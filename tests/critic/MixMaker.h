@@ -35,7 +35,8 @@ AuditionRequest requestFor (const MixSketch& sketch, const Music& music, double 
     plan.items = { a, b };
 
     plan::Mix mix;
-    mix.id = request.mix = 3;
+    mix.id = 3;
+    request.spot = 3;
     mix.from = 1;
     mix.to = 2;
     mix.atBar = sketch.at;

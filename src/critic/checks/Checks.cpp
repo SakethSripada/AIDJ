@@ -95,11 +95,16 @@ void removeConsequences (std::vector<Judged>& all)
 
 std::vector<Judged> judge (const Evidence& e)
 {
+    using Check = Judgment (*) (const Evidence&);
+    const std::vector<Check> forMixes { beatOffset, downbeatOffset, phraseOffset, stretch, tooLong, vocalClash, voiceCut, bassClash, bassGap, keyClash, mud,
+                                        loudnessStep, energyHole, silence, clipping, cutTail };
+    const std::vector<Check> forLayers { beatOffset, downbeatOffset, stretch, vocalClash, voiceCut, bassClash, keyClash, mud, balance, clipping };
+
     std::vector<Judged> all;
-    for (const auto check : { beatOffset, downbeatOffset, phraseOffset, stretch, tooLong, vocalClash, voiceCut, bassClash, bassGap, keyClash, mud,
-                              loudnessStep, energyHole, silence, clipping, cutTail })
+    for (const auto check : e.scene.isLayer() ? forLayers : forMixes)
         if (auto j = check (e))
         {
+            if (e.scene.isLayer() && j->finding.level != Finding::Level::fine) j->finding.advice = layerAdvice (e, j->finding);
             const auto& intended = e.scene.mix.intended;
             j->finding.isIntended = std::find (intended.begin(), intended.end(), j->finding.id) != intended.end();
             j->finding.startBar = std::round (j->finding.startBar * 4) / 4;

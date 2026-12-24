@@ -23,9 +23,18 @@ struct Finding
     bool isIntended = false;
 };
 
+/** What to listen to: a mix, or a layer and the item under it. */
+struct Spot
+{
+    int mix = 0, layer = 0;
+
+    constexpr Spot (int mixId = 0, int layerId = 0) : mix (mixId), layer (layerId) {}
+    explicit operator bool() const              { return mix != 0 || layer != 0; }
+};
+
 struct Report
 {
-    int mix = 0;
+    int mix = 0;                                // 0 for a layer
     std::vector<Finding> findings;              // worst first; those that are fine are there too
     float score = 0;                            // 0 to 100, only for ranking versions of one mix
     std::vector<float> energyPerBar;            // 1 to 10, as rendered
@@ -35,7 +44,7 @@ struct Report
 struct AuditionRequest
 {
     plan::SetPlan plan;
-    int mix = 0;
+    Spot spot;
     double barsAround = 8;
     bool keepAudio = false;
 };
@@ -45,7 +54,7 @@ struct Audition
     Report report;
     engine::RenderResult audio;                 // empty unless kept
     std::shared_ptr<const plan::Timeline> timeline;
-    double firstBar = 0;                        // of the audio, in bars of the mix; negative before it
+    double firstBar = 0;                        // of the audio, in bars of the mix or layer; negative before it
 };
 
 struct Sources

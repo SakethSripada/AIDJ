@@ -178,7 +178,7 @@ struct Session::Impl
     std::atomic<int> auditions { 0 };
     bool isListening = false;
     void listenAhead();
-    Result<critic::Audition> audition (int mix, const std::string& script, bool keepAudio, const std::function<bool (double)>&);
+    Result<critic::Audition> audition (critic::Spot spot, const std::string& script, bool keepAudio, const std::function<bool (double)>&);
     Result<std::vector<Suggestion>> suggest (int from, TrackId to, const std::string& wish, int count, const std::function<bool (double)>&);
 
     // Jobs (Jobs.cpp, Work.cpp) -----------------------------------------------------------------------

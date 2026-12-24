@@ -114,9 +114,9 @@ Json makeDefinitions()
               Json::array ({ "from" })),
 
         tool ("audition", Kind::reads, Loading::always,
-              "Render a mix offline, faster than realtime, and critique it: beat offset, vocal and bass overlap, key clash, loudness and energy, clicks. "
+              "Render a mix or a layer offline, faster than realtime, and critique it: beat offset, vocal and bass overlap, key clash, loudness and energy, clicks. "
               "The room hears nothing. Give scripts to compare alternatives in one call.",
-              { { "what", text ("x8, or i8 for the mix out of i8, or p3 for the mixes of a proposal") },
+              { { "what", text ("x8, or i8 for the mix out of i8, l3 for a layer over its item, or p3 for all that a proposal changes") },
                 { "scripts", { { "type", "array" }, { "maxItems", 4 }, { "items", { { "type", "string" } } },
                                { "description", "Alternative edits, each tried on a copy of the plan" } } },
                 { "picture", { { "type", "boolean" }, { "description", "Both tracks, their stems, the lanes and the problems on one image. Default true for one version, false for several" } } } },

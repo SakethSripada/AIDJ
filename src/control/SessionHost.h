@@ -49,7 +49,7 @@ public:
     int exportSet (std::string file, const session::Actor& a) override              { return session->exportSet (std::move (file), a); }
     void cancelJob (int id) override                                { session->cancelJob (id); }
 
-    Result<critic::Audition> audition (int mix, const std::string& script, const KeepGoing& k) override { return session->audition (mix, script, false, k); }
+    Result<critic::Audition> audition (critic::Spot spot, const std::string& script, const KeepGoing& k) override { return session->audition (spot, script, false, k); }
     Result<std::vector<session::Session::Suggestion>> suggest (int item, TrackId to, const std::string& wish, int count, const KeepGoing& k) override
     {
         return session->suggest (item, to, wish, count, k);

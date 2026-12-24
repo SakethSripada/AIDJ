@@ -20,3 +20,7 @@ foreach(target aidj_host aidj-headless aidj-command)
         target_compile_options(${target} PRIVATE -Wall -Wextra -Wshadow -Wno-sign-conversion)
     endif()
 endforeach()
+
+add_custom_command(TARGET aidj-headless POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory ${PROJECT_SOURCE_DIR}/assets/samples $<TARGET_FILE_DIR:aidj-headless>/Samples
+    VERBATIM)

@@ -56,6 +56,48 @@ TEST_CASE ("a clean mix has no findings", "[critic]")
     }
 }
 
+TEST_CASE ("a layer is judged together with what lies under it", "[critic]")
+{
+    const Band band ({ { .name = "a", .bpm = 125 }, { .name = "b", .bpm = 126, .root = 4 }, { .name = "c", .bpm = 126, .root = 1 } });
+    const auto layered = [&] (const char* track, StemMask stems, float gain)
+    {
+        auto request = requestFor (drops(), band, around);
+        plan::Layer layer;
+        layer.id = 9;
+        layer.over = 1;
+        layer.atBar = 16;
+        layer.track = band.id (track);
+        layer.inBar = 16;
+        layer.bars = 8;
+        layer.stems = stems;
+        layer.gainDb = gain;
+        request.plan.layers = { layer };
+        request.plan.nextId = 10;
+        request.spot = Spot { 0, 9 };
+        const auto heard = audition (request, band.sources());
+        INFO ((heard ? std::string() : heard.error().message));
+        REQUIRE (heard);
+        CHECK (heard->report.mix == 0);
+        CHECK (heard->report.energyPerBar.size() == 16);
+        return heard->report;
+    };
+
+    const auto whole = layered ("b", allStems, 0);
+    INFO (problems (whole));
+    CHECK (levelOf (whole, "bass clash") == Finding::Level::fault);
+    CHECK (find (whole, "bass clash")->advice.find ("l9.low") != std::string::npos);
+    CHECK (find (whole, "phrase offset") == nullptr);
+
+    const auto faint = layered ("b", allStems, -24);
+    REQUIRE (find (faint, "balance") != nullptr);
+    CHECK (find (faint, "balance")->level != Finding::Level::fine);
+    CHECK (find (faint, "balance")->advice.find ("l9.gain = -") != std::string::npos);
+
+    auto nobody = requestFor (drops(), band, around);
+    nobody.spot = Spot { 0, 9 };
+    CHECK (audition (nobody, band.sources()).error().message == "there is no layer l9");
+}
+
 TEST_CASE ("beats that don't meet are heard, whatever the grids say", "[critic]")
 {
     for (const double error : { 0.030, -0.045 })
@@ -249,9 +291,9 @@ TEST_CASE ("an audition can be stopped, keeps its sound, and says what it lacks"
     const auto stopped = audition (request, band.sources(), [] (double) { return false; });
     CHECK_FALSE (stopped);
 
-    request.mix = 9;
+    request.spot = 9;
     CHECK (audition (request, band.sources()).error().message == "there is no mix x9");
-    request.mix = 3;
+    request.spot = 3;
     const Sources mute { band, [] (TrackId) { return AssetRef(); }, {} };
     CHECK (audition (request, mute).error().message == "the sound of t1 can't be loaded");
 }

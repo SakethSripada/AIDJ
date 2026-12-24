@@ -24,7 +24,7 @@ struct Place
 };
 }
 
-Result<critic::Audition> Session::Impl::audition (int mix, const std::string& script, bool keepAudio, const std::function<bool (double)>& keepGoing)
+Result<critic::Audition> Session::Impl::audition (critic::Spot spot, const std::string& script, bool keepAudio, const std::function<bool (double)>& keepGoing)
 {
     const Place place (auditions);
     if (! place.isFree) return Error { "two auditions are running already; try again when one is done" };
@@ -45,16 +45,17 @@ Result<critic::Audition> Session::Impl::audition (int mix, const std::string& sc
     }
 
     // With a script but no mix, it is about the mix that the script changes.
-    if (mix == 0)
-        for (auto& m : request.plan.mixes) if (const auto* old = current->mix (m.id); old == nullptr || ! (*old == m)) { mix = m.id; break; }
-    if (request.plan.mix (mix) == nullptr) return Error { mix == 0 ? "say which mix to listen to" : "there is no " + refOf ('x', mix) };
+    if (! spot)
+        for (auto& m : request.plan.mixes) if (const auto* old = current->mix (m.id); old == nullptr || ! (*old == m)) { spot = m.id; break; }
+    if (! spot) return Error { "say which mix to listen to" };
 
-    request.mix = mix;
+    request.spot = spot;
     request.keepAudio = keepAudio;
     auto heard = critic::audition (request, sources(), [&] (double part) { return ! isClosing && (! keepGoing || keepGoing (part)); });
 
-    if (heard && script.empty())
+    if (heard && script.empty() && spot.mix != 0)
     {
+        const int mix = spot.mix;
         const Change change (*this);
         const auto isSame = [&] (int item) { const auto *a = current->item (item), *b = now.plan->item (item); return a != nullptr && b != nullptr && *a == *b; };
         const auto *before = current->mix (mix), *after = now.plan->mix (mix);

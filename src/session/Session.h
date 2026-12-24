@@ -182,7 +182,7 @@ public:
     void setOpenFolders (std::vector<std::string>);
 
     /** Renders and judges mixes of the plan, or of other versions of it. Blocks, so call it from a worker. */
-    Result<critic::Audition> audition (int mix, const std::string& script = {}, bool keepAudio = false,
+    Result<critic::Audition> audition (critic::Spot spot, const std::string& script = {}, bool keepAudio = false,
                                        const std::function<bool (double)>& keepGoing = {});
     /** Tries positions, lengths and styles from an item to a track, or to whatever fits, and returns the best as scripts. */
     struct Suggestion { std::string script, text; float score = 0; };

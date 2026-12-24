@@ -9,6 +9,49 @@ namespace aidj::critic
 {
 namespace
 {
+struct Subject
+{
+    plan::Mix mix;
+    std::optional<plan::Item> layer;
+    plan::Timeline::MixPlace place;
+};
+
+Result<Subject> subjectOf (const plan::SetPlan& plan, const plan::Timeline& timeline, Spot spot)
+{
+    if (spot.layer == 0)
+    {
+        const auto name = "x" + std::to_string (spot.mix);
+        const auto *mix = plan.mix (spot.mix);
+        if (mix == nullptr) return Error { "there is no mix " + name };
+        const auto* place = timeline.findMix (spot.mix);
+        if (place == nullptr) return Error { name + " isn't heard in this plan" };
+        return Subject { *mix, {}, *place };
+    }
+
+    const auto name = "l" + std::to_string (spot.layer);
+    const auto* layer = plan.layer (spot.layer);
+    if (layer == nullptr) return Error { "there is no layer " + name };
+    const auto* place = timeline.find (spot.layer);
+    if (place == nullptr || place->endBeat <= place->startBeat) return Error { name + " isn't heard in this plan" };
+
+    Subject s;
+    s.mix.id = s.mix.to = layer->id;
+    s.mix.from = layer->over;
+    s.mix.atBar = layer->atBar;
+    s.mix.inBar = layer->inBar;
+    s.mix.bars = (place->endBeat - place->startBeat) / 4;
+    s.mix.switchBar = 0;
+    s.layer.emplace();
+    s.layer->id = layer->id;
+    s.layer->track = layer->track;
+    s.layer->inBar = layer->inBar;
+    s.layer->semitones = layer->semitones;
+    s.layer->gainDb = layer->gainDb;
+    s.layer->tempoRatio = layer->tempoRatio;
+    s.place = { layer->id, place->startBeat, place->startBeat, place->endBeat, place->start, place->start, place->end };
+    return s;
+}
+
 /** The bars to render, counted from the start of the mix. */
 struct Window { double firstBar, lastBar; };
 
@@ -20,10 +63,10 @@ Window windowFor (const plan::Timeline& timeline, const plan::Timeline::MixPlace
     return { -std::min (before, wanted), std::ceil ((mix.endBeat - mix.startBeat) / 4 - 1.0e-6) + std::min (after, wanted) };
 }
 
-Result<Side> sideOf (const plan::SetPlan& plan, int id, const plan::Compiled& compiled, const engine::RenderResult& sound, const TrackSource& tracks, AssetRef asset)
+Result<Side> sideOf (const plan::Item* item, int id, const plan::Compiled& compiled, const engine::RenderResult& sound, const TrackSource& tracks, AssetRef asset)
 {
     Side side;
-    side.item = plan.item (id);
+    side.item = item;
     side.place = compiled.timeline->find (id);
     if (side.item == nullptr || side.place == nullptr) return Error { "i" + std::to_string (id) + " isn't in the plan" };
     side.track = tracks.find (side.item->track);
@@ -81,21 +124,18 @@ float Scene::effect (const Side& side, engine::Fx fx, double beat) const        
 Result<std::unique_ptr<Scene>> renderScene (const AuditionRequest& request, const Sources& sources, const std::function<bool (double)>& keepGoing)
 {
     const auto& plan = request.plan;
-    const auto* mix = plan.mix (request.mix);
-    const auto name = "x" + std::to_string (request.mix);
-    if (mix == nullptr) return Error { "there is no mix " + name };
-
     // Where everything is doesn't depend on sound, so only what is heard here has to be loaded.
     const auto layout = plan::compile (plan, sources.tracks, {});
     if (! layout) return layout.error();
-    const auto* place = layout->timeline->findMix (request.mix);
-    if (place == nullptr) return Error { name + " isn't heard in this plan" };
+    auto subject = subjectOf (plan, *layout->timeline, request.spot);
+    if (! subject) return subject.error();
+    const auto place = subject->place;
 
     constexpr double preRoll = 8;
-    const auto window = windowFor (*layout->timeline, *place, request.barsAround);
+    const auto window = windowFor (*layout->timeline, place, request.barsAround);
     const auto& tempo = layout->timeline->tempo;
-    const auto from = (Frame) std::llround (tempo.frameAt (place->startBeat + window.firstBar * 4));
-    const auto to = (Frame) std::llround (tempo.frameAt (place->startBeat + window.lastBar * 4));
+    const auto from = (Frame) std::llround (tempo.frameAt (place.startBeat + window.firstBar * 4));
+    const auto to = (Frame) std::llround (tempo.frameAt (place.startBeat + window.lastBar * 4));
 
     std::map<TrackId, AssetRef> sounds, played;
     std::map<TrackId, bool> needsStems;
@@ -126,18 +166,22 @@ Result<std::unique_ptr<Scene>> renderScene (const AuditionRequest& request, cons
     render.preRollSeconds = preRoll;
 
     const auto progress = [&] (double part) { return ! keepGoing || keepGoing (0.9 * part); };
-    auto scene = std::unique_ptr<Scene> (new Scene { plan, *mix, std::move (*compiled), engine::render (render, progress), {}, {} });
+    auto scene = std::unique_ptr<Scene> (new Scene { plan, std::move (subject->mix), std::move (subject->layer), std::move (*compiled), engine::render (render, progress), {}, {} });
     if (scene->sound.wasCanceled) return Error { "canceled" };
 
-    const auto out = sideOf (plan, mix->from, scene->compiled, scene->sound, sources.tracks, sounds[plan.item (mix->from)->track]);
+    const auto side = [&] (int id) -> Result<Side>
+    {
+        const auto* item = scene->layer && scene->layer->id == id ? &*scene->layer : plan.item (id);
+        return sideOf (item, id, scene->compiled, scene->sound, sources.tracks, item != nullptr ? sounds[item->track] : nullptr);
+    };
+    const auto out = side (scene->mix.from), in = side (scene->mix.to);
     if (! out) return out.error();
-    const auto in = sideOf (plan, mix->to, scene->compiled, scene->sound, sources.tracks, sounds[plan.item (mix->to)->track]);
     if (! in) return in.error();
     scene->out = *out;
     scene->in = *in;
-    scene->start = place->startBeat;
-    scene->change = place->switchBeat - place->startBeat;
-    scene->end = place->endBeat - place->startBeat;
+    scene->start = place.startBeat;
+    scene->change = place.switchBeat - place.startBeat;
+    scene->end = place.endBeat - place.startBeat;
     scene->firstBeat = (int) std::lround (window.firstBar * 4);
     scene->beats = (int) std::lround ((window.lastBar - window.firstBar) * 4);
     return scene;

@@ -10,7 +10,7 @@ using namespace plan;
 
 namespace
 {
-std::string gainText (float gain)       { return gain == 0 ? "" : " gain" + std::string (gain > 0 ? "" : "-") + printDecibels (gain > 0 ? gain : -gain); }
+std::string gainText (float gain)       { return gain == 0 ? "" : " gain" + printDecibels (gain); }
 std::string keyText (int semitones)     { return semitones == 0 ? "" : " key" + std::string (semitones > 0 ? "+" : "") + std::to_string (semitones); }
 std::string ratioText (double ratio)    { return ratio == 1 ? "" : ratio > 1 ? " beats=double" : " beats=half"; }
 

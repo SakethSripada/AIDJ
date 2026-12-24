@@ -4,6 +4,7 @@
 #include "control/script/Values.h"
 #include "control/tools/Tool.h"
 #include "dsp/core/Numbers.h"
+#include "plan/Song.h"
 #include "plan/Styles.h"
 #include <algorithm>
 #include <cmath>
@@ -199,7 +200,13 @@ private:
                     add (70, stops[j].ref() + " and " + stops[i].ref() + " are the same track");
                     break;
                 }
-                if (i - j <= 4 && stops[i].track != nullptr && stops[j].track != nullptr && ! stops[i].track->artist.empty()
+                if (stops[i].track == nullptr || stops[j].track == nullptr) continue;
+                if (const auto song = plan::songOf (*stops[i].track); i - j <= 12 && ! song.empty() && song == plan::songOf (*stops[j].track))
+                {
+                    add (i - j == 1 ? 60 : 50, stops[j].ref() + " and " + stops[i].ref() + " are versions of the same song");
+                    break;
+                }
+                if (i - j <= 4 && ! stops[i].track->artist.empty()
                       && dsp::lowerCase (stops[i].track->artist) == dsp::lowerCase (stops[j].track->artist))
                 {
                     add (30, stops[j].ref() + " and " + stops[i].ref() + " are both by " + foreign (stops[i].track->artist, 40));

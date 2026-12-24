@@ -5,6 +5,7 @@
 #include "control/script/Values.h"
 #include "control/tools/Tool.h"
 #include "dsp/core/Numbers.h"
+#include "plan/Notation.h"
 #include <algorithm>
 #include <cmath>
 
@@ -20,17 +21,26 @@ struct Version
 {
     std::string name, script;
     plan::SetPlan plan;
-    int mix = 0;
+    critic::Spot spot;
     std::optional<critic::Audition> heard {};
     std::string problem {};
 };
 
-/** Which mix of a plan 'x8' or 'i8' means. After a script x8 may be another one, but i8 stays what it was. */
-int mixNamed (const plan::SetPlan& plan, const std::string& what)
+/** Which mix of a plan 'x8' or 'i8' means, or which layer 'l3' is. After a script x8 may be another one, but i8 stays what it was. */
+critic::Spot spotNamed (const plan::SetPlan& plan, const std::string& what)
 {
+    if (const auto id = (int) refNumber (what, 'l'); plan.layer (id) != nullptr) return { 0, id };
     if (const auto id = (int) refNumber (what, 'x'); plan.mix (id) != nullptr) return id;
     const auto* out = plan.mixOutOf ((int) refNumber (what, 'i'));
     return out != nullptr ? out->id : 0;
+}
+
+std::string nameOf (critic::Spot spot)      { return spot.layer != 0 ? refOf ('l', spot.layer) : refOf ('x', spot.mix); }
+
+std::string lineOf (const Version& v)
+{
+    if (const auto* layer = v.plan.layer (v.spot.layer)) return refOf ('l', layer->id) + " t" + std::to_string (layer->track) + " over " + refOf ('i', layer->over) + "@" + plan::printBar (layer->atBar);
+    return mixLine (*v.plan.mix (v.spot.mix));
 }
 
 std::string levelText (const Finding& f)
@@ -132,15 +142,20 @@ ToolReply auditionTool (const Call& c)
             const auto* old = current.mix (m.id);
             if ((old == nullptr || ! (*old == m) || isOther (m.from) || isOther (m.to)) && versions.size() < 4) versions.push_back ({ refOf ('x', m.id), proposal->script, next, m.id });
         }
-        if (versions.empty()) return Error { what + " changes nothing around a mix, so there is nothing to listen to" };
+        for (auto& l : next.layers)
+        {
+            const auto* old = current.layer (l.id);
+            if ((old == nullptr || ! (*old == l)) && versions.size() < 4) versions.push_back ({ refOf ('l', l.id), proposal->script, next, { 0, l.id } });
+        }
+        if (versions.empty()) return Error { what + " changes no mix or layer, so there is nothing to listen to" };
     }
     else
     {
-        if (refNumber (what, 'x') == 0 && refNumber (what, 'i') == 0) return Error { "what must be a mix x8, the item i8 that it leaves, or a proposal p3" };
+        if (refNumber (what, 'x') == 0 && refNumber (what, 'i') == 0 && refNumber (what, 'l') == 0) return Error { "what must be a mix x8, the item i8 that it leaves, a layer l3, or a proposal p3" };
         const auto scripts = c.arguments.value ("scripts", mcp::Json::array());
 
-        if (const auto id = mixNamed (current, what); id != 0) versions.push_back ({ scripts.empty() ? refOf ('x', id) : "now", "", current, id });
-        else if (scripts.empty()) return Error { "there is no mix " + foreign (what, 20) + "; plan shows them" };
+        if (const auto spot = spotNamed (current, what)) versions.push_back ({ scripts.empty() ? nameOf (spot) : "now", "", current, spot });
+        else if (scripts.empty()) return Error { "there is no " + foreign (what, 20) + "; plan shows what there is" };
 
         for (std::size_t i = 0; i < scripts.size(); ++i)
         {
@@ -148,16 +163,16 @@ ToolReply auditionTool (const Call& c)
             const auto script = scripts[i].get<std::string>();
             const auto edited = edit ({ current, c.host.tracks(), script, c.by.name, "" });
             if (! edited) return Error { "script " + name + ": " + edited.error().message };
-            const auto mix = mixNamed (edited->plan, what);
-            if (mix == 0) return Error { "after script " + name + " there is no " + foreign (what, 20) + " any more; name the item that the mix leaves, such as i8" };
-            versions.push_back ({ name, script, edited->plan, mix });
+            const auto spot = spotNamed (edited->plan, what);
+            if (! spot) return Error { "after script " + name + " there is no " + foreign (what, 20) + " any more; name the item that the mix leaves, such as i8" };
+            versions.push_back ({ name, script, edited->plan, spot });
         }
     }
 
     for (std::size_t i = 0; i < versions.size(); ++i)
     {
         auto& v = versions[i];
-        auto heard = c.host.audition (v.mix, v.script, [&] (double part) { return c.keepGoing (((double) i + part) / (double) versions.size()); });
+        auto heard = c.host.audition (v.spot, v.script, [&] (double part) { return c.keepGoing (((double) i + part) / (double) versions.size()); });
         if (heard)                          v.heard = std::move (*heard);
         else if (versions.size() == 1)      return heard.error();
         else                                v.problem = heard.error().message;
@@ -165,13 +180,13 @@ ToolReply auditionTool (const Call& c)
 
     const auto& first = versions.front();
     Answer answer;
-    answer.text = versions.size() == 1 ? mixLine (*first.plan.mix (first.mix)) + "\n" + oneReport (first) : foreign (what, 20) + ", " + std::to_string (versions.size()) + " versions\n" + comparison (versions);
+    answer.text = versions.size() == 1 ? lineOf (first) + "\n" + oneReport (first) : foreign (what, 20) + ", " + std::to_string (versions.size()) + " versions\n" + comparison (versions);
 
     if (c.arguments.value ("picture", versions.size() == 1))
         for (auto& v : versions)
-            if (v.heard)
+            if (v.heard && v.spot.mix != 0)
             {
-                v.heard->report.mix = v.mix;
+                v.heard->report.mix = v.spot.mix;
                 answer.pictures.push_back (mixPicture (v.plan, *v.heard, c.host.tracks()));
                 if (versions.size() > 1) answer.text += "\npicture " + std::to_string (answer.pictures.size()) + ": " + v.name;
             }

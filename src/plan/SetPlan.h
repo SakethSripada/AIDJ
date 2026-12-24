@@ -153,6 +153,7 @@ struct SetPlan
     Item* item (int id);
     const Mix* mix (int id) const;
     Mix* mix (int id);
+    const Layer* layer (int id) const;
     const Mix* mixInto (int item) const;
     const Mix* mixOutOf (int item) const;
     const Item* before (int item) const;

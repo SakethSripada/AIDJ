@@ -89,7 +89,7 @@ Stems
  Then i7.vocals = 0 33:off if the lower one sings as well. Bars in the lanes of an item count from where it comes in.
 
 Checking
- Audition what is risky: voices on both sides, keys that don't fit, doubtful grids, long blends, anything you wrote by hand.
+ Audition what is risky: every layer, voices on both sides, keys that don't fit, doubtful grids, long blends, anything you wrote by hand.
  Fix faults always and warnings if you can. The score ranks versions of one mix and says nothing about taste.
  A clean report means nothing is broken. Whether it is good is your judgment.
 

@@ -55,7 +55,12 @@ Judgment silence (const Evidence&);
 Judgment clipping (const Evidence&);
 Judgment cutTail (const Evidence&);
 
-/** All of them, worst first. */
+Judgment balance (const Evidence&);             // Layer.cpp
+
+/** For a layer: a cure in the words of its script instead of that for a mix. */
+std::string layerAdvice (const Evidence&, const Finding&);
+
+/** All of them that matter for a mix, or for a layer, worst first. */
 std::vector<Judged> judge (const Evidence&);
 
 // What they are written with --------------------------------------------------------------------------

@@ -118,7 +118,7 @@ Status Hearing::listen (const std::vector<Suggested*>& all, const std::function<
             {
                 AuditionRequest request;
                 request.plan = planWith (*all[i]);
-                request.mix = mix;
+                request.spot = mix;
                 request.barsAround = barsAround;
                 auto heard = audition (request, shared, [&] (double part) { return progress.report (i, part); });
                 if (heard) all[i]->report = std::move (heard->report);

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "autopilot/Autopilot.h"
+#include "plan/Song.h"
 #include <span>
 #include <string>
 #include <unordered_map>
@@ -8,9 +9,6 @@
 
 namespace aidj::autopilot
 {
-/** "Artist - Title" without "(Extended Mix)", "- Instrumental" and the like, or nothing if there is no title. */
-std::string songOf (const Track&);
-
 /** What the audience has heard or is about to: the plan, and before it what the history says about tonight.
     The session takes the past off a plan now and then, so the plan alone isn't enough. */
 class Heard

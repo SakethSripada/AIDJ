@@ -87,7 +87,7 @@ public:
     int exportSet (std::string, const session::Actor&) override;
     void cancelJob (int) override;
 
-    Result<critic::Audition> audition (int, const std::string&, const KeepGoing&) override;
+    Result<critic::Audition> audition (critic::Spot, const std::string&, const KeepGoing&) override;
     Result<std::vector<session::Session::Suggestion>> suggest (int, TrackId, const std::string&, int, const KeepGoing&) override;
     std::function<void()> listen (std::function<void()>) override;
 

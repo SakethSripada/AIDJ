@@ -60,7 +60,7 @@ public:
     virtual int exportSet (std::string file, const session::Actor&) = 0;
     virtual void cancelJob (int) = 0;
 
-    virtual Result<critic::Audition> audition (int mix, const std::string& script, const KeepGoing&) = 0;
+    virtual Result<critic::Audition> audition (critic::Spot spot, const std::string& script, const KeepGoing&) = 0;
     virtual Result<std::vector<session::Session::Suggestion>> suggest (int item, TrackId to, const std::string& wish, int count, const KeepGoing&) = 0;
 
     /** Called after something has changed, from any thread and until the returned function is called. */

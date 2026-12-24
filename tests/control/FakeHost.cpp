@@ -462,7 +462,7 @@ int FakeHost::separate (std::vector<TrackId> t, const Actor&)       { return sta
 int FakeHost::exportSet (std::string file, const Actor&)            { return startJob ("export " + file); }
 void FakeHost::cancelJob (int id)                                   { change ([id] (State& s) { std::erase_if (s.jobs, [id] (auto& j) { return j.id == id; }); }); }
 
-Result<critic::Audition> FakeHost::audition (int id, const std::string& script, const KeepGoing& keepGoing)
+Result<critic::Audition> FakeHost::audition (critic::Spot spot, const std::string& script, const KeepGoing& keepGoing)
 {
     ++auditions;
     plan::SetPlan plan;
@@ -481,6 +481,15 @@ Result<critic::Audition> FakeHost::audition (int id, const std::string& script, 
     {
         if (! keepGoing (i / 20.0)) return Error { "canceled" };
         std::this_thread::sleep_for (std::chrono::duration<double> (auditionSeconds / 20));
+    }
+
+    const int id = spot.mix;
+    if (const auto* layer = plan.layer (spot.layer))
+    {
+        critic::Audition a;
+        a.report.findings.push_back ({ "balance", critic::Finding::Level::warning, layer->gainDb, "it is too quiet", 0, 4, "l1.gain = 3" });
+        a.report.score = 80 + layer->gainDb;
+        return a;
     }
 
     const auto* mix = plan.mix (id);

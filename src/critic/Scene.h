@@ -24,12 +24,13 @@ struct Side
     double sourceFrameAt (double setBeat, double sampleRate) const;
 };
 
-/** A stretch of a set around one mix: what was planned and what came out. Beats and bars count from the
+/** A stretch of a set around one mix or layer: what was planned and what came out. Beats and bars count from the
     start of the mix, and are negative before it. */
 struct Scene
 {
     const plan::SetPlan& plan;
-    const plan::Mix& mix;
+    plan::Mix mix;                              // for a layer one that brings it in at once, over an item that stays
+    std::optional<plan::Item> layer {};         // what lies on top, as if it were an item
     plan::Compiled compiled;
     engine::RenderResult sound;
     Side out, in;
@@ -38,6 +39,7 @@ struct Scene
     double change = 0, end = 0;                 // beats of the mix
     int firstBeat = 0, beats = 0;               // what was rendered, always whole bars
 
+    bool isLayer() const                        { return layer.has_value(); }
     const TempoMap& tempo() const               { return compiled.timeline->tempo; }
     double rate() const                         { return sound.sampleRate; }
     int lastBeat() const                        { return firstBeat + beats; }

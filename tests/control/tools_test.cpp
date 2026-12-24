@@ -397,6 +397,17 @@ TEST_CASE_METHOD (Booth, "versions of a mix are compared in one call")
     CHECK (desk.call (me, "audition", { { "what", "x7" }, { "scripts", { "x7.len = 8" } }, { "picture", true } }).pictures.size() == 2);
 }
 
+TEST_CASE_METHOD (Booth, "a layer can be heard before it is played")
+{
+    const auto made = ok ("edit", { { "script", "l = layer(t5, over=i7, at=33, len=16, stems='vocals', gain=-6)" }, { "label", "Voice on top" } });
+    const auto id = host.state()->plan->layers.back().id;
+    const auto ref = "l" + std::to_string (id);
+    INFO (made);
+    CHECK_THAT (ok ("audition", { { "what", ref } }), ContainsSubstring (ref + " t5 over i7@33") && ContainsSubstring ("too quiet"));
+    CHECK_THAT (ok ("audition", { { "what", ref }, { "scripts", { ref + ".gain = 0" } } }), ContainsSubstring ("best: A"));
+    CHECK_THAT (fails ("audition", { { "what", "l999" } }), ContainsSubstring ("there is no"));
+}
+
 TEST_CASE_METHOD (Booth, "a review finds what is wrong with a set")
 {
     ok ("edit", { { "script", "a = add(t344)\nb = add(t344)\nmix(i9, a, len=32, style='long blend')" }, { "label", "x" } });

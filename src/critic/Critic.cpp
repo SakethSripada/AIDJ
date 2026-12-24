@@ -19,7 +19,7 @@ Result<Audition> audition (const AuditionRequest& request, const Sources& source
     const auto all = judge (evidence);
 
     Audition result;
-    result.report.mix = request.mix;
+    result.report.mix = request.spot.mix;
     for (const auto& j : all) result.report.findings.push_back (j.finding);
     result.report.score = scoreOf (all);
     result.report.energyPerBar = energyOf (evidence.heard);

@@ -50,7 +50,7 @@ OrderProblem problemOf (const std::vector<TrackRef>& tracks, const Wish& wish)
     // Two versions of a song in a row are one song that doesn't end.
     std::unordered_map<std::string, std::vector<std::size_t>> songs;
     for (std::size_t t = 0; t < p.count; ++t)
-        if (auto song = songOf (*tracks[t]); ! song.empty()) songs[std::move (song)].push_back (t);
+        if (auto song = plan::songOf (*tracks[t]); ! song.empty()) songs[std::move (song)].push_back (t);
     int kind = 0;
     for (auto& [song, versions] : songs)
     {

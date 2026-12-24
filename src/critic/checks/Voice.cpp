@@ -114,7 +114,9 @@ Judgment vocalClash (const Evidence& e)
 Judgment voiceCut (const Evidence& e)
 {
     if (e.scene.out.analysis().vocals.empty() && e.scene.in.analysis().vocals.empty()) return {};
-    const auto leaving = worstCut (e, e.scene.out, e.voices.out, e.voices.in, false);
+    // A layer comes and goes, and the track under it stays.
+    const bool isLayer = e.scene.isLayer();
+    const auto leaving = isLayer ? worstCut (e, e.scene.in, e.voices.in, e.voices.out, false) : worstCut (e, e.scene.out, e.voices.out, e.voices.in, false);
     const auto coming = worstCut (e, e.scene.in, e.voices.in, e.voices.out, true);
 
     // Losing the end of a line is worse than missing its beginning.
@@ -127,7 +129,7 @@ Judgment voiceCut (const Evidence& e)
         return c->seconds * (c->isAnswered ? 0.5 : 1.0);
     };
     const auto& cut = weight (leaving) >= weight (coming) ? leaving : coming;
-    const auto& voice = cut && cut->isEntry ? e.voices.in : e.voices.out;
+    const auto& voice = cut && (cut->isEntry || isLayer) ? e.voices.in : e.voices.out;
 
     // Without stems only the line is known and not whether somebody sings right there, which is no more than a warning.
     const double value = voice.isCertain ? weight (cut) : std::min (weight (cut), bearable);
@@ -152,7 +154,7 @@ Judgment voiceCut (const Evidence& e)
         return j;
     }
 
-    j.finding.text = "the old voice is cut off " + length + " before its line ends, at bar " + barAt (cut->beat);
+    j.finding.text = (isLayer ? "its voice is cut off " : "the old voice is cut off ") + length + " before its line ends, at bar " + barAt (cut->beat);
     const double lineEnd = std::ceil (cut->beat + cut->seconds / secondsPerBeat (e, cut->beat));
     j.finding.advice = lineEnd <= e.scene.end ? "leave " + laneFor (voice, "out") + " on until " + barAt (lineEnd) + ", or turn out.echo up half a bar before"
                                               : "turn out.echo up half a bar before, or begin the mix where a line ends";

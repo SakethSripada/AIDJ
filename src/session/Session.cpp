@@ -227,9 +227,9 @@ void Session::cancelJob (int id)
     if (const auto found = impl->controls.find (id); found != impl->controls.end()) found->second->isCanceled = true;
 }
 
-Result<critic::Audition> Session::audition (int mix, const std::string& script, bool keepAudio, const std::function<bool (double)>& keepGoing)
+Result<critic::Audition> Session::audition (critic::Spot spot, const std::string& script, bool keepAudio, const std::function<bool (double)>& keepGoing)
 {
-    return impl->audition (mix, script, keepAudio, keepGoing);
+    return impl->audition (spot, script, keepAudio, keepGoing);
 }
 
 Result<std::vector<Session::Suggestion>> Session::suggest (int from, TrackId to, const std::string& wish, int count, const std::function<bool (double)>& keepGoing)

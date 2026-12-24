@@ -45,7 +45,7 @@ TEST_CASE ("Two versions of a song are not played after each other", "[autopilot
     party.plan = *made;
     std::map<std::string, std::size_t> places;
     for (std::size_t i = 0; i < party.plan.items.size(); ++i)
-        if (const auto [before, isNew] = places.emplace (songOf (party.at (i)), i); ! isNew) CHECK (i - before->second >= 4);
+        if (const auto [before, isNew] = places.emplace (plan::songOf (party.at (i)), i); ! isNew) CHECK (i - before->second >= 4);
     CHECK (places.size() == 20);
 }
 

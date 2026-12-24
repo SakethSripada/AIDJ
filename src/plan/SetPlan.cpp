@@ -18,6 +18,12 @@ Item* SetPlan::item (int id)                { return withId (items, id); }
 const Mix* SetPlan::mix (int id) const      { return withId (mixes, id); }
 Mix* SetPlan::mix (int id)                  { return withId (mixes, id); }
 
+const Layer* SetPlan::layer (int id) const
+{
+    const auto found = std::find_if (layers.begin(), layers.end(), [id] (auto& l) { return l.id == id; });
+    return found != layers.end() ? &*found : nullptr;
+}
+
 const Mix* SetPlan::mixInto (int id) const
 {
     const auto found = std::find_if (mixes.begin(), mixes.end(), [id] (auto& m) { return m.to == id; });
