@@ -32,11 +32,19 @@ struct Curve
     float first = 0;
     std::vector<Step> steps;
 
-    float valueAt (double bar) const;           // glides of gains are linear in decibels, of Hz in octaves
+    /** Glides go evenly in what is heard: gains in decibels, to and from silence with equal power, Hz in
+        octaves. Everything else goes in a straight line. */
+    float valueAt (double bar, engine::ParamInfo::Unit = engine::ParamInfo::Unit::gain) const;
     bool operator== (const Curve&) const = default;
 };
 
-/** One parameter of a deck that moves: "low", "vocals", "echo", "echo.time". See engine::deckParameters(). */
+/** One parameter of a deck that moves: "low", "vocals", "echo", "echo.time". See engine::deckParameters().
+    Two more exist only in plans:
+
+    "loop"     how many beats repeat from where the track is when the lane says so. Another length starts from the
+               same place, and off goes on behind the loop. Its values jump, never glide.
+    "platter"  the speed of the record in relation to its tempo, without key lock: 0 is a stop, less goes backward.
+               Back at 100% it is where it would have been. */
 struct Lane
 {
     std::string param;

@@ -7,6 +7,14 @@
 
 namespace aidj::plan
 {
+/** How the set gets from one track's tempo to the other's when the mix doesn't say. */
+enum class TempoMove : std::uint8_t
+{
+    blend,                                      // both tracks have beats: they meet in between, and it returns afterwards
+    atSwitch,                                   // only one is heard at a time, so it jumps where they change
+    during                                      // no kick is heard: it glides over the mix, however far that is
+};
+
 /** A way of mixing two tracks. It writes the lanes of a mix, which can then be changed one by one. */
 struct Style
 {
@@ -16,6 +24,7 @@ struct Style
     double shortestBars = 0;                    // 0 is a cut
     double switchAt = 0.5;                      // where in the mix the new track takes over, 0 to 1
     bool needsStems = false;
+    TempoMove tempo = TempoMove::blend;
     void (*write) (Mix&, const Track& from, const Track& to, const SetPlan&);
 };
 

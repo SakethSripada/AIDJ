@@ -23,7 +23,17 @@ std::string print (const Curve&, const engine::ParamInfo& param);
 Result<double> parseBar (std::string_view);     // "17.3" to 16.5
 std::string printBar (double);
 
-/** What agents call a parameter: "vol" for the fader, "filter" for whichever of the two filters fits. */
+/** What agents call a parameter: "vol" for the fader, "other" for the melody, "filter" for the high-pass. */
 std::optional<engine::ParamId> findParam (std::string_view name);
 std::string_view printedName (engine::ParamId);
+
+/** Like findParam, but knows "loop", "platter" and "tempo" too, which the engine has no parameters for.
+    Null if there is no such lane. */
+const engine::ParamInfo* findLaneInfo (std::string_view name);
+std::string_view printedLaneName (std::string_view name);
+
+/** Reads what stands after "out.": the name of a lane and its curve. "filter" becomes the high-pass or the
+    low-pass, whichever the values speak for. Errors suggest a name that exists. */
+Result<Lane> parseLane (std::string_view name, std::string_view curve);
+std::string print (const Lane&);                // "low = 0 17:off"
 }
