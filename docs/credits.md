@@ -24,7 +24,9 @@
 | [Demucs](https://github.com/adefossez/demucs) | Cleaner stems for whoever converts its weights. They don't come with AIDJ, as their license isn't clear | Code MIT |
 | [PicoSHA2](https://github.com/okdshin/PicoSHA2) | Checking downloaded models | MIT |
 | [stb_image_write](https://github.com/nothings/stb) | Pictures of mixes for agents | MIT or public domain |
-| [Signalsmith Stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) and [Linear](https://github.com/Signalsmith-Audio/linear) | Changing tempo without the pitch, and the pitch without the tempo | MIT |
+| [Bungee](https://github.com/bungee-audio-stretch/bungee), changed in one place | Changing tempo without the pitch, and the pitch without the tempo | MPL 2.0 |
+| [Eigen](https://eigen.tuxfamily.org) | The arithmetic of Bungee | MPL 2.0 |
+| [PFFFT](https://github.com/marton78/pffft) | Fourier transforms | BSD style |
 | [JUCE](https://juce.com) | Windows, drawing, audio devices, plugins | AGPL 3.0 |
 | [IBM Plex Sans](https://github.com/IBM/plex) | The typeface of the window | OFL 1.1 |
 | [Lucide](https://lucide.dev) | Icons | ISC |
