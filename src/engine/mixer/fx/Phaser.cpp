@@ -30,8 +30,8 @@ void Phaser::process (StereoBlock& block, const FxInput& in)
     values[mod::feedback] = 100.0f * in.setting (feedback);
 
     // Away from its notches the movement comes out louder than it went in, the more so with feedback. This
-    // brings it down to 1.5 dB above, which makes up for the notches.
-    const auto level = [] (float loop) { return 1.19f * (1.0f - loop) / (1.41421356f * (1.0f - 0.7f * loop)); };
+    // leaves music about as loud as it was: measured with pink noise.
+    const auto level = [] (float loop) { return 0.84f * (1.0f - 0.25f * loop * loop); };
     const Ramp back { level (in.settings[feedback].start), level (in.settings[feedback].end) };
 
     std::array<std::array<float, quantum>, 2> highs, moved;

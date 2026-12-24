@@ -56,7 +56,8 @@ Motion::Place Motion::placeAt (double ahead) const noexcept
         {
             const double nudged = std::min (std::abs (nudgeLeft) * 60 * sampleRate / grid->bpmAt (grid->beatAt (position / sampleRate)),
                                             nudgeSpeed * std::max (0.0, ahead));
-            p.source += speed.target * bending.integral (ahead) + std::copysign (nudged, nudgeLeft);
+            const double meanSpeed = ahead > 0 ? speed.integral (ahead) / ahead : speed.value;
+            p.source += meanSpeed * bending.integral (ahead) + std::copysign (nudged, nudgeLeft);
         }
 
         if (l.isOn)

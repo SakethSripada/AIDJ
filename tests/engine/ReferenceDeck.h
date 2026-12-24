@@ -244,9 +244,11 @@ private:
     void step (Playhead& p, const ReferenceClock& clock) const
     {
         if (p.mode == Mode::stopped) return;
+        // While a speed glides, a frame is as long as its mean.
+        double moved = rateOf (p, clock) / 2;
         p.speed.step();
         p.bend.step();
-        double moved = rateOf (p, clock) * beatsPerFrame();
+        moved = (moved + rateOf (p, clock) / 2) * beatsPerFrame();
 
         if (p.mode == Mode::playing && p.nudgeLeft != 0)
         {
