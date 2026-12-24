@@ -77,7 +77,7 @@ constexpr ParamId fxSetting (int deck, Fx f, int setting)
 
 struct ParamInfo
 {
-    enum class Unit : std::uint8_t { gain, hertz, semitones, beats, percent, bipolar, toggle, mask, seconds };
+    enum class Unit : std::uint8_t { gain, hertz, semitones, beats, percent, bipolar, toggle, mask, seconds, number };
 
     std::string_view id;                        // "low", "echo", "echo.time"
     std::string_view name;                      // for people: "Low", "Echo", "Echo time"

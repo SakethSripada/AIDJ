@@ -58,8 +58,13 @@ public:
     void process (std::array<DeckSound, maxDecks>&, const ParamBlock&, const MixerTime&, const Output&) noexcept;
     void reset() noexcept;
 
-    // The sampler. Audio thread; assets are kept alive by the caller for as long as they are playing.
-    void playSample (int slot, const PcmAsset&, float gain, bool loops, double lengthBeats, bool inSync, Frame offset, Frame length) noexcept;
+    /** The slots after those of the sampler are for the one-shots of a plan. */
+    static constexpr int numSlots = numSampleSlots + 8;
+
+    /** The sampler. Audio thread. The caller keeps an asset alive for as long as isPlaying() says so. It starts
+        `delay` frames (less than a quantum) into the next one. In sync it takes `lengthBeats` whatever the
+        tempo is, and waits for the next beat of the set. A length of 0 is all of it. */
+    void playSample (int slot, const PcmAsset&, float gain, bool loops, double lengthBeats, bool inSync, Frame offset, Frame length, int delay = 0) noexcept;
     void stopSample (int slot) noexcept;
     bool isPlaying (int slot) const noexcept;
 
