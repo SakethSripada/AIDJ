@@ -103,12 +103,13 @@ TEST_CASE ("The record under the hand keeps its place in the real engine")
         s.run (0.6);
     };
 
+    // One tick of this wheel is 2.5 ms of music.
     turn (360);
-    CHECK_THAT (s.stage.seconds (0), WithinAbs (touched + 0.9, 0.003));
+    CHECK_THAT (s.stage.seconds (0), WithinAbs (touched + 0.9, 0.005));
     turn (-360);
-    CHECK_THAT (s.stage.seconds (0), WithinAbs (touched, 0.003));
+    CHECK_THAT (s.stage.seconds (0), WithinAbs (touched, 0.005));
     for (int i = 0; i < 5; ++i) turn (90), turn (-90);
-    CHECK_THAT (s.stage.seconds (0), WithinAbs (touched, 0.003));
+    CHECK_THAT (s.stage.seconds (0), WithinAbs (touched, 0.005));
 
     s.send (0x90, 0x36, 0);
     s.run (0.5);

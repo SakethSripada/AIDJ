@@ -113,6 +113,7 @@ void Room::open (int tracks)
             a->seconds = trackBars * 240 / bpm;             // the library takes the length from here
             a->grid = BeatGrid::steady (0, bpm);
             a->gridConfidence = 1;
+            a->bars = trackBars;
             for (int bar = 0; bar < trackBars; bar += 8) a->phrases.push_back (bar);
             for (int bar = 0; bar < trackBars; bar += 16)
             {

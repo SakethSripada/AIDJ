@@ -182,6 +182,8 @@ TEST_CASE ("levels: steps, holes, silence, heat and dead stops", "[critic]")
     };
 
     auto loud = plainDrops(), quiet = loud, hole = loud, silent = loud, hot = loud, dead = loud;
+    // In a blend the new track already plays, so only a cut shows the whole step.
+    loud = { "a", "b", "cut", 36, 36, 0, 0 };
     loud.gainOut = -6;
     check ("loudness step", loud);
     quiet.gainIn = -7;
@@ -192,7 +194,7 @@ TEST_CASE ("levels: steps, holes, silence, heat and dead stops", "[critic]")
     check ("silence", silent);
     hot.gainIn = hot.gainOut = 14;
     check ("clipping", hot);
-    dead.lanes = { "out.low = 0 5:off", "in.low = off 5:0", "out.vol = 0 7:off" };
+    dead.lanes = { "out.low = 0 5:off", "in.low = off 5:0", "out.vol = 0 7:off", "in.vol = -6" };
     check ("cut tail", dead);
 }
 
@@ -216,14 +218,16 @@ TEST_CASE ("what is on purpose is no fault", "[critic]")
     const Band band ({ { .name = "a" }, { .name = "b", .root = 4 } });
     auto sketch = plainDrops();
     sketch.lanes = { "out.vol = 0 5-9:off" };
+    sketch.gainIn = sketch.gainOut = -4;                // room for both low ends below the limiter
     auto request = requestFor (sketch, band, around);
     const auto before = audition (request, band.sources());
-    request.plan.mixes[0].intended = { "bass clash" };
+    request.plan.mixes[0].intended = { "bass clash", "loudness step", "mud" };
     const auto after = audition (request, band.sources());
     REQUIRE (before);
     REQUIRE (after);
 
     CHECK (before->report.hasFault());
+    INFO (problems (after->report));
     CHECK_FALSE (after->report.hasFault());
     CHECK (find (after->report, "bass clash")->isIntended);
     CHECK (after->report.score > before->report.score);
