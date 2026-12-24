@@ -104,6 +104,24 @@ foreach(folder toolkit mpeg mpeg/id3v1 mpeg/id3v2 mpeg/id3v2/frames mp4 flac ogg
     target_include_directories(aidj_taglib SYSTEM INTERFACE ${taglib_SOURCE_DIR}/taglib/${folder})
 endforeach()
 
+# Time stretching. MIT, both. Headers only, of which one file is compiled in src/engine/deck.
+FetchContent_Declare(signalsmith_stretch
+    GIT_REPOSITORY https://github.com/Signalsmith-Audio/signalsmith-stretch.git
+    GIT_TAG 88061fd4eda56a2353c5d65c74aa3f4ccf76f9da    # 1.3.2
+    SOURCE_SUBDIR none
+    EXCLUDE_FROM_ALL)
+FetchContent_Declare(signalsmith_linear
+    GIT_REPOSITORY https://github.com/Signalsmith-Audio/linear.git
+    GIT_TAG 7bb1c8f36794d6980080ce817c91f8da8fe56a66
+    SOURCE_SUBDIR none
+    EXCLUDE_FROM_ALL)
+FetchContent_MakeAvailable(signalsmith_stretch signalsmith_linear)
+add_library(aidj_signalsmith INTERFACE)
+target_include_directories(aidj_signalsmith SYSTEM INTERFACE
+    ${signalsmith_stretch_SOURCE_DIR}/include ${signalsmith_linear_SOURCE_DIR}/include)
+target_compile_definitions(aidj_signalsmith INTERFACE SIGNALSMITH_USE_PFFFT)
+target_link_libraries(aidj_signalsmith INTERFACE aidj_pffft)
+
 if(NOT AIDJ_CORE_ONLY)
     FetchContent_MakeAvailable(JUCE)
 endif()
