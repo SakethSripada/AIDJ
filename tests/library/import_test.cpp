@@ -10,9 +10,10 @@ using Catch::Matchers::WithinAbs;
 
 namespace
 {
+/** As in an address, where a drive letter comes after a slash. */
 std::string percentEncoded (const std::string& path)
 {
-    std::string result;
+    std::string result = path.starts_with ('/') ? "" : "/";
     for (const auto c : path)
     {
         char text[4] {};

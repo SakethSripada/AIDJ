@@ -217,7 +217,7 @@ TEST_CASE ("A library of Serato 4 is read from its database, which stays as it w
                  "INSERT INTO container_asset VALUES (1, 11, 7, 2), (2, 10, 7, 1);"
                  "PRAGMA user_version = 202");
         SQLite::Statement add (db, "INSERT INTO asset VALUES (?, 1, ?, ?, 'Oru', '', 'Techno', '', '', '9A', '2020', 126.5, 215500, 0.8, 16711680, 1700000000, 3)");
-        add.bind (1, 10); add.bind (2, song.substr (1)); add.bind (3, "Halcyon"); add.exec();
+        add.bind (1, 10); add.bind (2, fromPath (toPath (song).relative_path())); add.bind (3, "Halcyon"); add.exec();
         add.reset();
         add.bind (1, 11); add.bind (2, "music/gone.mp3"); add.bind (3, "Gone"); add.exec();
     }
