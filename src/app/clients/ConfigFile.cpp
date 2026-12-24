@@ -212,7 +212,7 @@ Result<std::string> with (const std::string& text, const std::string& name, cons
     if (range.from == std::string::npos && ! before.empty())
     {
         if (before.back() != '\n') before += '\n';
-        before += '\n';
+        if (! before.ends_with ("\n\n")) before += '\n';
     }
     return before + snippet (name, *entry) + (after.empty() ? "" : "\n") + after;
 }

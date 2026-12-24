@@ -33,7 +33,7 @@ Status SoundCard::open (const CardSettings& wanted)
 
     auto* type = types.find (chosen.driver);
     const auto name = type == nullptr || ! chosen.output.empty() ? chosen.output : DeviceTypes::usual (*type);
-    Status status = type == nullptr                             ? Error { "There is no driver called " + chosen.driver }
+    Status status = type == nullptr                             ? Error { chosen.driver.empty() ? "This computer has no sound card" : "There is no driver called " + chosen.driver }
                   : name.empty()                                ? Error { "No sound card is connected" }
                   : ! DeviceTypes::has (*type, false, name)     ? Error { name + " isn't connected" }
                                                                 : openFirst (*type, name);

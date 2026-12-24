@@ -53,7 +53,7 @@ TEST_CASE ("connecting and disconnecting leaves the settings of a program as the
     {
         INFO (id);
         home.scratch.file (file).create();
-        home.scratch.file (file).replaceWithText (before);
+        home.scratch.file (file).replaceWithText (before, false, false, "\n");
         REQUIRE (clients.connect (id));
         CHECK (home.info (id).state == State::connected);
         CHECK (home.scratch.file (file).loadFileAsString().contains ("aidj-mcp"));
@@ -96,12 +96,15 @@ TEST_CASE ("Claude Code is asked to change its settings itself", "[clients]")
     program.create();
     CHECK (home.info ("claude-code").canConnect);
     const auto log = home.scratch.file ("log");
-    program.replaceWithText ("#!/bin/sh\nfor a in \"$@\"; do printf '%s|' \"$a\" >> '" + log.getFullPathName() + "'; done\n");
+    program.replaceWithText ("#!/bin/sh\nfor a in \"$@\"; do printf '%s|' \"$a\" >> '" + log.getFullPathName() + "'; done\n", false, false, "\n");
     program.setExecutePermission (true);
-    REQUIRE (app::Clients (home.places).connect ("claude-code"));
+    const auto connected = app::Clients (home.places).connect ("claude-code");
+    INFO ((connected ? std::string() : connected.error().message));
+    REQUIRE (connected);
     CHECK (log.loadFileAsString().toStdString() == "mcp|add|--scope|user|aidj|--|" + app::toText (home.places.bridge) + "|--as|claude-code|");
 
-    program.replaceWithText ("#!/bin/sh\necho 'no such thing' >&2\nexit 1\n");
+    program.replaceWithText ("#!/bin/sh\necho 'no such thing' >&2\nexit 1\n", false, false, "\n");
+    program.setExecutePermission (true);
     const auto status = app::Clients (home.places).connect ("claude-code");
     REQUIRE_FALSE (status);
     CHECK (status.error().message == "claude says: no such thing");

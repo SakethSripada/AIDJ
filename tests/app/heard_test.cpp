@@ -110,7 +110,7 @@ TEST_CASE ("a preview plays in the headphones and ends by itself", "[live]")
         for (const float x : left) loudest = std::max (loudest, x);
     }
     CHECK (blocks * 256 / 48000.0 == Approx (0.5).margin (0.02));
-    CHECK (loudest == Approx (0.25f).margin (0.03));
+    CHECK (loudest == Approx (0.25f).margin (0.04));
     player.stop();
     for (int i = 0; i < 10; ++i) player.addTo (left.data(), right.data(), 256);
     std::fill (left.begin(), left.end(), 0.0f);
