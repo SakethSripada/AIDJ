@@ -48,6 +48,8 @@ struct Nudge        { std::uint8_t deck; float beats; };                // moves
 struct Bend         { std::uint8_t deck; float amount; };               // faster or slower while held: 0.04 is 4 %, 0 lets go
 struct SetKeyLock   { std::uint8_t deck; bool on; };
 
+/** A deck that is locked to the beats of the set is in phase again after a loop of less than a beat, and in a longer
+    one that takes its place: it goes on to the next place that is. */
 struct SetLoop      { std::uint8_t deck; double startBeat, beats; bool on; };
 /** Plays on silently underneath. Switching it off goes to where the track would have been. */
 struct SetSlip      { std::uint8_t deck; bool on; };

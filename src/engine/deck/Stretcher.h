@@ -1,41 +1,49 @@
 #pragma once
 
-#include <cstdint>
+#include "engine/deck/VinylVoice.h"
 #include <memory>
-#include <vector>
 
 namespace aidj::engine
 {
 /** Changes tempo and pitch independently of each other.
 
-    It takes exactly as many frames as it is given and makes exactly as many as it is asked for, so
-    whoever feeds it by position can't drift. All channels are treated together, which keeps the stems
-    of a track in phase: their sum sounds like the stretched original. */
+    It is told where the tape is at a time, not how fast it goes, so it can't drift. All channels are
+    treated together, which keeps the stems of a track in phase: their sum sounds like the stretched
+    original. */
 class Stretcher
 {
 public:
-    Stretcher (int channels, double sampleRate, std::uint32_t seed);    // allocates everything
+    Stretcher (int channels, double sampleRate);        // allocates everything
     ~Stretcher();
 
     int channels() const                                { return numChannels; }
 
-    /** The input has to be this far ahead of the position that is heard... */
-    int inputLatency() const;
-    /** ...at the time that is this much later than the output. */
-    int outputLatency() const;
-    /** How much sound from before the first input it wants to know. */
-    int historyLength() const;
+    /** How long it has to run before it can be heard, a multiple of a quantum. */
+    Frame warmUp() const;
+    /** How long a change of the course takes to be heard. */
+    int controlDelay() const;
+    /** How far ahead of what is heard it reads the tape. */
+    int readAhead() const;
+    /** The most that it reads at once. */
+    int longestRead() const;
 
-    /** Forgets everything and starts after this sound. */
-    void begin (const float* const* history, int frames, double rate) noexcept;
-    void setSemitones (float) noexcept;
-    void process (const float* const* input, int numInput, float* const* output, int numOutput) noexcept;
+    /** Forgets everything. `time` counts the rendered frames. It works every few quanta, and `stagger`
+        moves that by some frames. */
+    void begin (Frame time, int stagger) noexcept;
+
+    /** Makes the next quantum, which is heard `ahead` frames after the start of the one that the course
+        is at. Returns how many grains that took: 0 or 1. */
+    int process (const Course&, double ahead, float semitones, const PcmAsset&, TapeReader&, const Workspace&, const ChannelPointers& out) noexcept;
+
+    /** Whether nothing was missing in the last quantum. */
+    bool isWhole() const;
+    /** Up to where the tape has been read. */
+    Frame readUpTo() const;
 
 private:
     struct Impl;
     std::unique_ptr<Impl> impl;
     int numChannels;
-    float semitones = 0;
 };
 
 /** The stretchers of an engine. Making one takes megabytes and milliseconds, so they are made ahead and
@@ -43,13 +51,13 @@ private:
 class StretcherPool
 {
 public:
-    StretcherPool (int count, double sampleRate, std::uint32_t seed);
+    StretcherPool (int count, double sampleRate);
 
     /** Null if all are in use. */
     Stretcher* borrow (int channels) noexcept;
     void giveBack (Stretcher*) noexcept;
 
-    /** All are alike, so that one can be asked for its latencies. */
+    /** All are alike, so that one can be asked for its delays. */
     const Stretcher& example() const                    { return *all.front(); }
 
 private:

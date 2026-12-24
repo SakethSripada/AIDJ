@@ -7,7 +7,7 @@ namespace aidj::engine
 {
 Deck::Deck (int i, DeckTools& t, const Replacements& r, EventQueue& e) : index (i), tools (t), replacements (r), events (e)
 {
-    for (auto& s : strands) s = std::make_unique<Strand> (tools.stretchers);
+    for (auto& s : strands) s = std::make_unique<Strand> (tools.stretchers, index);
 }
 
 void Deck::report (Event::Kind kind, std::uint64_t a, std::uint64_t b)
@@ -15,7 +15,7 @@ void Deck::report (Event::Kind kind, std::uint64_t a, std::uint64_t b)
     events.push ({ kind, (Frame) tools.time.now(), a, b });
 }
 
-Frame Deck::lookAhead() const                           { return StretchVoice::warmUp (tools.stretchers.example()) + 4 * quantum; }
+Frame Deck::lookAhead() const                           { return tools.stretchers.example().warmUp() + 4 * quantum; }
 
 Strand& Deck::freeStrand()
 {
@@ -143,8 +143,12 @@ void Deck::startSegment (const ParcelRef& plan, const Segment& segment, double h
     const double wait = (heardFrom - tools.time.now()) * quantum / std::max (1.0, tools.time.frameAhead (quantum) - tools.time.now());
 
     // After a start in the middle there was no time to warm up, so it is made up for at once.
-    if (isStarting) tools.spareSteps = 1 << 20;
+    if (isStarting) tools.spareGrains = 1 << 20;
     strand.startPlanned (tools, std::move (sounding), PlannedCourse (tools.time, plan, segment), heardFrom, wait, segment.pitch == Pitch::keyLocked);
+
+    // The next plan may already be here. Strands that began before it have been told by planArrived().
+    if (const auto& next = tools.plans.nextRef(); next && ! strand.plannedCourse().isOf (next))
+        strand.plannedCourse().prepareFor (next, index, tools.plans.switchAt());
 
     if (isReturning && heardFrom <= tools.time.now())
     {

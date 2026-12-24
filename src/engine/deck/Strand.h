@@ -26,7 +26,7 @@ struct DeckTools
     const Workspace& work;
     double sampleRate;
     Frame clock = 0;                                    // rendered frames
-    int spareSteps = 0;                                 // how many quanta may still be made ahead in this one
+    int spareGrains = 0;                                // how many more stretchers may make in this quantum to get ready
 };
 
 /** How the pitch is treated in this quantum. */
@@ -44,7 +44,7 @@ struct PitchSetting
 class Strand
 {
 public:
-    explicit Strand (StretcherPool& pool) : stretch (pool) {}
+    Strand (StretcherPool& pool, int deck) : stretch (pool, deck) {}
 
     /** Follows a plan, and is to be heard from a frame of it on. Silent until begin(). */
     void startPlanned (const DeckTools&, Sound, PlannedCourse, double heardFrom, double framesUntilHeard, bool needsStretch);

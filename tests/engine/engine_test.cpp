@@ -1,6 +1,6 @@
 #include "Allocations.h"
 #include "ClickDetector.h"
-#include "EngineTests.h"
+#include "RandomPlan.h"
 #include "engine/Renderer.h"
 #include <atomic>
 #include <catch2/catch_approx.hpp>
@@ -16,30 +16,6 @@ using Catch::Approx;
 
 namespace
 {
-/** The engine as a device would run it, with what came out of the master. */
-struct Device
-{
-    explicit Device (Config c = {}) : engine (c)
-    {
-        out.master = { block.channels[0].data(), block.channels[1].data() };
-    }
-
-    void run (int quanta)
-    {
-        for (int i = 0; i < quanta; ++i)
-        {
-            engine.render (out);
-            heard.insert (heard.end(), block.channels[0].begin(), block.channels[0].end());
-        }
-        engine.publishSnapshot (1, 0.1f);
-    }
-
-    Engine engine;
-    StereoBlock block;
-    Output out;
-    std::vector<float> heard;
-};
-
 std::shared_ptr<CompiledPlan> twoTracks (Pitch pitch = Pitch::keyLocked, int stems = 1)
 {
     auto plan = planOf ({ { .deck = 0, .asset = musicAt (124, 1500000, stems), .trackBpm = 124, .startBeat = 2, .endBeat = 32, .pitch = pitch, .id = 1 },

@@ -11,6 +11,10 @@ namespace
     a render does the same as an engine that has been running since the start of the set. */
 constexpr double headStartSeconds = 0.25;
 
+/** The grains of a stretcher begin at multiples of their hop, counted from the start. For a part of a set to
+    be the same as in the whole, that has to be the same grid. */
+constexpr Frame startGrid = 4096;
+
 Frame firstSoundOf (const CompiledPlan& plan)
 {
     Frame first = std::numeric_limits<Frame>::max();
@@ -26,7 +30,7 @@ Frame startOf (const RenderRequest& r)
     const double rate = r.config.sampleRate;
     const auto wanted = r.preRollSeconds >= 0 ? r.from - (Frame) (r.preRollSeconds * rate)
                                               : std::min (r.from, firstSoundOf (*r.plan) - (Frame) (headStartSeconds * rate));
-    return std::max<Frame> (0, wanted) / quantum * quantum;
+    return std::max<Frame> (0, wanted) / startGrid * startGrid;
 }
 
 bool isSilent (const RenderResult::Stereo& sound)

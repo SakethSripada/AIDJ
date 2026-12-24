@@ -104,23 +104,49 @@ foreach(folder toolkit mpeg mpeg/id3v1 mpeg/id3v2 mpeg/id3v2/frames mp4 flac ogg
     target_include_directories(aidj_taglib SYSTEM INTERFACE ${taglib_SOURCE_DIR}/taglib/${folder})
 endforeach()
 
-# Time stretching. MIT, both. Headers only, of which one file is compiled in src/engine/deck.
-FetchContent_Declare(signalsmith_stretch
-    GIT_REPOSITORY https://github.com/Signalsmith-Audio/signalsmith-stretch.git
-    GIT_TAG 88061fd4eda56a2353c5d65c74aa3f4ccf76f9da    # 1.3.2
+# Time stretching. MPL 2.0, and so is Eigen, which it computes with. Its own build wants a newer CMake and
+# brings another copy of pffft.
+FetchContent_Declare(bungee
+    GIT_REPOSITORY https://github.com/bungee-audio-stretch/bungee.git
+    GIT_TAG f52feafedd8e7423982daba1a9a48f7ddfd76f85    # 2.4.43
+    GIT_SUBMODULES submodules/eigen
     SOURCE_SUBDIR none
     EXCLUDE_FROM_ALL)
-FetchContent_Declare(signalsmith_linear
-    GIT_REPOSITORY https://github.com/Signalsmith-Audio/linear.git
-    GIT_TAG 7bb1c8f36794d6980080ce817c91f8da8fe56a66
-    SOURCE_SUBDIR none
-    EXCLUDE_FROM_ALL)
-FetchContent_MakeAvailable(signalsmith_stretch signalsmith_linear)
-add_library(aidj_signalsmith INTERFACE)
-target_include_directories(aidj_signalsmith SYSTEM INTERFACE
-    ${signalsmith_stretch_SOURCE_DIR}/include ${signalsmith_linear_SOURCE_DIR}/include)
-target_compile_definitions(aidj_signalsmith INTERFACE SIGNALSMITH_USE_PFFFT)
-target_link_libraries(aidj_signalsmith INTERFACE aidj_pffft)
+FetchContent_MakeAvailable(bungee)
+
+# Changed in one place. It takes the phases from the sum of all channels, in which sound that is on both sides
+# with opposite signs cancels out. With the right side turned by a quarter it doesn't.
+set(aidj_bungee_sum "const auto x = transformed.row(i).sum();")
+set(aidj_bungee_turned "std::complex<float> x{};
+			for (Eigen::Index c = 0; c < transformed.cols(); ++c)
+			{
+				const std::complex<float> v = transformed(i, c);
+				x += (c & 1) != 0 ? std::complex<float>{-v.imag(), v.real()} : v;
+			}")
+file(READ ${bungee_SOURCE_DIR}/src/Stretcher.cpp aidj_bungee_code)
+string(REPLACE "${aidj_bungee_sum}" "${aidj_bungee_turned}" aidj_bungee_changed "${aidj_bungee_code}")
+if(aidj_bungee_changed STREQUAL aidj_bungee_code)
+    message(FATAL_ERROR "Bungee isn't the version that the change of its phases is made for.")
+endif()
+file(CONFIGURE OUTPUT ${CMAKE_BINARY_DIR}/bungee/Stretcher.cpp CONTENT "${aidj_bungee_changed}" @ONLY)
+
+set(aidj_bungee_sources Assert Fourier Grain Grains Input Instrumentation Output Partials Stretch Synthesis Timing Window version)
+list(TRANSFORM aidj_bungee_sources PREPEND ${bungee_SOURCE_DIR}/src/)
+list(TRANSFORM aidj_bungee_sources APPEND .cpp)
+add_library(aidj_bungee STATIC ${CMAKE_BINARY_DIR}/bungee/Stretcher.cpp ${aidj_bungee_sources})
+target_compile_features(aidj_bungee PRIVATE cxx_std_20)
+target_include_directories(aidj_bungee SYSTEM PUBLIC ${bungee_SOURCE_DIR}
+    PRIVATE ${bungee_SOURCE_DIR}/src ${bungee_SOURCE_DIR}/submodules/eigen ${pffft_SOURCE_DIR}/include/pffft)
+target_compile_definitions(aidj_bungee PUBLIC BUNGEE_VISIBILITY=
+    PRIVATE BUNGEE_SELF_TEST=0 BUNGEE_VERSION="2.4.43" eigen_assert=BUNGEE_ASSERT1 EIGEN_DONT_PARALLELIZE=1
+        _USE_MATH_DEFINES NOMINMAX)
+target_link_libraries(aidj_bungee PRIVATE aidj_pffft)
+if(MSVC)
+    target_compile_options(aidj_bungee PRIVATE /w /Zc:preprocessor)
+else()
+    # It counts phases in integers that wrap around.
+    target_compile_options(aidj_bungee PRIVATE -w -fwrapv)
+endif()
 
 # Reading and writing sound files. dr_libs (public domain) reads WAV, AIFF and MP3. The reference libraries
 # of Xiph (BSD) do FLAC, Vorbis and Opus.

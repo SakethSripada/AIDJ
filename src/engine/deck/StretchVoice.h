@@ -13,13 +13,10 @@ namespace aidj::engine
 class StretchVoice
 {
 public:
-    explicit StretchVoice (StretcherPool& p) : pool (&p) {}
+    StretchVoice (StretcherPool& p, int deck) : pool (&p), stagger (deck * quantum) {}
     ~StretchVoice()                                     { stop(); }
     StretchVoice (const StretchVoice&) = delete;
     StretchVoice& operator= (const StretchVoice&) = delete;
-
-    /** How long it plays before it can be heard, a multiple of a quantum. */
-    static Frame warmUp (const Stretcher&);
 
     /** `clock` counts rendered frames. The voice can be heard from `audibleAt` on, if it isn't too soon
         for that. False if no stretcher is free. */
@@ -27,25 +24,23 @@ public:
     void stop() noexcept;
 
     bool isRunning() const                              { return stretcher != nullptr; }
-    bool isReady() const                                { return isRunning() && hasSound && time - startTime > warmUp (*stretcher); }
+    bool isReady() const                                { return isRunning() && hasSound && stretcher->isWhole(); }
 
     /** Up to where the tape has been read. */
-    Frame readUpTo() const                              { return fed; }
+    Frame readUpTo() const                              { return stretcher->readUpTo(); }
 
-    /** Makes the quantum that starts at `clock`, and before it as many earlier ones as `spareSteps` still
+    /** Makes the quantum that starts at `clock`, and before it as many earlier ones as `spareGrains` still
         allows. Afterwards isReady() tells whether output() can be used. */
-    void render (const Course&, const PcmAsset&, TapeReader&, const Workspace&, Frame clock, float semitones, int& spareSteps) noexcept;
+    void render (const Course&, const PcmAsset&, TapeReader&, const Workspace&, Frame clock, float semitones, int& spareGrains) noexcept;
 
     const ChannelPointers& output() const               { return pointers; }
 
 private:
-    void step (const Course&, const PcmAsset&, TapeReader&, const Workspace&, double ahead) noexcept;
-
     StretcherPool* pool;
+    int stagger;                                        // so that not all decks work in the same quantum
     Stretcher* stretcher = nullptr;
-    Frame time = 0, startTime = 0;                      // of the next quantum, in rendered frames
-    Frame fed = 0;
-    bool hasBegun = false, hasSound = false;
+    Frame time = 0;                                     // of the next quantum, in rendered frames
+    bool hasSound = false;
 
     std::vector<float> storage = std::vector<float> ((std::size_t) (maxChannels * quantum));
     ChannelPointers pointers {};

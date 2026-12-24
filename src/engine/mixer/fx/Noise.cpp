@@ -6,8 +6,8 @@ namespace aidj::engine::mix
 {
 namespace
 {
-// About 4 dB under a track at -14 LUFS. Noise sounds louder than music of the same level.
-constexpr double fullLevel = 0.125;
+// About 3 LU under a track at -14 LUFS: hiss at the top sounds louder than its level says.
+constexpr double fullLevel = 0.09;
 
 constexpr double q = 0.8, octavesOfSweep = 5, lowestHz = 150;
 }

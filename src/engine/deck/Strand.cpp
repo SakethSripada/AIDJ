@@ -136,7 +136,7 @@ void Strand::renderVoices (DeckTools& tools, const PitchSetting& pitch, const Ch
     const float semitones = pitch.semitones + (pitch.keyLock || rate <= 0 ? 0.0f : 12.0f * (float) std::log2 (rate));
 
     if (stretch.isRunning())
-        stretch.render (*course, asset, tools.reader, tools.work, tools.clock, semitones, tools.spareSteps);
+        stretch.render (*course, asset, tools.reader, tools.work, tools.clock, semitones, tools.spareGrains);
 
     if (! hasBegun)
     {

@@ -1,4 +1,6 @@
 #include "engine/mixer/fx/Crush.h"
+#include "dsp/core/Math.h"
+#include <cmath>
 
 namespace aidj::engine::mix
 {
@@ -17,12 +19,15 @@ void Crush::set (dsp::crush::Parameter p, float value)
 
 void Crush::process (StereoBlock& block, const FxInput& in)
 {
-    // Half of the drive is taken back, which keeps music of the usual loudness about as loud as it was.
-    const float driveDb = 24.0f * in.setting (drive);
+    // Music at the usual level gets this much louder when it is pushed against the top, so that much is taken
+    // back. The harder it is driven, the closer it comes to a square wave that can't get any louder.
+    constexpr float usualLevel = 0.14f;         // -17 dBFS
+    const float driveDb = 24.0f * in.setting (drive), driven = dsp::dbToGain (driveDb);
+    const float louder = std::sqrt ((1.0f + usualLevel * usualLevel) / (1.0f / (driven * driven) + usualLevel * usualLevel));
     set (dsp::crush::rate, in.setting (rate));
     set (dsp::crush::bits, in.setting (bits));
     set (dsp::crush::drive, driveDb);
-    set (dsp::crush::output, -0.5f * driveDb);
+    set (dsp::crush::output, -dsp::gainToDb (louder));
     set (dsp::crush::mix, 100.0f * in.amount.end);
 
     if (std::exchange (isFresh, false))

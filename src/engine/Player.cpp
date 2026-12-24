@@ -6,21 +6,21 @@ namespace aidj::engine
 {
 namespace
 {
-/** How many quanta all decks together may make ahead in one, to get stretchers ready. */
-constexpr int spareStepsPerQuantum = 6;
+/** How much all decks together may work ahead in one quantum, to get stretchers ready. */
+constexpr int spareGrainsPerQuantum = 3;
 
-int workspaceFrames (const Stretcher& s)                { return std::max (s.historyLength(), VinylVoice::longestRead()); }
+int workspaceFrames (const Stretcher& s)                { return std::max (s.longestRead(), VinylVoice::longestRead()); }
 
 /** What a stretcher has read before it is heard, with some room for tempo changes. */
 Frame noticeFor (const Stretcher& s)
 {
-    return (Frame) ((s.inputLatency() + s.outputLatency()) * 1.1) / quantum * quantum + quantum;
+    return (Frame) (s.readAhead() * 1.1) / quantum * quantum + quantum;
 }
 }
 
 Player::Player (const Config& c)
     : config (c), time (plans, c.sampleRate), automation (c.sampleRate),
-      stretchers (std::clamp (c.decks, 1, maxDecks) + 4, c.sampleRate, c.seed),
+      stretchers (std::clamp (c.decks, 1, maxDecks) + 4, c.sampleRate),
       work (workspaceFrames (stretchers.example())),
       tools { time, plans, stretchers, reader, work, c.sampleRate }
 {
@@ -284,7 +284,7 @@ void Player::playPlannedHits (SamplePlayer& sampler)
 
 void Player::render (std::array<DeckSound, maxDecks>& sounds, ParamBlock& params, MixerTime& when, SamplePlayer* sampler) noexcept
 {
-    tools.spareSteps = spareStepsPerQuantum;
+    tools.spareGrains = spareGrainsPerQuantum;
 
     const double start = time.frameAhead (0), end = time.frameAhead (quantum);
     when = { position(), time.beatAhead (0), (time.beatAhead (quantum) - time.beatAhead (0)) / quantum };
@@ -296,9 +296,6 @@ void Player::render (std::array<DeckSound, maxDecks>& sounds, ParamBlock& params
     if (plan != nullptr && plan->plannedUntil > 0 && start < (double) plan->plannedUntil && end >= (double) plan->plannedUntil)
         report (Event::Kind::planEnded, 0);
 
-    // The pitch is set for sound that comes out of the stretcher later.
-    const double later = time.frameAhead ((double) stretchers.example().outputLatency());
-
     for (std::size_t i = 0; i < sounds.size(); ++i)
     {
         auto& sound = sounds[i];
@@ -308,7 +305,7 @@ void Player::render (std::array<DeckSound, maxDecks>& sounds, ParamBlock& params
 
         for (auto& stem : sound.stems) stem.channels = {};
         const auto pitch = deckParam ((int) i, DeckParam::semitones);
-        decks[i]->render (sound, automation.valueAt (pitch, plans, later));
+        decks[i]->render (sound, automation.valueAt (pitch, plans, start));
     }
 
     for (auto& deck : decks) deck->advance();

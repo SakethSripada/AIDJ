@@ -109,6 +109,7 @@ private:
     void startSynced (double beat);
     void beginPlaying (double beat);
     double beatInPhase (double beat) const;             // the closest that falls on the beats of the set
+    double nextInPhase (double beat) const;             // not before this one, and the same without a lock
 
     const SetTime* time = nullptr;
     const BeatGrid* grid = nullptr;

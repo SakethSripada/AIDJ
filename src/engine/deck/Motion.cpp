@@ -163,6 +163,15 @@ double Motion::beatInPhase (double beat) const
     return beat - wrap (beat - inPhase, step);
 }
 
+/** Loops of less than a beat lose the beats of the set. Going on over their end as often as it takes leads back. */
+double Motion::nextInPhase (double beat) const
+{
+    if (! isSynced() || ! lock) return beat;
+    const double inPhase = beatInPhase (beat);
+    if (std::abs (inPhase - beat) < 1.0e-4) return beat;
+    return inPhase > beat ? inPhase : inPhase + std::min (1.0, ratio);
+}
+
 void Motion::takeOver (double source, double tape, double beatsPerSetBeat, double rate, double loopLength, double loopEnd)
 {
     position = source;
@@ -347,7 +356,11 @@ Motion::Effect Motion::setLoop (bool on, double startBeat, double beats)
         round = 0;
         position = here;
         activeLoop.isOn = activeLoop.isInside = false;
-        return Effect::retaped;
+
+        const double next = nextInPhase (now);
+        if (next == now || framesAt (next) >= length) return Effect::retaped;
+        moveToBeat (next);
+        return Effect::moved;
     }
 
     const double start = framesAt (startBeat), end = framesAt (startBeat + beats);
@@ -360,15 +373,17 @@ Motion::Effect Motion::setLoop (bool on, double startBeat, double beats)
 
     activeLoop = { true, startBeat, beats, start, end - start, here >= start - 0.5 };
     const bool isPast = now >= startBeat + beats - 1.0e-9, isBefore = now < startBeat - 1.0e-9;
+    const auto folded = [&] (double beat) { return beat - beats * std::floor ((beat - startBeat) / beats); };
 
     // Behind the end it comes back in, and a loop that is moved takes the playhead along, both in time.
-    if (isPast || (isBefore && wasOn))
-    {
-        moveToBeat (now - beats * std::floor ((now - startBeat) / beats));
-        return Effect::moved;
-    }
+    double landing = isPast || (isBefore && wasOn) ? folded (now) : now;
 
-    return Effect::retaped;
+    if (wasOn && std::abs (wrap (beats, std::min (1.0, ratio))) < 1.0e-9)
+        if (const double next = nextInPhase (landing); next != landing) landing = folded (next);
+
+    if (landing == now) return Effect::retaped;
+    moveToBeat (landing);
+    return Effect::moved;
 }
 
 Motion::Effect Motion::scratch (double wanted)
