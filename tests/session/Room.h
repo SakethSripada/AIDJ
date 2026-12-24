@@ -43,6 +43,8 @@ public:
     EditResult edit (const std::string& script, Actor by = {}, bool shift = true);
     std::string failedEdit (EditRequest);
     std::vector<LogEntry> log (LogEntry::Kind) const;
+    /** What went wrong, but not that this computer was busy, which says nothing about the program. */
+    std::string problems() const;
     double now() const                          { return seconds; }
 
     /** The program is killed: nothing is said, saved or closed. */

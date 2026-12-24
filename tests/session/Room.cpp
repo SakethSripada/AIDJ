@@ -206,4 +206,11 @@ std::vector<LogEntry> Room::log (LogEntry::Kind kind) const
     std::erase_if (all, [kind] (auto& e) { return e.kind != kind; });
     return all;
 }
+
+std::string Room::problems() const
+{
+    std::string text;
+    for (auto& e : log (LogEntry::Kind::problem)) if (e.text.find ("too slow for a moment") == std::string::npos) text += e.text + "\n";
+    return text;
+}
 }

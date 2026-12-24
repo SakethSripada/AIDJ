@@ -21,18 +21,22 @@ Status Session::Impl::takeBack (const History::Entry& entry, bool again, const A
     const auto& base = again ? *entry.before : *entry.after;
     const auto& wanted = again ? *entry.after : *entry.before;
 
+    // Also where a later change has happened to bring the same value back: whoever made it counts on it.
+    const auto standing = history.standingAfter (entry.info.number);
+    const auto refuse = [&] (const std::vector<std::string>& conflicts)
+    {
+        const auto who = standing.names.empty() ? "" : " (" + standing.names + ")";
+        return Error { name + " can't be taken " + (again ? "up again" : "back") + ", since " + joined (conflicts) + " has been changed after it" + who + "; undo that first, or change it by hand" };
+    };
+    if (const auto both = control::collisions (control::changesBetween (base, wanted), standing.changes); ! again && ! both.empty()) return refuse (both);
+
     std::set<std::string> isOver;                           // has been heard, so it stays as it is
     Merged merged;
 
     for (;;)
     {
         merged = merge (base, wanted, *now.plan, isOver);
-        if (! merged.conflicts.empty())
-        {
-            const auto others = history.since (entry.info.number, by.name);
-            const auto who = others && ! others->names.empty() ? " (" + others->names + ")" : "";
-            return Error { name + " can't be taken " + (again ? "up again" : "back") + ", since " + joined (merged.conflicts) + " has been changed after it" + who + "; undo that first, or change it by hand" };
-        }
+        if (! merged.conflicts.empty()) return refuse (merged.conflicts);
 
         tidy (merged.plan, stage.tracks());
         if (! stage.isRunning()) break;

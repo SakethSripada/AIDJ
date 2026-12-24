@@ -35,6 +35,32 @@ TEST_CASE ("an edit makes a revision, and undo and redo lead back to the same pl
     CHECK (areSame (*room->state()->plan, three));
 }
 
+TEST_CASE ("a change isn't taken back from under a later one, even if the value has come back since")
+{
+    Room room;
+    room.edit ("add(t1); add(t2)");
+    const auto start = *room->state()->plan;
+    const Actor claude { "claude", Permission::perform, false, 1 }, gemini { "gemini", Permission::perform, false, 2 };
+    const auto item = room->state()->plan->items.back().id;
+    const auto gain = [&] (const Actor& by, int value)
+    {
+        EditRequest r;
+        r.by = by;
+        r.label = "gain";
+        r.script = "i" + std::to_string (item) + ".gain = " + std::to_string (value);
+        REQUIRE (room->edit (r));
+    };
+
+    gain (claude, -1);
+    gain (gemini, -2);
+    gain (gemini, -1);
+    const auto refused = room->undo (claude);
+    REQUIRE_FALSE (refused);
+    CHECK (refused.error().message.find ("gemini in r4") != std::string::npos);
+    for (int i = 0; i < 3; ++i) CHECK (room->undo ({}));
+    CHECK (areSame (*room->state()->plan, start));
+}
+
 TEST_CASE ("undo takes back one's own change and keeps those of others")
 {
     Room room;

@@ -38,6 +38,7 @@ public:
     /** What others have changed after a revision, and in which ones. What the autopilot does counts for
         nobody, since anyone may replace it. An error if that is too long ago to know. */
     struct Others { std::vector<control::Change> changes; std::string names; };
+    Others standingAfter (int revision) const;             // what of it hasn't been taken back
     Result<Others> since (int revision, const std::string& reader) const;
 
 private:

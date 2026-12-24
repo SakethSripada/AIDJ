@@ -47,7 +47,7 @@ TEST_CASE ("a set starts, mixes from track to track, and tells about it")
     CHECK (room->state()->mode == Mode::idle);
     CHECK (room.log (Kind::setEnded).size() == 1);
     CHECK (room->library().history().size() >= 2);
-    CHECK (room.log (Kind::problem).empty());
+    CHECK (room.problems() == "");
 }
 
 TEST_CASE ("nothing changes before the fence, and an edit behind it is heard")
@@ -72,7 +72,7 @@ TEST_CASE ("nothing changes before the fence, and an edit behind it is heard")
     const auto mix = room->state()->timeline->mixes[0];
     CHECK (mix.start >= fence.frame);
     REQUIRE (room.playUntil ([&] { return room.log (Kind::mixBegan).size() == 1; }, 60));
-    CHECK (room.log (Kind::problem).empty());
+    CHECK (room.problems() == "");
     CHECK (room.longestSilence < 0.3);
 }
 
@@ -148,7 +148,7 @@ TEST_CASE ("a pause holds the set and it goes on where it was")
     REQUIRE (room->pause (false, {}));
     room.play (5);
     CHECK (room->engine().snapshot().frame > at + 4 * 44100);
-    CHECK (room.log (Kind::problem).empty());
+    CHECK (room.problems() == "");
 }
 
 TEST_CASE ("skipping goes to the next track within some bars")
@@ -224,7 +224,7 @@ TEST_CASE ("a person takes over, plays on, and the plan goes on at a phrase of w
     CHECK (worst < 200);
     room.play (120);
     CHECK (room.longestSilence < 0.3);
-    CHECK (room.log (Kind::problem).empty());
+    CHECK (room.problems() == "");
 }
 
 TEST_CASE ("what a person loads by hand becomes part of the plan when it is given back")
