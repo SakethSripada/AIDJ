@@ -30,9 +30,22 @@ float loudSectionsOf (const std::vector<float>& levels)
 
 float truePeakOf (const std::vector<float>& channel, float peak)
 {
+    for (float x : channel) peak = std::max (peak, std::abs (x));
+
+    // Between samples that are all less than half as high there can only be a higher peak if nearly all of the
+    // sound is ultrasonic, so most of a track needs no interpolation.
+    constexpr float neverReached = 1.0e9f;
+    const auto count = (std::int64_t) channel.size();
+    const auto at = [&] (std::int64_t i) { return i >= 0 && i < count ? std::abs (channel[(std::size_t) i]) : 0.0f; };
     dsp::TruePeakDetector detector;
-    for (float x : channel) peak = std::max (peak, detector.next (x, peak));
-    for (int i = 0; i <= dsp::TruePeakDetector::latency; ++i) peak = std::max (peak, detector.next (0, peak));
+
+    for (std::int64_t i = 0; i < count + dsp::TruePeakDetector::latency; ++i)
+    {
+        const auto n = i - dsp::TruePeakDetector::latency;
+        const bool canBeHigher = 2 * std::max ({ at (n - 1), at (n), at (n + 1), at (n + 2) }) > peak;
+        peak = std::max (peak, detector.next (i < count ? channel[(std::size_t) i] : 0.0f, canBeHigher ? peak : neverReached));
+    }
+
     return peak;
 }
 }
