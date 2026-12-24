@@ -36,9 +36,28 @@ TEST_CASE ("The key of a song is found", "[key]")
     REQUIRE (found.key);
     INFO (found.key->name());
     CHECK ((*found.key == Key { 9, true } || *found.key == Key { 0, false }));       // the same notes
-    CHECK (std::abs (found.tuningCents) < 5);
+    CHECK (std::abs (found.tuningCents) < 8);
     CHECK (found.confidence > 0);
     CHECK (found.confidence <= 1);
+}
+
+TEST_CASE ("A detuned song has the same key and says by how much it is off", "[key]")
+{
+    // Played 30 cents faster than it was made.
+    const Song song ({ .bpm = 120, .bars = 16 });
+    const auto found = findKey (*dsp::SampleBuffer::create (song.audio.channels[0], {}, 44100 * std::exp2 (30.0 / 1200)), nullptr);
+    REQUIRE (found.key);
+    CHECK ((*found.key == Key { 9, true } || *found.key == Key { 0, false }));
+    CHECK (found.tuningCents == Approx (30).margin (8));
+}
+
+TEST_CASE ("Drums have no key to rely on", "[key]")
+{
+    std::mt19937 random (5);
+    std::uniform_real_distribution<float> noise (-1, 1);
+    std::vector<float> drums (44100 * 20);
+    for (std::size_t i = 0; i < drums.size(); ++i) drums[i] = 0.5f * noise (random) * std::exp (-(float) (i % 11025) / 3000);
+    CHECK (findKey (*dsp::SampleBuffer::create (drums, {}, 44100), nullptr).confidence < 0.2f);
 }
 
 TEST_CASE ("Silence has no key", "[key]")

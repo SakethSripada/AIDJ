@@ -43,7 +43,7 @@ int octaveFor (double hz, double sampleRate)
 }
 }
 
-NoteSpectrum NoteSpectrum::of (const dsp::SampleBuffer& sound)
+NoteSpectrum NoteSpectrum::of (const dsp::SampleBuffer& sound, double tuningCents)
 {
     const double step = std::exp2 (1.0 / binsPerOctave), cycles = (step * step + 1) / (step * step - 1);
     NoteSpectrum result;
@@ -54,7 +54,7 @@ NoteSpectrum NoteSpectrum::of (const dsp::SampleBuffer& sound)
 
     for (int bin = numBins; bin-- > 0;)
     {
-        const double hz = lowestHz * std::exp2 ((double) bin / binsPerOctave);
+        const double hz = lowestHz * std::exp2 ((double) bin / binsPerOctave + tuningCents / 1200);
         const int octave = octaveFor (hz, sound.sampleRate());
         const double sampleRate = sound.sampleRate() / (1 << octave);
         const auto kernel = makeKernel (hz, sampleRate, cycles);

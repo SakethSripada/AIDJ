@@ -13,6 +13,6 @@ struct FoundKey
 };
 
 /** Two methods with different weaknesses: a network, if there is one, and the notes compared with the
-    scales of all keys, which knows less about styles but listens to the bass. */
+    scales of all keys, which knows nothing about styles but listens to the bass. */
 FoundKey findKey (const dsp::SampleBuffer&, KeyModel* model);
 }

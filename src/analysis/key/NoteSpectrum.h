@@ -16,6 +16,7 @@ struct NoteSpectrum
     std::size_t frames = 0;
     std::vector<float> values;                  // log (1 + magnitude), bin after bin, each over all frames
 
-    static NoteSpectrum of (const dsp::SampleBuffer&);
+    /** `tuningCents` moves all bins, for music that isn't tuned to 440 Hz. */
+    static NoteSpectrum of (const dsp::SampleBuffer&, double tuningCents = 0);
 };
 }

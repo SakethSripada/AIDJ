@@ -20,7 +20,7 @@ float meanAbove (const std::vector<float>& levels, float least)
 
 float loudSectionsOf (const std::vector<float>& levels)
 {
-    constexpr float nearly = 3;                 // LU
+    constexpr float nearly = 2;                 // LU
     if (levels.empty()) return dsp::LoudnessMeter::silence;
     auto sorted = levels;
     const auto place = sorted.begin() + (std::ptrdiff_t) (0.9 * (double) (sorted.size() - 1));
