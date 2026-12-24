@@ -1,4 +1,5 @@
 #include "analysis/Analyzer.h"
+#define NOMINMAX    // r8brain includes windows.h
 #include <CDSPResampler.h>
 #include <algorithm>
 #include <cmath>

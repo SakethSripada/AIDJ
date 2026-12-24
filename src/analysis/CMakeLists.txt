@@ -1,5 +1,6 @@
+# Xiph's libraries before TagLib, which has a vorbis/vorbisfile.h too.
 aidj_module(aidj_analysis LINK aidj_dsp aidj_music aidj_media
-    PRIVATE_LINK aidj_picosha2 aidj_taglib aidj_dr_libs aidj_xiph aidj_r8brain aidj_xxhash aidj_pffft Threads::Threads)
+    PRIVATE_LINK aidj_picosha2 aidj_xiph aidj_taglib aidj_dr_libs aidj_r8brain aidj_xxhash aidj_pffft Threads::Threads)
 
 if(AIDJ_WITH_MODELS)
     target_link_libraries(aidj_analysis PRIVATE aidj_onnxruntime)
