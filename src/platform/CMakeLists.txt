@@ -16,6 +16,8 @@ target_compile_definitions(aidj_platform
         JUCE_WEB_BROWSER=0
         JUCE_USE_CURL=0
         JUCE_USE_MP3AUDIOFORMAT=1
+        # The driver of nearly every interface on Windows. JUCE brings the headers, which are GPL 3 or later.
+        $<$<PLATFORM_ID:Windows>:JUCE_ASIO=1>
         JUCE_PLUGINHOST_VST3=1
         $<$<PLATFORM_ID:Darwin>:JUCE_PLUGINHOST_AU=1>
         # Otherwise macOS paints the smallest rectangle around everything that changed, which

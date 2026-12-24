@@ -24,3 +24,4 @@
 | [IBM Plex Sans](https://github.com/IBM/plex) | The typeface of the window | OFL 1.1 |
 | [Lucide](https://lucide.dev) | Icons | ISC |
 | [Mixxx](https://mixxx.org) and the authors of its mappings | The numbers that controllers send. No code | GPL 2.0 or later |
+| [ASIO SDK](https://www.steinberg.net/developers/) | Its headers, which come with JUCE: sound cards on Windows. ASIO is a trademark of Steinberg Media Technologies GmbH | GPL 3.0 |
