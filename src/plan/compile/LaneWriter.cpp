@@ -12,8 +12,6 @@ namespace
 using engine::DeckParam;
 using engine::LanePoint;
 
-constexpr float sharedLoudness = -14.0f;
-constexpr float mostBoost = 9.0f, mostCut = 15.0f, highestPeak = 3.0f;
 constexpr double tiny = 1.0e-7;
 constexpr double readyBefore = 0.05;            // seconds
 constexpr int piecesOfGlide = 16;
@@ -50,19 +48,13 @@ float baseValue (const Voice& v, engine::ParamId id, const engine::ParamInfo& in
 }
 }
 
-float matchingGain (const TrackAnalysis& a)
-{
-    const float wanted = std::clamp (sharedLoudness - a.loudness, -mostCut, mostBoost);
-    return gainOf (std::max (-mostCut, std::min (wanted, highestPeak - a.truePeak)));
-}
-
 ParamCourse::ParamCourse (const Voice& v, engine::ParamId id) : info (engine::infoFor (id)), start (v.start)
 {
     const auto name = printedName (id);
     base = baseValue (v, id, info);
 
     if ((DeckParam) id.index == DeckParam::trim)
-        factor = matchingGain (*v.track->analysis) * gainOf (v.isLayer() ? v.layer->gainDb : v.item->gainDb);
+        factor = gainOf (v.isLayer() ? v.layer->gainDb : v.item->gainDb);
 
     const auto* in = v.in != nullptr ? laneOf (v.in->inLanes, name) : nullptr;
     const auto* own = laneOf (v.lanes(), name);
@@ -171,8 +163,7 @@ std::vector<engine::Lane> writeLanes (const Draft& draft, const TempoMap& tempo)
             std::vector<ParamCourse> courses;
             for (const auto* v : voices) courses.emplace_back (*v, id);
 
-            const bool isNeeded = index == (int) DeckParam::trim || std::any_of (courses.begin(), courses.end(), [] (auto& c) { return c.isMoved(); });
-            if (! isNeeded) continue;
+            if (std::none_of (courses.begin(), courses.end(), [] (auto& c) { return c.isMoved(); })) continue;
 
             engine::Lane lane { id, {} };
             Frame free = 0;

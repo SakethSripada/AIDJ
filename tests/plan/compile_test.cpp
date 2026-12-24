@@ -183,9 +183,12 @@ TEST_CASE ("tracks are brought to one level before anything else", "[plan][compi
     auto plan = pairOf ("cut", 64, 0, 0, shelf);
     plan.items[1].gainDb = -1;
     const auto c = compiled (plan, shelf);
-    const auto decibels = [&] (int deck, double beat) { return 20 * std::log10 (valueOn (c, deck, "trim", (Frame) c.plan->tempo.frameAt (beat))); };
-    CHECK (decibels (0, 100) == Approx (-6).margin (0.01));
-    CHECK (decibels (1, 300) == Approx (3).margin (0.01));
+    const auto decibels = [] (double gain) { return 20 * std::log10 (gain); };
+    CHECK (decibels (c.plan->decks[0].at (0).gain) == Approx (-6).margin (0.01));
+    CHECK (decibels (c.plan->decks[1].at (0).gain) == Approx (4).margin (0.01));
+
+    // What somebody adds is on the trim, where a hand can take it.
+    CHECK (decibels (valueOn (c, 1, "trim", (Frame) c.plan->tempo.frameAt (300))) == Approx (-1).margin (0.01));
 }
 
 TEST_CASE ("steps are over when the beat falls", "[plan][compile]")
@@ -242,7 +245,7 @@ TEST_CASE ("layers lie on a deck of their own with the stems they need", "[plan]
     plan.layers = { voice };
 
     auto c = compiled (plan, shelf);
-    const auto& place = *c.timeline->find (7);
+    const auto place = *c.timeline->find (7);
     CHECK (place.isLayer);
     CHECK (place.deck == 2);
     CHECK (place.startBeat == 360);

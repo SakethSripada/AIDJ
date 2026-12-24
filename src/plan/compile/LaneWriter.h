@@ -6,17 +6,13 @@
 
 namespace aidj::plan
 {
-/** The gain that brings the loud parts of a track to the level that all tracks share. That is -14 LUFS, which
-    leaves room for two of them at once below the limiter. */
-float matchingGain (const TrackAnalysis&);
-
 /** What a parameter of a voice does over its time, made of what the item, its mixes and the defaults say. */
 class ParamCourse
 {
 public:
     ParamCourse (const Voice&, engine::ParamId);
 
-    bool isMoved() const                        { return ! windows.empty() || base != info.defaultValue; }
+    bool isMoved() const                        { return ! windows.empty() || base != info.defaultValue || factor != 1; }
     float valueAt (double setBeat) const;
 
     /** Points up to the end of the voice, the first one at `readyAt` so that nothing has to move when it starts. */

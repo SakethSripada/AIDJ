@@ -115,8 +115,8 @@ std::vector<Segment> joined (const std::vector<Segment>& past, const std::vector
         if (old.start >= fence) continue;
         if (old.end <= fence) { result.push_back (old); continue; }
 
-        const auto version = [] (std::uint64_t id) { return id & ~std::uint64_t { 0xffff }; };
-        const auto same = std::find_if (next.begin(), next.end(), [&] (auto& n) { return version (n.id) == version (old.id) && n.start < fence; });
+        const auto withoutVersion = [] (std::uint64_t id) { return id & ~std::uint64_t { 0xffff }; };
+        const auto same = std::find_if (next.begin(), next.end(), [&] (auto& n) { return withoutVersion (n.id) == withoutVersion (old.id) && n.start < fence; });
 
         if (same != next.end() && playsTheSame (old, a.tempo, *same, b.tempo, fence))
         {
@@ -132,7 +132,7 @@ std::vector<Segment> joined (const std::vector<Segment>& past, const std::vector
         if (same == next.end() || same->end <= fence) continue;
         result.push_back (*same);
         result.back().start = fence;
-        result.back().id = (old.id & ~std::uint64_t { 0xffff }) | (std::uint16_t) (versionOf (old.id) + 1);
+        result.back().id = withoutVersion (old.id) | (std::uint16_t) (versionOf (old.id) + 1);
         notices.push_back (nameOfOwner (old) + " jumps, because something was changed that is already playing");
     }
 

@@ -52,7 +52,7 @@ constexpr std::array table {
             1, 0.5, 1, false, TempoMove::atSwitch, writing::spinback },
     Style { "stem relay", "One part after the other changes over: drums, bass, melody, voice. Needs the same tempo and keys that fit; without stems it is done with the bands.",
             32, 4, 0.5, true, TempoMove::blend, writing::stemRelay },
-    Style { "tempo reset", "The old track dissolves into reverb and the new one starts at its own tempo. For jumps over 8 %; over 15 seconds the floor goes for a drink.",
+    Style { "tempo reset", "The old track dissolves into reverb and the new one starts at its own tempo. For jumps over 8 %; more than 15 seconds without a beat empty the floor.",
             4, 1, 1, false, TempoMove::atSwitch, writing::tempoReset },
 };
 

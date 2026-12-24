@@ -124,6 +124,13 @@ engine::Segment platterSegment (const Voice& v, const PlatterRun& run, double sa
 }
 }
 
+float matchingGain (const TrackAnalysis& a)
+{
+    constexpr float shared = -14, mostBoost = 9, mostCut = 15, highestPeak = 3;
+    const float wanted = std::min ({ shared - a.loudness, highestPeak - a.truePeak, mostBoost });
+    return std::pow (10.0f, std::max (-mostCut, wanted) * 0.05f);
+}
+
 std::uint64_t segmentId (int voice, int part, int version)
 {
     return (std::uint64_t) (std::uint32_t) voice << 32 | (std::uint64_t) (std::uint16_t) part << 16 | (std::uint16_t) version;
@@ -187,6 +194,7 @@ std::vector<engine::Segment> segmentsOf (const Voice& v, const std::vector<Platt
         s.asset = asset;
         s.track = (std::uint64_t) v.track->id;
         s.grid = v.track->analysis->grid;
+        s.gain = matchingGain (*v.track->analysis);
         if (s.end <= s.start || s.anchors.size() < 2) return;
 
         // Two ways of playing the same place change over without a dip.

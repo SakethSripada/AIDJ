@@ -125,8 +125,9 @@ std::vector<TempoMap::Point> keepPast (const std::vector<TempoMap::Point>& plann
     next = pointAfter (until - closest / 2);
     const bool isMidGlide = next != planned.begin() && std::prev (next)->glidesToNext;
 
-    if (until > fence + closest) result.push_back ({ fence, now, true });
-    if (next == planned.end() || until < next->beat - closest / 2) result.push_back ({ until, plannedAt (until), isMidGlide });
+    const bool hasWay = until > fence + closest;
+    result.push_back ({ fence, now, hasWay });
+    if (hasWay && (next == planned.end() || until < next->beat - closest / 2)) result.push_back ({ until, plannedAt (until), isMidGlide });
     result.insert (result.end(), next, planned.end());
     return result;
 }

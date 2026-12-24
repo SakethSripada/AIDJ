@@ -42,8 +42,6 @@ struct Longest
     void add (bool isTrue, double beats)    { now = isTrue ? now + beats : 0; most = std::max (most, now); }
 };
 
-double kindOf (const Compiled& c, const Timeline::MixPlace& m)     { return c.plan->tempo.beatAt ((double) m.end) - m.startBeat; }
-
 std::string written (const Mix& mix)
 {
     std::string text;
@@ -116,7 +114,7 @@ void checkInvariants (const Style& style, const Shelf& shelf, double bars, doubl
         }
 
     CHECK (c.plan->plannedUntil == c.timeline->end);
-    CHECK (kindOf (c, mix) == Approx (bars * 4).margin (0.001));
+    CHECK (mix.endBeat - mix.startBeat == Approx (bars * 4));
 }
 }
 
