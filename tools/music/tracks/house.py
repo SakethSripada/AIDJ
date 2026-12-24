@@ -64,7 +64,7 @@ def paper_lantern():
         ],
         remark="16th swing 54 %. Mixes well with house_em_126.",
     )
-    song.harmony("Am9 | Fmaj7 | Dm9 | Em7")
+    song.harmony("Am9 | Fmaj7 | Dm9 | Em7 | Am9 | Fmaj7 | Dm9 | E7b9")
     song.harmony("Fmaj9 | G6 | Am9 | Em7", "breakdown", "rise")
     swing = 0.545
     kit = house_kit(song.name)
@@ -161,7 +161,7 @@ def paper_lantern():
                 for pan, seed, shift in ((-0.7, 3, -3), (0.7, 4, -5)):
                     song.sing(behind, bar + 4, hook, TENOR, 0.5, pan, shift if shift == -5 else -12, seed, truth=False)
     voice.tone().send(delayed, 0.16, 0.75 * 60 / 124).send(reverb, 0.2, 1.8, seed="plate").to("vocals", -16)
-    behind.tone().through(widened).send(reverb, 0.35, 1.8, seed="plate").to("vocals", -25)
+    behind.tone(0).through(widened).send(reverb, 0.35, 1.8, seed="plate").to("vocals", -25)
     return song.finish("last", -8.8)
 
 

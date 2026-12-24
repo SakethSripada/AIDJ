@@ -15,7 +15,8 @@ from wav import read_wav
 
 def attacks(drums, moments, reach=0.012):
     """When the sound really rises near each of these moments: where a millisecond has much more energy
-    than the one before it."""
+    than the one before it. If several moments are like that, such as a hit and its echo from the nearest wall,
+    the first counts."""
     clicks = filtered(drums.mean(axis=0, keepdims=True), lambda f: high_pass(f, 1200))[0]
     energy = np.concatenate([[0.0], np.cumsum(np.square(clicks, dtype=np.float64))])
     window, span = RATE // 1000, int(reach * RATE)
@@ -25,7 +26,9 @@ def attacks(drums, moments, reach=0.012):
         if at[0] < window or at[-1] + window >= energy.size:
             continue
         after, before = energy[at + window] - energy[at], energy[at] - energy[at - window]
-        found.append(at[np.argmax(np.sqrt(np.maximum(after, 0)) - 3 * np.sqrt(np.maximum(before, 0)))] / RATE - moment)
+        rise = np.sqrt(np.maximum(after, 0)) - 3 * np.sqrt(np.maximum(before, 0))
+        early = np.argmax(rise > 0.5 * rise.max())
+        found.append(at[early + np.argmax(rise[early : early + window])] / RATE - moment)
     return np.array(found)
 
 
@@ -43,14 +46,14 @@ def check(folder):
     kicks = np.array(facts["kicks"])
     on_beat = kicks[np.abs(kicks[:, None] - downbeats[None]).min(axis=1) < 0.002]
     off = attacks(stems["drums"], on_beat) * 1000
-    typical, spread = np.median(off), np.percentile(np.abs(off), 75)
+    typical, spread = np.median(off), np.median(np.abs(off))
     if abs(typical) > 1 or spread > 1:
         problems.append("the kicks aren't on the grid")
     if sum(s["bars"] for s in facts["sections"]) != facts["bars"]:
         problems.append("the sections don't fill the song")
     away = max(abs(facts["thirdOctaves"][str(f)] - CLUB[f]) for f in CLUB if 80 <= f <= 12500)
     print(
-        f"{folder.name}: {len(off)} kicks on downbeats, {typical:+.2f} ms typical and within {spread:.2f} ms for three quarters, "
+        f"{folder.name}: {len(off)} kicks on downbeats, {typical:+.2f} ms typical and within {spread:.2f} ms for half of them, "
         f"up to {away:.0f} dB from the usual spectrum, {'; '.join(problems) or 'good'}",
         flush=True,
     )

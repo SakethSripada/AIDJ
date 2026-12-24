@@ -8,9 +8,10 @@ import numpy as np
 import master
 import synth
 from basics import RATE, filtered, frames, gain, midi_of, random_for, stereo
-from effects import curve, ducking, opening
+from effects import curve, doubled, ducking, opening
 from harmony import camelot, progression, voicing
-from voice import ALTO, sing
+from texture import bed, varied, wander
+from voice import ALTO, CHOPPED, sing
 
 STEMS = ("drums", "bass", "melody", "vocals")
 
@@ -44,6 +45,8 @@ class Bus:
         for beat, midi, beats, velocity in notes:
             late = random.normal(0, humanize) if humanize else 0.0
             seconds = beats * self.song.grid.beat_length(beat)
+            if seconds < 1.5:  # a hand never plays twice alike; in a chord that is held nobody would hear it
+                velocity = float(np.clip(velocity + random.choice([-1, 0, 0, 1]) / 12, 0.1, 1.0))
             self.put(beat, self.song.note(instrument, midi, seconds, velocity), level, late)
         return self
 
@@ -56,10 +59,13 @@ class Bus:
         self.sound = self.sound + np.float32(level) * effect(self.sound, *arguments, **options)
         return self
 
-    def tone(self):
-        """The equalizer that a voice gets in a studio, before its effects."""
+    def tone(self, double=0.22):
+        """What a voice gets in a studio before its effects: an equalizer, a compressor and, unless `double`
+        is 0, quiet second takes at the sides."""
         self.sound = filtered(self.sound, master.balance(self.sound, 0.85, 10, 12, master.VOICE))
-        return self
+        self.sound *= gain(-14 - master.integrated_loudness(self.sound))
+        self.sound *= master.glue(self.sound, -22, 3.0, 0.04)
+        return self.send(doubled, double) if double else self
 
     def ride(self, points):
         """A gain over (bar, decibels)."""
@@ -78,6 +84,8 @@ class Bus:
         blocks = np.sort(master.block_loudness(self.sound, step=0.2))[::-1]
         power = 10 ** (blocks[blocks > blocks[0] - 25] / 10)
         now = 10 * np.log10(np.mean(power[: max(1, len(power) // 3)]))
+        if stem == "melody":
+            self.ride(wander(self.song, stem, loudness))
         self.song.stems[stem] += self.sound * np.float32(gain(loudness - now))
         return self
 
@@ -95,7 +103,7 @@ class Song:
         self.length = frames(float(grid.seconds(bar * 4)) + tail)
         self.stems = {stem: np.zeros((2, self.length), dtype=np.float32) for stem in STEMS}
         self.kicks, self.snares, self.chords, self.sung = [], [], [], []
-        self.cache = {}
+        self.cache, self.sung_before = {}, {}
         self.end = self.length
 
     # Finding places
@@ -180,7 +188,7 @@ class Song:
         """lines is {drum: pattern}, or {'drum decibels': pattern}. A pattern has a character for every step
         of a bar, and as many bars as it likes: a digit is how hard, a dot is nothing. swing is where the
         off-beat step lies between its neighbors, 0.5 being straight."""
-        random = random_for(self.name, "drums", str(sorted(lines)))
+        random = random_for(self.name, "drums", str(sorted(lines)), len(bars))
         for label, pattern in lines.items():
             name, _, trim = label.partition(" ")
             trim = gain(float(trim)) * level if trim else level
@@ -188,6 +196,8 @@ class Song:
             for index, bar in enumerate(bars):
                 for step in range(steps):
                     hard = pattern[(index * steps + step) % len(pattern)]
+                    if name not in ("kick", "snare", "clap", "crash"):
+                        hard = varied(random, hard, step)
                     if hard == ".":
                         continue
                     place = step + (2 * swing - 1 if step % 2 else 0)
@@ -196,7 +206,7 @@ class Song:
                     solid = name == "kick"
                     late = 0.0 if solid else random.normal(0, human)
                     if not solid:
-                        force *= random.uniform(0.9, 1.0)
+                        force *= random.uniform(0.82, 1.0)
                     bus.put(beat, kit.next(name), trim * force**1.4, late)
                     if solid and force > 0.45:
                         self.kicks.append(float(self.grid.seconds(beat)))
@@ -232,6 +242,8 @@ class Song:
         """A bass line in sixteenths that follows the chords: a number is semitones above the bass of the
         chord, '-' holds the note before, '.' is a rest, and '!' after a number is an accent."""
         tokens, out = text.replace("|", " ").split(), []
+        random = random_for(self.name, "line", text)
+        steps = [token for token in tokens if token not in ".-"]
         for index, bar in enumerate(bars):
             for step in range(16):
                 at = (index * 16 + step) % len(tokens)
@@ -243,6 +255,13 @@ class Song:
                     held += 1
                 beat = bar * 4 + (step + (2 * swing - 1 if step % 2 else 0)) / 4
                 loud = min(1.0, velocity + 0.15) if token.endswith("!") else velocity
+                if len(steps) > 4 and step % 4 and "!" not in token:
+                    # Most bars are as written. At the end of a phrase the player has ideas.
+                    idea = random.random() / (4 if index % 8 == 7 and step > 7 else 1)
+                    if idea < 0.05:
+                        continue
+                    if idea < 0.12:
+                        token = steps[random.integers(len(steps))]
                 note = self.chord_at(bar * 4 + step / 4).bass_note(lowest) + int(token.rstrip("!"))
                 out.append((beat, note, held / 4 * gate, loud))
         return out
@@ -250,26 +269,37 @@ class Song:
     def stabs(self, pattern, bars, center=62, notes=4, velocity=0.75, swing=0.5, length=0.25):
         """Chords in a rhythm of sixteenths. In the pattern a digit is how hard and '-' holds."""
         pattern, out = pattern.replace(" ", "").replace("|", ""), []
-        voicings = self.voicings(bars, center, notes)
+        random = random_for(self.name, "stabs", pattern, len(bars))
+        # Another inversion now and then, as somebody at a keyboard would do for the second phrase.
+        voicings = {turn: self.voicings(bars, center + turn, notes) for turn in (-3, 0, 3)}
+        turns = [0, *random.choice([0, 0, 3, -3], self.bars // 8 + 1).tolist()]
         for index, bar in enumerate(bars):
             for step in range(16):
                 at = (index * 16 + step) % len(pattern)
-                if not pattern[at].isdigit():
+                hard = pattern[at] if pattern[at] == "-" else varied(random, pattern[at], step, 0.03)
+                if not hard.isdigit():
                     continue
                 held = 1
                 while step + held < 16 and pattern[(at + held) % len(pattern)] == "-":
                     held += 1
                 # A stab just before a change of chord already belongs to the next one.
                 beat = bar * 4 + (step + (2 * swing - 1 if step % 2 else 0)) / 4
-                chord = next((p for b, n, p in voicings if b - 0.3 <= beat < b + n - 0.3), None)
+                near = voicings[turns[index // 8 % len(turns)]]
+                chord = next((p for b, n, p in near if b - 0.3 <= beat < b + n - 0.3), None)
+                short = length * random.uniform(0.8, 1.2)
                 for i, pitch in enumerate(chord or ()):
-                    hard = velocity * (int(pattern[at]) + 1) / 10
-                    out.append((beat + 0.004 * i, pitch, max(length, (held - 0.15) / 4) if held > 1 else length, hard))
+                    force = velocity * (int(hard) + 1) / 10
+                    out.append((beat + 0.004 * i, pitch, max(length, (held - 0.15) / 4) if held > 1 else short, force))
         return out
 
     def sing(self, bus, bar, text, singer=ALTO, level=1.0, pan=0.0, transpose=0, seed=0, truth=True):
+        """The same words come in up to three takes, unless they are cut from a sample."""
         beat = bar * 4
         length = self.grid.beat_length(beat + 4)
+        if singer is not CHOPPED:
+            words = (text, singer, transpose, seed)
+            self.sung_before[words] = self.sung_before.get(words, -1) + 1
+            seed = f"{seed}/{self.sung_before[words] % 3}"
         key = ("voice", text, singer, round(length, 3), transpose, seed)
         if key not in self.cache:
             self.cache[key] = sing(text, length, singer, seed, transpose)
@@ -280,7 +310,14 @@ class Song:
 
     # The end
 
-    def finish(self, loud="drop", loudness=-8.5, amount=0.75):
+    def finish(self, loud="drop", loudness=-8.5, amount=0.75, air=-30.0):
+        """`air` is how loud the bed below the drums is, wherever there are kicks."""
+        kicked = np.floor(
+            np.interp(self.kicks, self.grid.seconds(np.arange(self.bars) * 4), np.arange(self.bars)) + 0.01
+        )
+        between = self.bus()
+        between.sound = bed(self, sorted(set(kicked.astype(int).tolist())))
+        between.to("drums", air)
         s = max((s for s in self.sections if s.name == loud or s.kind == loud), key=lambda s: s.energy)
         part = slice(*(frames(float(self.grid.seconds(b * 4))) for b in (s.bar, s.bar + s.bars)))
         tail = curve(self.length, [(0, 1), (self.length / RATE - 1.5, 1), (self.length / RATE - 0.05, 0)])

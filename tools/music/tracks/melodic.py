@@ -140,7 +140,7 @@ def far_shore():
         ],
         remark="Mixes well with melodic_gm_123.",
     )
-    song.harmony("Cm9 | Cm9 | Abmaj7 | Abmaj7 | Ebadd9 | Ebadd9 | Bb | Bb6")
+    song.harmony("Cm9 | Cm9 | Abmaj7 | Abmaj7 | Ebadd9 | Ebadd9 | Bb | G7")
     kit = deep_kit(song.name)
     beats, ends = song.where("intro", "verse", "drop", "outro"), song.ends("verse", "drop")
     drums = song.bus()
@@ -383,7 +383,7 @@ def halcyon_drive():
     bass.notes(
         TRANCE_BASS,
         song.line(
-            ". 0 0 0! . 0 0 12 . 0 0 0! . 0 12 0",
+            ". 0 0! 0 . 0 0! 0 . 0 0! 0 . 0 12! 0",
             song.where("intro b", "verse", "drop") + song.where("outro")[:8],
             lowest=30,
         ),
@@ -392,7 +392,7 @@ def halcyon_drive():
         REESE.but(cutoff=200),
         song.line("0 - - - - - - - - - - - - - - -", song.where("breakdown")[8:], lowest=30, velocity=0.4),
     )
-    bass.duck(0.45, 0.3).to("bass", -16.5)
+    bass.duck(0.6, 0.35).to("bass", -17)
 
     theme = (
         "c#5:.75 c#5:.75 b4:.5 a4:1 c#5:1 d5:.75 d5:.75 c#5:.5 a4:2 e5:.75 e5:.75 d5:.5 c#5:1 a4:1 b4:1.5 "

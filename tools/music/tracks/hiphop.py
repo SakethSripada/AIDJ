@@ -184,7 +184,7 @@ def back_row():
     voice.tone().send(delayed, 0.1, 60 / 90 * 0.5, 0.3, 3).send(reverb, 0.08, 0.8, seed="plate").through(
         driven, 1.5
     ).to("vocals", -14.5)
-    doubles.tone().send(reverb, 0.2, 1.0, seed="plate").to("vocals", -23)
+    doubles.tone(0).send(reverb, 0.2, 1.0, seed="plate").to("vocals", -23)
     return song.finish("last", -9.0)
 
 
@@ -304,7 +304,7 @@ def night_ledger():
             song.sing(voice, song.section(name).bar + i, verse, RAPPER, seed=i)
     song.sing(voice, song.section("breakdown").bar, hook, WHISPERY)
     voice.tone().send(delayed, 0.15, 60 / 140, 0.4, 4).send(reverb, 0.15, 1.6, seed="plate").to("vocals", -15.5)
-    extra.tone().send(reverb, 0.4, 2.0, seed="plate").to("vocals", -24)
+    extra.tone(0).send(reverb, 0.4, 2.0, seed="plate").to("vocals", -24)
     return song.finish("last", -8.0)
 
 

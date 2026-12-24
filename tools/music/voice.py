@@ -1,4 +1,4 @@
-"""A singing and speaking voice: a glottal source through moving formants, with consonants of noise.
+"""A singing and speaking voice: what its mouth and its pitch do. throat.py makes the sound of it.
 
 A phrase is written as syllables, 'h-ow-l-d:a4:1 -:.5', which is phonemes, pitch and beats. As a singer
 does, the vowel falls on the beat and the consonants before it come early."""
@@ -7,10 +7,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from basics import RATE, bell, frames, hertz, midi_of, random_for, smooth
-from effects import moving_filter
-
-STEP = 0.004  # seconds between two states of the mouth
+from basics import midi_of, random_for, smooth
+from throat import STEP, render
 
 VOWELS = {
     "aa": (730, 1090, 2440),
@@ -62,21 +60,22 @@ STOPS = {
 @dataclass(frozen=True)
 class Singer:
     size: float = 1.16  # formants compared with an average man; about 1.16 for a woman
-    breath: float = 0.035
-    vibrato: float = 32.0  # cents
-    glide: float = 0.055  # seconds from one pitch to the next
+    breath: float = 0.05
+    vibrato: float = 42.0  # cents, on the notes that get one
+    quickness: float = 7.0  # hertz at which the larynx follows a new pitch; it swings a little past it
+    scoop: float = 1.4  # semitones below the note from which a phrase begins
     fall: float = 0.0  # semitones that each syllable drops, for speech
     tilt: float = 1.0  # 1 is a full voice, higher is softer
-    legato: float = 0.94
+    legato: float = 0.95
 
 
 ALTO = Singer()
-SOPRANO = Singer(size=1.2, breath=0.05, vibrato=38)
-TENOR = Singer(size=1.02, vibrato=24, tilt=0.9)
-RAPPER = Singer(size=0.98, vibrato=0, glide=0.03, fall=2.2, tilt=0.8, legato=0.8, breath=0.03)
-TALKER = Singer(size=1.0, vibrato=0, glide=0.03, fall=1.5, tilt=1.1, legato=0.85)
-CHOPPED = Singer(size=1.35, vibrato=0, glide=0.05, breath=0.03)
-WHISPERY = Singer(size=1.18, breath=0.14, vibrato=14, tilt=1.35)
+SOPRANO = Singer(size=1.2, breath=0.065, vibrato=48)
+TENOR = Singer(size=1.02, vibrato=34, tilt=0.95)
+RAPPER = Singer(size=0.98, vibrato=0, quickness=9, scoop=1.0, fall=3.2, tilt=0.85, legato=0.84, breath=0.05)
+TALKER = Singer(size=1.0, vibrato=0, quickness=8, scoop=0.8, fall=2.4, tilt=1.1, legato=0.87, breath=0.06)
+CHOPPED = Singer(size=1.35, vibrato=0, quickness=9, scoop=0.6)
+WHISPERY = Singer(size=1.18, breath=0.2, vibrato=20, tilt=1.4)
 
 
 def parse(text):
@@ -97,8 +96,8 @@ class Mouth:
     def __init__(self, count):
         self.formants = np.zeros((count, 3))
         self.voice = np.zeros(count)
-        self.air = np.zeros(count)
         self.hiss = {}
+        self.breath = np.zeros(count)
         self.count = count
 
     def at(self, seconds):
@@ -112,6 +111,28 @@ class Mouth:
     def noise(self, start, end, center, width, level):
         a, b = self.at(start), max(self.at(end), self.at(start) + 2)
         self.hiss.setdefault((center, width), np.zeros(self.count))[a:b] = level
+
+
+def vowel(mouth, first, last, start, end, accent):
+    """From one vowel to the other of a glide, or just through one. The mouth opens over the first part of a
+    long note and closes toward its end, and the voice swells and gives way with it."""
+    a, b = mouth.at(start), mouth.at(end)
+    mouth.shape(start, end, VOWELS[first], 1.0)
+    mouth.formants[a:] = VOWELS[last]
+    way = np.clip((np.linspace(0, 1, b - a)[:, None] - 0.3) / 0.7, 0, 1) ** 1.5
+    mouth.formants[a:b] = (1 - way) * np.array(VOWELS[first]) + way * np.array(VOWELS[last])
+    place = np.linspace(0, 1, b - a)
+    open_wide = np.sin(np.pi * place**0.7)
+    mouth.formants[a:b, 0] *= 0.93 + 0.13 * open_wide
+    mouth.voice[a:b] = (1 + accent) * (0.72 + 0.28 * open_wide) * (1 - 0.2 * place**3)
+
+
+def inhale(mouth, random, end, room):
+    """The breath before a phrase."""
+    length = min(room - 0.05, random.uniform(0.2, 0.38))
+    a, b = mouth.at(end - 0.03 - length), mouth.at(end - 0.03)
+    place = np.linspace(0, 1, b - a)
+    mouth.breath[a:b] = random.uniform(0.6, 1.1) * np.sin(np.pi * place**1.6) ** 1.3
 
 
 def consonant(mouth, name, start, vowel):
@@ -142,109 +163,88 @@ def duration(name):
     return STOPS[name][3] + 0.012 + STOPS[name][4]
 
 
+def followed(target, quickness, damping=0.62):
+    """How the larynx gets from pitch to pitch: like a weight on a spring, so it starts late, passes the
+    note by a little and settles."""
+    pull = 2 * np.pi * quickness
+    place, speed, out = float(target[0]), 0.0, np.empty(len(target))
+    for index, goal in enumerate(target.tolist()):
+        speed += (pull * pull * (goal - place) - 2 * damping * pull * speed) * STEP
+        place += speed * STEP
+        out[index] = place
+    return out
+
+
+def wavering(random, count, seconds):
+    """Slow noise of about unit size that changes over this time."""
+    window = max(3, int(seconds / STEP) | 1)
+    x = smooth(random.standard_normal(count + 2 * window), window)[window : window + count]
+    return x * np.sqrt(window / 1.5)
+
+
 def sing(text, beat_seconds, singer=ALTO, seed=0, transpose=0):
     """Returns (mono sound, seconds before the first beat that it starts, [(beat, beats, syllable)])."""
     notes = parse(text)
     random = random_for("voice", text, singer, seed)
-    before = 0.35
+    before = 0.75
     total = before + sum(beats for _, _, beats in notes) * beat_seconds + 0.6
     count = int(total / STEP) + 1
     mouth = Mouth(count)
-    pitch = np.full(count, np.nan)
-    held = np.zeros(count)
-    spans, beat = [], 0.0
+    target, bend = np.full(count, np.nan), np.zeros(count)
+    trembling = np.zeros(count)
+    spans, beat, silent_since = [], 0.0, 0.0
 
-    for phonemes, midi, beats in notes:
-        if phonemes:
-            vowel_at = next(i for i, p in enumerate(phonemes) if p in VOWELS or p in GLIDES)
-            first, last = GLIDES.get(phonemes[vowel_at], (phonemes[vowel_at],) * 2)
-            start = before + beat * beat_seconds
-            if beat:
-                start += random.normal(0, 0.006)
-            end = start + max(beats * beat_seconds * singer.legato - 0.02, 0.09)
-            onset = phonemes[:vowel_at]
-            coda = phonemes[vowel_at + 1 :]
-            voice_end = max(start + 0.05, end - sum(map(duration, coda)))
-            moment = start - sum(map(duration, onset))
-            pitch[mouth.at(moment) :] = midi + transpose
-            for name in onset:
-                moment = consonant(mouth, name, moment, VOWELS[first])
-            mouth.shape(start, voice_end, VOWELS[first], 1.0)
-            a, b = mouth.at(start + 0.35 * (voice_end - start)), mouth.at(voice_end)
-            mouth.formants[a:] = VOWELS[last]
-            way = np.linspace(0, 1, b - a)[:, None] ** 1.5
-            mouth.formants[a:b] = (1 - way) * np.array(VOWELS[first]) + way * np.array(VOWELS[last])
-            a, b = mouth.at(start), mouth.at(voice_end)
-            held[a:b] = np.arange(b - a) * STEP
-            mouth.voice[a:b] *= 1 - 0.25 * np.linspace(0, 1, b - a) ** 2
-            pitch[a:b] -= singer.fall * np.linspace(-0.4, 1, b - a)
-            moment = voice_end
-            for name in coda:
-                moment = consonant(mouth, name, moment, VOWELS[last])
-            spans.append((beat, beats, "".join(phonemes)))
+    for index, (phonemes, midi, beats) in enumerate(notes):
+        if not phonemes:
+            beat += beats
+            continue
+        vowel_at = next(i for i, p in enumerate(phonemes) if p in VOWELS or p in GLIDES)
+        first, last = GLIDES.get(phonemes[vowel_at], (phonemes[vowel_at],) * 2)
+        start = before + beat * beat_seconds + (random.normal(0.004, 0.009) if beat else 0.0)
+        end = start + max(beats * beat_seconds * singer.legato - 0.02, 0.09)
+        onset, coda = phonemes[:vowel_at], phonemes[vowel_at + 1 :]
+        voice_end = max(start + 0.05, end - sum(map(duration, coda)))
+        moment = start - sum(map(duration, onset))
+        is_first = index == 0 or not notes[index - 1][0]
+        is_last = index + 1 == len(notes) or not notes[index + 1][0]
+        if is_first and moment - silent_since > 0.4:
+            inhale(mouth, random, moment, min(moment - silent_since, 0.45))
+
+        a, b = mouth.at(moment), mouth.at(voice_end)
+        target[a:] = midi + transpose
+        for name in onset:
+            moment = consonant(mouth, name, moment, VOWELS[first])
+        vowel(mouth, first, last, start, voice_end, accent=random.normal(0, 0.1) + 0.1 * (beat % 2 == 0))
+        long = voice_end - start
+        since = np.arange(mouth.at(voice_end) - mouth.at(start)) * STEP
+        a = b - len(since)
+        if is_first:
+            bend[a - 8 : b] -= singer.scoop * random.uniform(0.5, 1.3) * np.exp(-np.arange(b - a + 8) * STEP / 0.045)
+        elif random.random() < 0.3:
+            bend[a:b] -= 0.5 * singer.scoop * np.exp(-since / 0.04)
+        if is_last and singer.fall == 0 and long > 0.25:
+            bend[a:b] -= random.uniform(0.3, 2.2) * np.clip((since - long + 0.11) / 0.11, 0, 1) ** 1.6
+        bend[a:b] -= singer.fall * random.uniform(0.7, 1.3) * np.linspace(-0.4, 1, b - a)
+        if long > 0.35:  # vibrato comes late and grows, and not every note has it
+            strength = random.uniform(0.45, 1.25) if random.random() < 0.8 else 0.1
+            trembling[a:b] = strength * np.clip((since - 0.22) / 0.4, 0, 1)
+        moment = voice_end
+        for name in coda:
+            moment = consonant(mouth, name, moment, VOWELS[last])
+        silent_since = moment
+        spans.append((beat, beats, "".join(phonemes)))
         beat += beats
 
-    first_pitch = pitch[np.isfinite(pitch)][0]
-    pitch = np.where(np.isnan(pitch), first_pitch - 0.7, pitch)
-    pitch = smooth(pitch, int(singer.glide * 2 / STEP) | 1)
-    drift = smooth(random.standard_normal(count), 61) * 0.5 + smooth(random.standard_normal(count), 9) * 0.05
-    moments = np.arange(count) * STEP
-    trembling = np.clip((held - 0.28) / 0.35, 0, 1)
-    trembling = smooth(trembling, 25)
-    pitch += drift * 0.35 + singer.vibrato / 100 * trembling * np.sin(2 * np.pi * 5.5 * moments + random.random() * 6)
-    formants = np.stack([smooth(mouth.formants[:, i], 13) for i in range(3)], axis=1)
+    target = np.where(np.isnan(target), target[np.isfinite(target)][0], target)
+    pitch = followed(target + bend, singer.quickness)
+    rate = 5.6 + 0.35 * wavering(random, count, 0.5) + random.normal(0, 0.25)
+    swing = np.sin(2 * np.pi * np.cumsum(rate) * STEP + random.random() * 6)
+    pitch += singer.vibrato / 100 * smooth(trembling, 21) * swing
+    # A held note is never still: it drifts, and trembles faster than a vibrato.
+    pitch += 0.12 * wavering(random, count, 0.3) + 0.05 * wavering(random, count, 0.03)
+    formants = np.stack([smooth(mouth.formants[:, i], 15) for i in range(3)], axis=1)
     formants[formants[:, 0] < 100] = VOWELS["ah"]
-    voice = smooth(mouth.voice, 11)
-    return render(pitch, formants * singer.size, voice, mouth.hiss, singer, random), before, spans
-
-
-def tract(f, formants, size):
-    """The complex response of the throat at frequencies f (steps, n) for formants (steps, 3)."""
-    result = np.ones(np.broadcast_shapes(f.shape, formants[:, :1].shape), dtype=np.complex64)
-    places = [formants[:, i : i + 1] for i in range(3)] + [
-        f * size for f in (3450.0, 4300.0, 5500.0, 6700.0, 8000.0, 9500.0)
-    ]
-    for place, width in zip(places, (75.0, 95.0, 130.0, 210.0, 280.0, 420.0, 550.0, 700.0, 900.0)):
-        result *= place**2 / (place**2 - f**2 + 1j * f * width)
-    # A trained voice, and the way it is recorded, keep the upper formants up in dark vowels too.
-    for place in (2900.0, 3700.0, 4700.0, 6000.0, 7600.0, 9500.0):
-        result += 0.3j * f * 900 / ((place * size) ** 2 - f**2 + 1j * f * 900)
-    return result
-
-
-def render(pitch, formants, voice, hiss, singer, random):
-    total = frames(len(pitch) * STEP)
-    clock = np.arange(total) / RATE
-    grid = np.arange(len(pitch)) * STEP
-    f0 = hertz(pitch)
-    phase = np.cumsum(np.interp(clock, grid, f0)) * (2 * np.pi / RATE)
-    out = np.zeros(total, dtype=np.float32)
-    most = int(min(95, 14000 / f0.min()))
-    for k in range(1, most + 1):
-        f = (f0 * k)[:, None]
-        # Harmonics fade out before 14 kHz, and a louder voice is a brighter one.
-        source = k ** -(0.1 + 0.6 * singer.tilt) * np.clip((14000 - f) / 4000, 0, 1)
-        level = (tract(f, formants, singer.size) * source)[:, 0] * voice ** (1 + 0.012 * k)
-        out += (
-            np.interp(clock, grid, level.real) * np.cos(phase * k)
-            - np.interp(clock, grid, level.imag) * np.sin(phase * k)
-        ).astype(np.float32)
-
-    white = random.standard_normal(total).astype(np.float32)
-    pulse = 0.55 + 0.45 * np.cos(phase)
-    air = singer.breath * white * (pulse * np.interp(clock, grid, voice)).astype(np.float32)
-    centers = grid
-
-    def throat(f, seconds):
-        shapes = np.stack([np.interp(seconds, centers, formants[:, i]) for i in range(3)], axis=1)
-        return np.minimum(np.abs(tract(f[None, :], shapes, singer.size)), 6) * (0.25 + f / 5000)
-
-    out += moving_filter(air[None], throat, size=512)[0]
-    for (center, width), level in hiss.items():
-        spread = max(width, 0.5)
-        colored = moving_filter(
-            white[None], lambda f, s: np.repeat(bell(f, center, spread, 24)[None] / 16, len(s), 0), 512
-        )[0]
-        out += colored * np.interp(clock, grid, smooth(level, 3)).astype(np.float32) * 2.2
-    loud = np.sqrt(np.mean(np.square(out)))
-    return np.tanh(out * (0.16 / max(loud, 1e-6)) * 1.1).astype(np.float32)
+    formants *= 1 + np.stack([size * wavering(random, count, 0.18) for size in (0.045, 0.03, 0.02)], axis=1)
+    voice = smooth(mouth.voice, 11) * (1 + 0.07 * wavering(random, count, 0.12)).clip(0.6, 1.4)
+    voice *= 1 + 0.12 * smooth(trembling, 21) * swing
+    return render(pitch, formants * singer.size, voice, mouth, singer, random), before, spans

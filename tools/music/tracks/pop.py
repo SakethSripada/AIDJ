@@ -168,7 +168,7 @@ def say_it_twice():
             seed=i,
         )
     voice.tone().send(delayed, 0.12, 60 / 104 * 0.5).send(reverb, 0.16, 1.5, seed="plate").to("vocals", -14.5)
-    choir.tone().send(reverb, 0.35, 1.8, seed="plate").to("vocals", -22)
+    choir.tone(0).send(reverb, 0.35, 1.8, seed="plate").to("vocals", -22)
     return song.finish("last", -8.8)
 
 
@@ -293,5 +293,5 @@ def open_window():
             song.sing(choir, song.section(name).bar + i, drop, ALTO, 0.7, 0.6, -12, 11, truth=False)
             song.sing(choir, song.section(name).bar + i, drop, WHISPERY, 0.7, -0.6, 0, 12, truth=False)
     voice.tone().send(delayed, 0.18, 0.75 * 60 / 128).send(reverb, 0.22, 1.8, seed="plate").to("vocals", -15.5)
-    choir.tone().send(reverb, 0.35, 2.0, seed="plate").to("vocals", -23)
+    choir.tone(0).send(reverb, 0.35, 2.0, seed="plate").to("vocals", -23)
     return song.finish("last", -8.2)

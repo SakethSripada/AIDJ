@@ -26,8 +26,10 @@ def snare(random, tune=188.0, snap=0.8, length=0.16, bright=6500.0, crack=0.5):
     shell = swept_sine(t, tune, tune * 1.9, 0.011) * np.exp(-t / 0.075)
     shell += 0.55 * swept_sine(t, tune * 1.72, tune * 2.6, 0.01) * np.exp(-t / 0.05)
     out = stereo(shell)
+    rattle = lambda f: high_pass(f, 900) * low_pass(f, bright, 1) * bell(f, 4200, 3, 5)
+    middle = noise(random, t.size, rattle)
     for side in range(2):
-        wires = noise(random, t.size, lambda f: high_pass(f, 900) * low_pass(f, bright, 1) * bell(f, 4200, 3, 5))
+        wires = 0.88 * middle + 0.47 * noise(random, t.size, rattle)
         out[side] += snap * wires * (np.exp(-t / (length * 0.42)) + 0.25 * np.exp(-t / length)) * 0.55
     out += crack * noise(random, t.size, lambda f: bell(f, 2300, 1.6, 0)) * np.exp(-t / 0.005)
     return normalized(fade_edges(np.tanh(1.3 * out), 0.0003, 0.02))
@@ -69,10 +71,11 @@ def cymbal(random, length=1.4, low=3200.0, ping=0.0):
     count = frames(length * 3)
     t = times(count)
     out = []
+    bow = noise(random, count, lambda f: high_pass(f, low, 2) * low_pass(f, 13500, 2))
     for _ in range(2):
         hiss = noise(random, count, lambda f: high_pass(f, low, 2) * low_pass(f, 13500, 2))
         clang = filtered(metal(random, count, 1.37), lambda f: high_pass(f, low, 2) * low_pass(f, 12500, 2))
-        out.append((hiss * 0.8 + clang * 0.5) * (np.exp(-t / length) + 0.7 * np.exp(-t / 0.05)))
+        out.append((hiss * 0.4 + bow * 0.7 + clang * 0.5) * (np.exp(-t / length) + 0.7 * np.exp(-t / 0.05)))
     out = np.stack(out)
     if ping:
         for f in (3270.0, 4310.0, 5480.0):
@@ -125,8 +128,14 @@ class Kit:
     def __init__(self, seed, **makers):
         self.takes = {}
         for name, (maker, options) in makers.items():
-            count = 1 if maker is kick else 4
-            self.takes[name] = [maker(random_for(seed, name, i), **options) for i in range(count)]
+            self.takes[name] = []
+            for take in range(1 if maker is kick else 5):
+                random = random_for(seed, name, take)
+                changed = {
+                    k: v * random.uniform(0.88, 1.14) if k == "length" and maker is not kick else v
+                    for k, v in options.items()
+                }
+                self.takes[name].append(maker(random, **changed))
         self.turn = dict.fromkeys(self.takes, 0)
 
     def next(self, name):

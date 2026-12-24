@@ -161,7 +161,7 @@ def mirrorball_hotel():
             for pan, singer, shift in ((-0.7, SOPRANO, 0), (0.7, TENOR, -12)):
                 song.sing(choir, song.section(name).bar + i, hook, singer, 0.7, pan, shift, 15, truth=False)
     voice.tone().send(delayed, 0.12, 0.25).send(reverb, 0.2, 1.6, seed="plate").to("vocals", -15.5)
-    choir.tone().send(reverb, 0.3, 1.8, seed="plate").to("vocals", -21)
+    choir.tone(0).send(reverb, 0.3, 1.8, seed="plate").to("vocals", -21)
     return song.finish("last", -9.5)
 
 

@@ -75,8 +75,8 @@ def undertow():
         ],
         remark="Two-step at 174; half time in the first build.",
     )
-    song.harmony("Dm | Dm | Bb | C")
-    song.harmony("Dm9 | Dm9 | Bbmaj7 | Bbmaj7 | Gm9 | Gm9 | Am7 | C", "breakdown", "rise")
+    song.harmony("Dm | Dm | Bb | C | Dm | Dm | Bb | A7")
+    song.harmony("Dm9 | Dm9 | Bbmaj7 | Bbmaj7 | Gm9 | Gm9 | A7sus4 | A7", "breakdown", "rise")
     kit = breaks_kit(song.name)
     full, ends = song.where("drop", "verse"), song.ends("drop", "verse")
     drums = song.bus()
@@ -156,14 +156,14 @@ def undertow():
     fx.to("melody", -23)
     voice = song.bus()
     phrase = (
-        "p-uh-l:d5:3 m-iy:c5:1 ah-n:a4:2 d-er:f4:6 -:4 p-uh-l:d5:3 m-iy:e5:1 d-aw-n:f5:4 -:1 t-uw:e5:1 y-uw:c5:5 -:1"
+        "p-uh-l:d5:3 m-iy:c5:1 ah-n:a4:2 d-er:f4:6 -:4 p-uh-l:d5:3 m-iy:e5:1 d-aw-n:f5:4 -:1 t-uw:d5:1 y-uw:e5:5 -:1"
     )
     for bar in (96, 104, 112, 120):
         song.sing(voice, bar, phrase, ALTO, seed=bar % 16)
     for bar in range(144, 192, 16):
         song.sing(voice, bar + 8, phrase, WHISPERY, 0.6, seed=2)
     voice.tone().send(delayed, 0.35, 1.5 * 60 / 174, 0.5, 5).send(reverb, 0.5, 3.0, seed="plate").to("vocals", -17)
-    return song.finish("last", -7.8)
+    return song.finish("last", -7.8, air=-27.0)
 
 
 def low_cloud():
@@ -237,8 +237,8 @@ def low_cloud():
             song.sing(behind, bar, lines, SOPRANO, 0.5, -0.6, -5, 7, truth=False)
             song.sing(behind, bar, lines, WHISPERY, 0.5, 0.6, 0, 8, truth=False)
     voice.tone().send(delayed, 0.2, 1.5 * 60 / 172).send(reverb, 0.35, 2.4, seed="plate").to("vocals", -16.5)
-    behind.tone().send(reverb, 0.5, 2.4, seed="plate").to("vocals", -24)
-    return song.finish("last", -8.8)
+    behind.tone(0).send(reverb, 0.5, 2.4, seed="plate").to("vocals", -24)
+    return song.finish("last", -8.8, air=-28.0)
 
 
 def sugar_glass():
@@ -369,7 +369,7 @@ def sugar_glass():
     for bar in drops[::2]:
         song.sing(chop, bar, cut, CHOPPED, 1.0, seed=bar % 4)
     voice.tone().send(delayed, 0.2, 0.75 * 60 / 150).send(reverb, 0.3, 2.2, seed="plate").to("vocals", -16)
-    chop.tone().duck(0.5).send(delayed, 0.35, 0.75 * 60 / 150, 0.5).send(reverb, 0.3, 2.0, seed="plate").to(
+    chop.tone(0).duck(0.5).send(delayed, 0.35, 0.75 * 60 / 150, 0.5).send(reverb, 0.3, 2.0, seed="plate").to(
         "vocals", -17
     )
-    return song.finish("last", -7.8)
+    return song.finish("last", -7.8, air=-27.0)

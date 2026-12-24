@@ -61,9 +61,12 @@ def reverb(x, seconds=1.8, before=0.018, dark=0.35, low_cut=220.0, seed="room"):
     t = times(count)
     impulse = np.zeros((2, count), dtype=np.float32)
     white = random.standard_normal((2, count), dtype=np.float32)
+    shared = white.mean(axis=0, keepdims=True) * np.float32(np.sqrt(2))
     for center in (250, 500, 1000, 2000, 4000, 8000):
         life = seconds * (1.05 if center < 1500 else 1.0 - (1 - dark) * np.log2(center / 1000) / 3)
-        band = filtered(white, lambda f: bell(f, center, 1.0, 40) / 100)
+        # Rooms and plates are less wide at the top, and so are records.
+        alike = np.float32(0.7 if center >= 4000 else 0.0)
+        band = filtered(alike * shared + np.sqrt(1 - alike**2) * white, lambda f: bell(f, center, 1.0, 40) / 100)
         impulse += band * np.exp(-6.9 * t / life) * (1000 / center) ** 0.25
     impulse *= np.minimum(1, t / 0.012)
     for _ in range(14):  # the first echoes, from the walls
@@ -97,6 +100,24 @@ def widened(x, seconds=0.013, amount=0.5):
     side[shift:] = x[:, :-shift].mean(axis=0) * amount
     side = filtered(side, lambda f: high_pass(f, 300))
     return x + np.stack([side, -side])
+
+
+def doubled(x, cents=8.0, seed="double"):
+    """What a singer's second and third take do, from one take: copies to the left and the right that are never
+    quite in time or in tune. Without the original."""
+    count = x.shape[1]
+    middle = filtered(x.mean(axis=0), lambda f: high_pass(f, 180))
+    coarse = np.arange(0, count + 2048, 1024)
+    out = np.zeros_like(x)
+    for side in range(2):
+        random = random_for("doubled", seed, side)
+        wander = smooth(random.standard_normal(coarse.size + 64), 41)[32 : 32 + coarse.size]
+        speed = wander / wander.std() * cents * np.log(2) / 1200  # how much faster or slower the copy runs
+        late = np.cumsum(speed) * 1024 / RATE
+        late = 0.021 + 0.004 * side + 0.012 * np.tanh((late - smooth(late, 201)) / 0.012)
+        place = np.arange(count) - np.interp(np.arange(count), coarse, late) * RATE
+        out[side] = np.interp(place, np.arange(count), middle, left=0.0)
+    return out
 
 
 def driven(x, amount):
