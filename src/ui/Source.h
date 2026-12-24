@@ -1,0 +1,106 @@
+#pragma once
+
+#include "analysis/Analyzer.h"
+#include "booth/Booth.h"
+#include "engine/Telemetry.h"
+#include "library/Library.h"
+#include "session/Session.h"
+#include <functional>
+#include <juce_graphics/juce_graphics.h>
+#include <memory>
+#include <string>
+#include <vector>
+
+namespace aidj::ui
+{
+/** Everything that the window sees and does goes through here. LiveSource is the running session;
+    DemoSource makes it all up, for pictures, tests and work on the window without any music.
+
+    For the message thread only. Nothing here may wait: what takes time answers later, on the message
+    thread, and until then a view shows that it isn't there yet. */
+class Source
+{
+public:
+    virtual ~Source() = default;
+
+    /** Once at the start of each frame, before anything is drawn. */
+    virtual void advance (double seconds) = 0;
+
+    // What there is -------------------------------------------------------------------------------
+
+    /** The engine as it is heard at the moment this frame is seen, not as it was last reported. */
+    virtual const engine::Snapshot& snapshot() const = 0;
+    virtual std::shared_ptr<const session::State> state() const = 0;
+    virtual const booth::DeckStatus& deck (int) const = 0;
+
+    struct AudioStatus
+    {
+        double sampleRate = 0, latencyMs = 0;   // sampleRate 0: no device is open
+        int blockSize = 0;
+        bool hasHeadphones = false;             // a cue output of its own
+    };
+    virtual AudioStatus audio() const = 0;
+
+    virtual TrackRef track (TrackId) const = 0;
+    /** Null until it has been read. Asking begins that. */
+    virtual std::shared_ptr<const analysis::Waveform> waveform (TrackId) = 0;
+    /** A square picture, or null while there is none. */
+    virtual juce::Image artwork (TrackId) = 0;
+
+    // The booth, by a person's hand -----------------------------------------------------------------
+    virtual void press (int deck, booth::Button, int argument = 0) = 0;
+    virtual void release (int deck, booth::Button, int argument = 0) = 0;
+    virtual booth::Booth::LoadResult load (int deck, TrackId, bool evenIfPlaying = false) = 0;
+    virtual void eject (int deck) = 0;
+    virtual void set (engine::ParamId, float value) = 0;
+    virtual void letGo (engine::ParamId) = 0;
+    virtual void letGoOfAll() = 0;
+    virtual void setFilter (int deck, float position) = 0;
+    virtual float filter (int deck) const = 0;
+    virtual void setTempo (int deck, double rate) = 0;
+    virtual void setTempoRange (int deck, float range) = 0;
+    virtual void seek (int deck, double seconds) = 0;
+    virtual void nudge (int deck, double beats) = 0;            // of the track, against the set
+    virtual void scratch (int deck, float rate) = 0;
+    virtual void endScratch (int deck) = 0;
+    virtual void setLoop (int deck, double startBeat, double beats) = 0;
+    virtual void giveBackDeck (int deck) = 0;
+
+    // The set and its agents ---------------------------------------------------------------------------
+    virtual void takeOver() = 0;
+    virtual void giveBack() = 0;
+    virtual void keepPlaying (int bars) = 0;
+    virtual void skipToNext() = 0;
+    virtual void setAutopilot (bool) = 0;
+    virtual void record (bool) = 0;
+    virtual void undo() = 0;
+    /** What the person wants, for agents to read. */
+    virtual void request (const std::string&) = 0;
+    virtual void answerProposal (int id, bool shouldAccept) = 0;
+    /** A change of the plan by the person. The answer is empty if it was done, or says why not. */
+    virtual void edit (const std::string& script, const std::string& label, std::function<void (std::string problem)>) = 0;
+
+    // The library --------------------------------------------------------------------------------------
+
+    /** Goes up with every change of tracks or crates. */
+    virtual int libraryVersion() const = 0;
+    virtual void search (const library::Query&, std::function<void (library::Matches)>) = 0;
+    virtual std::vector<library::Crate> crates() const = 0;
+    virtual void createCrate (const library::Crate&, std::function<void (library::CrateId)>) = 0;
+    virtual void updateCrate (const library::Crate&) = 0;
+    virtual void removeCrate (library::CrateId) = 0;
+    virtual void addToCrate (library::CrateId, const std::vector<TrackId>&, int position = -1) = 0;
+    virtual void removeFromCrate (library::CrateId, const std::vector<int>& positions) = 0;
+    virtual void updateTrack (const Track&) = 0;
+    virtual void removeTracks (const std::vector<TrackId>&) = 0;
+    virtual void analyze (const std::vector<TrackId>&) = 0;
+    virtual void separate (const std::vector<TrackId>&) = 0;
+    virtual void import (const std::vector<std::string>& paths) = 0;
+
+    /** Plays a track in the headphones from a place, 0 to 1, next to everything else. */
+    virtual void preview (TrackId, double from) = 0;
+    virtual void stopPreview() = 0;
+    struct Preview { TrackId track = 0; double at = 0; };
+    virtual Preview previewed() const = 0;
+};
+}

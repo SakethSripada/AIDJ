@@ -1,0 +1,79 @@
+#pragma once
+
+#include "ui/Source.h"
+#include "ui/controls/Fader.h"
+#include "ui/controls/ParamLink.h"
+#include "ui/controls/PressButton.h"
+#include "ui/deck/DeckHeader.h"
+#include "ui/deck/EffectRow.h"
+#include "ui/deck/PadGrid.h"
+#include "ui/deck/Platter.h"
+#include "ui/deck/StemBars.h"
+#include "ui/shell/NoticeBar.h"
+#include "ui/wave/Overview.h"
+
+namespace aidj::ui
+{
+/** One deck. The full form has everything; the compact one, for four decks, is header, overview, a row of
+    buttons and a row of pads; the mini one, for a large library, is the first two beside play and cue. */
+class DeckView final : public juce::Component, public HintSource, public juce::DragAndDropTarget
+{
+public:
+    enum class Form { full, compact, mini };
+
+    DeckView (Source&, const PlannedMoves&, int deck);
+
+    const int deck;
+
+    void setForm (Form, bool showsLowestRow = true);
+    Form getForm() const                        { return form; }
+    void setFocused (bool f)                    { header.setFocused (f); }
+
+    void setSwitchable (bool s)                 { header.setSwitchable (s); }
+
+    std::function<void (int deck)> onFocus, onSwitch;       // onSwitch: to the deck that is asked for
+    /** A track was dropped here. */
+    std::function<void (int deck, const juce::var&, juce::ModifierKeys)> onDrop;
+
+    PadGrid& padGrid()                          { return pads; }
+    void frame (double seconds, double sinceLast);
+    /** A sentence about this deck, under its header, as long as its cause lasts. */
+    void showNotice (const juce::String&, std::vector<NoticeBar::Choice>);
+    void hideNotice()                           { notice.hide(); }
+
+    void paint (juce::Graphics&) override;
+    void paintOverChildren (juce::Graphics&) override;
+    void resized() override;
+    void mouseDown (const juce::MouseEvent&) override;
+    Hint hintAt (juce::Point<int>, juce::ModifierKeys) override;
+
+    bool isInterestedInDragSource (const SourceDetails&) override;
+    void itemDragEnter (const SourceDetails&) override;
+    void itemDragExit (const SourceDetails&) override;
+    void itemDropped (const SourceDetails&) override;
+
+private:
+    Source& source;
+    Form form = Form::full;
+    bool showsLowestRow = true, isEmpty = false, isDropTarget = false, isFollowing = false;
+
+    DeckHeader header;
+    Overview overview;
+    PressButton sync, cue, play;
+    Platter platter;
+    PadGrid pads;
+    StemBars stems;
+    Fader pitch;
+    EffectRow effects;
+    PressButton loopHalve, loopSize, loopDouble, loop;
+    NoticeBar notice;
+
+    void setUpButtons();
+    void layOutFull (juce::Rectangle<int>);
+    void layOutCompact (juce::Rectangle<int>);
+    void showParts();
+    void openMenu();
+    void openLoopSizes();
+    double pitchNow() const;
+};
+}

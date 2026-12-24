@@ -14,3 +14,6 @@
 | [JSON for Modern C++](https://github.com/nlohmann/json) | Messages to and from agents | MIT |
 | [stb_image_write](https://github.com/nothings/stb) | Pictures of mixes for agents | MIT or public domain |
 | [Signalsmith Stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) and [Linear](https://github.com/Signalsmith-Audio/linear) | Changing tempo without the pitch, and the pitch without the tempo | MIT |
+| [JUCE](https://juce.com) | Windows, drawing, audio devices, plugins | AGPL 3.0 |
+| [IBM Plex Sans](https://github.com/IBM/plex) | The typeface of the window | OFL 1.1 |
+| [Lucide](https://lucide.dev) | Icons | ISC |
