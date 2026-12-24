@@ -32,9 +32,9 @@ std::int64_t ModelPack::bytes() const
 std::vector<ModelPack> offeredModels()
 {
     std::vector<ModelPack> packs { { "stems", "Stems", "Takes vocals, melody, bass and drums of any track apart", {} },
-                                   { "beats", "Beats", "Finds beats and bars more surely, also in live recordings", {} } };
+                                   { "beats", "Beats and keys", "Finds beats, bars and keys more surely, also in live recordings", {} } };
     for (auto& f : analysis::modelFiles())
-        if (f.isOffered) packs[f.set == analysis::ModelSet::beats ? 1 : 0].files.push_back (f);
+        if (f.isOffered) packs[f.set == analysis::ModelSet::spleeter ? 0 : 1].files.push_back (f);
     std::erase_if (packs, [] (auto& p) { return p.files.empty(); });
     return packs;
 }

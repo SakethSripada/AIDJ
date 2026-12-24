@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <catch2/catch_test_macros.hpp>
 #include <cmath>
+#include <cstdint>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -13,7 +14,7 @@ using namespace aidj::analysis;
 
 namespace
 {
-/** Kicks on the left more than on the right, a bass, a chord in the middle and noise at the end. */
+/** Kicks on the left more than on the right, a plucked bass line, a chord and noise at the end. */
 Audio someMusic (double sampleRate, double seconds)
 {
     Audio audio;
@@ -23,7 +24,10 @@ Audio someMusic (double sampleRate, double seconds)
     for (std::size_t n = 0; n < (std::size_t) (seconds * sampleRate); ++n)
     {
         const double t = (double) n / sampleRate, beat = std::fmod (t, 0.5);
-        const double kick = 0.5 * std::exp (-beat * 12) * std::sin (330 * beat), bass = 0.2 * std::sin (2 * 3.14159265 * 55 * t);
+        const double kick = 0.5 * std::exp (-beat * 12) * std::sin (330 * beat), note = std::fmod (t, 0.25);
+        const double hz = 55 * std::pow (2.0, ((int) (t / 0.5) % 4) * 3 / 12.0);
+        double bass = 0;
+        for (int k = 1; k <= 8; ++k) bass += 0.25 / k * std::exp (-note * (1 + k)) * std::min (note * 200, 1.0) * std::sin (2 * 3.14159265 * hz * k * note);
         const double chord = 0.06 * (std::sin (2 * 3.14159265 * 440 * t) + std::sin (2 * 3.14159265 * 554.4 * t) + std::sin (2 * 3.14159265 * 659.3 * t));
         seed = seed * 1664525 + 1013904223;
         const double noise = t > seconds * 0.8 ? 0.05 * (seed / 2147483648.0 - 1) : 0;

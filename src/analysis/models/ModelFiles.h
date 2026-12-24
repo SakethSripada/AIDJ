@@ -12,7 +12,7 @@
 namespace aidj::analysis
 {
 /** Files that are only of use together. */
-enum class ModelSet : std::uint8_t { beats, spleeter, demucs };
+enum class ModelSet : std::uint8_t { beats, key, spleeter, demucs };
 
 struct ModelFile
 {
