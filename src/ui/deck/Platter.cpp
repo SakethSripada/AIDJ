@@ -69,7 +69,8 @@ Platter::Shown Platter::read() const
         const auto nameFor = [] (const Section& x) { const auto n = juce::String (std::string (nameOf (x.kind))); return n.substring (0, 1).toUpperCase() + n.substring (1); };
         const int bars = (int) std::ceil ((end - state.beat) / 4.0 - 0.001);
         s.section = nameFor (sections[i]);
-        s.next = (i + 1 < sections.size() ? nameFor (sections[i + 1]) : juce::String ("End")) + " in " + juce::String (bars);
+        const auto after = i + 1 < sections.size() ? nameFor (sections[i + 1]) : juce::String ("End");
+        s.next = (after == "Breakdown" ? juce::String ("Break") : after) + " in " + juce::String (bars);      // there is room for this much
         s.isNear = bars <= 4 && state.isPlaying;
     }
     return s;
