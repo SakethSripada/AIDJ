@@ -1,0 +1,20 @@
+{ "bpm": 126, "sounds":
+[
+  {"name": "riser 4", "file": "riser 4.flac", "kind": "riser", "beats": 16, "endsOnBeat": true},
+  {"name": "riser 8", "file": "riser 8.flac", "kind": "riser", "beats": 32, "endsOnBeat": true},
+  {"name": "riser 16", "file": "riser 16.flac", "kind": "riser", "beats": 64, "endsOnBeat": true},
+  {"name": "downlifter 4", "file": "downlifter 4.flac", "kind": "downlifter", "beats": 16, "endsOnBeat": false},
+  {"name": "downlifter 8", "file": "downlifter 8.flac", "kind": "downlifter", "beats": 32, "endsOnBeat": false},
+  {"name": "sweep up", "file": "sweep up.flac", "kind": "riser", "beats": 4, "endsOnBeat": true},
+  {"name": "sweep down", "file": "sweep down.flac", "kind": "downlifter", "beats": 8, "endsOnBeat": false},
+  {"name": "impact", "file": "impact.flac", "kind": "impact", "beats": 0, "endsOnBeat": false},
+  {"name": "impact deep", "file": "impact deep.flac", "kind": "impact", "beats": 0, "endsOnBeat": false},
+  {"name": "impact short", "file": "impact short.flac", "kind": "impact", "beats": 0, "endsOnBeat": false},
+  {"name": "crash", "file": "crash.flac", "kind": "impact", "beats": 0, "endsOnBeat": false},
+  {"name": "sub drop", "file": "sub drop.flac", "kind": "sub", "beats": 4, "endsOnBeat": false},
+  {"name": "clap", "file": "clap.flac", "kind": "clap", "beats": 0, "endsOnBeat": false},
+  {"name": "clap big", "file": "clap big.flac", "kind": "clap", "beats": 0, "endsOnBeat": false},
+  {"name": "vinyl stop", "file": "vinyl stop.flac", "kind": "stop", "beats": 0, "endsOnBeat": false},
+  {"name": "air horn", "file": "air horn.flac", "kind": "signal", "beats": 0, "endsOnBeat": false},
+  {"name": "siren", "file": "siren.flac", "kind": "signal", "beats": 16, "endsOnBeat": false}
+] }
