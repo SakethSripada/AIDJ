@@ -13,6 +13,7 @@ struct SuggestRequest
     TrackId to = 0;
     std::string style;                          // empty: any that suits
     double earliestBar = 0;                     // of the outgoing track; nothing may begin before it
+    double latestBar = 0;                       // of the outgoing track; nothing may begin after it. 0: up to its end
     int count = 3;
     int renders = 6;                            // 0: judged by rules alone, which takes milliseconds
 };
@@ -20,6 +21,8 @@ struct SuggestRequest
 struct Suggested
 {
     plan::Mix mix;                              // complete, with the style's lanes. Its ids are the caller's to set
+    double tempoRatio = 1;                      // for the item of the new track: 0.5 or 2 if its beats count half or double
+    int semitones = 0;                          // likewise, if it has to be transposed
     double score = 0;                           // 0 to 100
     std::string reason;                         // for people: "drop on drop, both in 8A, no vocals together"
     Report report;                              // empty without rendering
