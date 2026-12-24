@@ -48,6 +48,8 @@ public:
     bool isTaken() const                                { return taken; }
     /** Of the hands, if the deck is taken. */
     const Motion& handMotion() const                    { return motion; }
+    /** Slip: the track goes on without being heard, and with it the beats of the set. */
+    bool goesOnUnheard() const                          { return slip && shadow.isMoving(); }
     /** Whether anything is playing here, silent faders aside. */
     bool isPlaying() const;
     void describe (DeckState&) const;

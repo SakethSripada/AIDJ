@@ -195,7 +195,7 @@ void Player::alignSetTo (int deck)
 {
     const auto& motion = decks[(std::size_t) deck]->handMotion();
     if (plans.currentRef() || ! decks[(std::size_t) deck]->isTaken() || motion.isMoving() || ! motion.locksPhase()) return;
-    if (std::none_of (decks.begin(), decks.end(), [] (const auto& d) { return d->isPlaying(); })) time.setBeat (motion.setBeatInPhase());
+    if (std::none_of (decks.begin(), decks.end(), [] (const auto& d) { return d->isPlaying() || d->goesOnUnheard(); })) time.setBeat (motion.setBeatInPhase());
 }
 
 void Player::apply (const AlignSet& c)

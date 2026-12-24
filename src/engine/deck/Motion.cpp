@@ -277,11 +277,13 @@ Motion::Effect Motion::jump (double toBeat, double keepPhaseOf, double meantAtBe
     {
         // What the hand meant is judged by what was heard, and how far to go on by the time since then.
         double sinceThen = beat() - meantAtBeat;
-        if (activeLoop.isOn && sinceThen < 0) sinceThen += activeLoop.beats;
+        // What is heard is reckoned from clocks, and can seem to be a moment ahead.
+        constexpr double slightlyAhead = 0.05;
+        if (activeLoop.isOn && sinceThen < -slightlyAhead) sinceThen += activeLoop.beats;
 
         // Further than time can have passed: the deck jumped after the hand looked. Its phase still tells.
         constexpr double longestDelay = 2;
-        if (sinceThen < 0 || sinceThen > longestDelay) sinceThen -= keepPhaseOf * std::floor (sinceThen / keepPhaseOf);
+        if (sinceThen < -slightlyAhead || sinceThen > longestDelay) sinceThen -= keepPhaseOf * std::floor (sinceThen / keepPhaseOf);
         landing += wrap (meantAtBeat - toBeat, keepPhaseOf) + sinceThen;
 
         // A loop of less than a beat has a phase of its own. What the others play to is that of the set.

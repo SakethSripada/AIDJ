@@ -1,6 +1,7 @@
 #include "EngineTests.h"
 #include "ReferenceDeck.h"
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 #include <deque>
 #include <random>
 #include <string>
@@ -163,7 +164,7 @@ void Table::press (std::mt19937& random)
     {
         case 0:
         {
-            const bool isAlone = std::none_of (expected.begin(), expected.end(), [] (const auto& x) { return x.isMoving(); });
+            const bool isAlone = std::none_of (expected.begin(), expected.end(), [] (const auto& x) { return x.isMoving() || (x.underneath && x.underneath->mode != ReferenceDeck::Mode::stopped); });
             send (Play { deck }, "play");
             e.play (clock, isAlone);
             break;
@@ -280,7 +281,8 @@ void Table::press (std::mt19937& random)
 
 TEST_CASE ("Decks do what the descriptions of the commands say, whatever is pressed", "[engine][live]")
 {
-    for (std::uint32_t seed = 1; seed <= 60; ++seed)
+    const auto part = GENERATE (0u, 1u, 2u, 3u);
+    for (std::uint32_t seed = 1 + part * 15; seed <= 15 + part * 15; ++seed)
     {
         CAPTURE (seed);
         std::mt19937 random (seed);
