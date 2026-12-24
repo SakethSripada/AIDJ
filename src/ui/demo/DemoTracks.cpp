@@ -23,16 +23,22 @@ struct Plan { Section::Kind kind; int bars; float energy; bool drums, bass, voca
 using Kind = Section::Kind;
 using Form = std::vector<Plan>;
 
-/** Three ways to build a club track. All have at least 144 bars, and end with an outro. */
-const std::array<Form, 3>& forms()
+/** Ways to build a club track. All have at least 144 bars, and end with an outro. */
+const std::array<Form, 6>& forms()
 {
-    static const std::array<Form, 3> all {
+    static const std::array<Form, 6> all {
         Form { { Kind::intro, 16, 4, true, false, false }, { Kind::verse, 16, 6, true, true, true }, { Kind::build, 8, 5, true, false, true }, { Kind::drop, 32, 8, true, true, false },
                { Kind::breakdown, 16, 3, false, false, true }, { Kind::build, 8, 5, false, false, true }, { Kind::drop, 32, 9, true, true, true }, { Kind::outro, 16, 4, true, false, false } },
         Form { { Kind::intro, 32, 3, true, false, false }, { Kind::verse, 16, 5, true, true, false }, { Kind::breakdown, 24, 2, false, true, false }, { Kind::build, 8, 5, true, false, false },
                { Kind::drop, 48, 9, true, true, false }, { Kind::outro, 32, 5, true, true, false } },
         Form { { Kind::intro, 8, 5, true, false, false }, { Kind::verse, 24, 6, true, true, true }, { Kind::drop, 16, 8, true, true, true }, { Kind::verse, 24, 5, true, true, true },
-               { Kind::breakdown, 32, 2, false, false, true }, { Kind::build, 16, 6, false, false, false }, { Kind::drop, 24, 9, true, true, true }, { Kind::outro, 8, 4, true, false, false } } };
+               { Kind::breakdown, 32, 2, false, false, true }, { Kind::build, 16, 6, false, false, false }, { Kind::drop, 24, 9, true, true, true }, { Kind::outro, 8, 4, true, false, false } },
+        Form { { Kind::intro, 16, 2, false, false, true }, { Kind::build, 16, 4, false, true, true }, { Kind::drop, 24, 7, true, true, false }, { Kind::breakdown, 8, 1, false, false, false },
+               { Kind::drop, 56, 9, true, true, true }, { Kind::breakdown, 16, 3, false, true, true }, { Kind::outro, 16, 6, true, true, false } },
+        Form { { Kind::intro, 24, 6, true, false, false }, { Kind::drop, 48, 7, true, true, false }, { Kind::breakdown, 48, 2, false, false, true }, { Kind::build, 8, 4, false, false, true },
+               { Kind::drop, 32, 9, true, true, true }, { Kind::outro, 24, 5, true, false, false } },
+        Form { { Kind::intro, 8, 3, true, false, false }, { Kind::verse, 40, 5, true, true, false }, { Kind::build, 4, 6, true, false, false }, { Kind::drop, 32, 7, true, true, true },
+               { Kind::verse, 32, 6, true, true, false }, { Kind::breakdown, 12, 3, false, true, true }, { Kind::drop, 24, 8, true, true, true }, { Kind::outro, 16, 2, false, true, false } } };
     return all;
 }
 
@@ -79,6 +85,9 @@ float noise (juce::uint32 seed, double x)
 }
 }
 
+/** The tracks that DemoSet plays need the bars that its mixes are made for. */
+static bool isInSet (int index)      { return index == 0 || index == 4 || index == 5 || index == 7 || index == 12 || index == 21; }
+
 std::vector<std::shared_ptr<Track>> makeCollection (int count)
 {
     std::vector<std::shared_ptr<Track>> tracks;
@@ -103,7 +112,7 @@ std::vector<std::shared_ptr<Track>> makeCollection (int count)
         t->fileBpm = 120.0 + (double) (random() % 90u) / 10.0;
         t->hasStems = i % 3 != 2;
 
-        auto analysis = makeAnalysis (random, std::round (t->fileBpm * 10.0) / 10.0, forms()[i < (int) titles.size() ? 0 : random() % forms().size()]);
+        auto analysis = makeAnalysis (random, std::round (t->fileBpm * 10.0) / 10.0, forms()[isInSet (i) ? 0 : random() % forms().size()]);
         const auto cue = [&] (int slot, Kind kind, const char* name)
         {
             const auto section = std::find_if (analysis->sections.begin(), analysis->sections.end(), [kind] (auto& s) { return s.kind == kind; });
@@ -129,6 +138,10 @@ analysis::Waveform makeWave (const Track& track)
     std::minstd_rand grain (seed);
     const auto rough = [&] (float amount) { return 1.0f - amount * (float) (grain() % 1000u) / 999.0f; };
 
+    // Each is mixed in its own way: more or less bass, busier or barer on top, pressed hard or left to breathe.
+    const auto between = [&] (float from, float to) { return from + (to - from) * (float) (grain() % 1000u) / 999.0f; };
+    const float weight = between (0.70f, 1.08f), body = between (0.55f, 1.35f), air = between (0.5f, 1.7f), contrast = between (0.6f, 1.7f);
+
     analysis::Waveform wave;
     wave.seconds = a.seconds;
     const auto count = (std::size_t) (a.seconds * analysis::Waveform::columnsPerSecond);
@@ -144,7 +157,7 @@ analysis::Waveform makeWave (const Track& track)
         for (auto& s : a.sections) if (bar >= s.bar && bar < s.end()) section = &s;
         if (beat < 0.0 || beat >= a.bars * 4.0) continue;
 
-        const auto energy = section->energy / 9.0f, in = (float) (beat - std::floor (beat));
+        const auto energy = std::pow (section->energy / 9.0f, contrast), in = (float) (beat - std::floor (beat));
         const auto pulse = [&] (double offset, float decay) { const auto t = beat * 1.0 - offset; return std::exp (-(float) (t - std::floor (t)) * decay); };
         const auto progress = (float) ((beat / 4.0 - section->bar) / section->bars);
         const float drums = section->hasDrums ? 1.0f : 0.0f, fills = section->kind == Kind::build ? progress : 0.0f;
@@ -158,15 +171,15 @@ analysis::Waveform makeWave (const Track& track)
         const float chords = (0.18f + 0.62f * noise (seed + 11, beat / 1.7)) * (0.45f + 0.55f * energy) * rough (0.45f);
         const float sung = std::fmod (beat, 16.0) < 11.0 && section->hasVocals ? noise (seed + 23, beat * 1.3) : 0.0f, vocal = sung * sung * rough (0.4f);
 
-        const auto column = [] (float low, float mid, float high)
+        const auto column = [&] (float low, float mid, float high)
         {
             const auto byte = [] (float v) { return (std::uint8_t) juce::roundToInt (juce::jlimit (0.0f, 1.0f, v) * 255.0f); };
-            return Column { byte (low), byte (mid), byte (high) };
+            return Column { byte (low * weight), byte (mid * body), byte (high * air) };
         };
 
         stems[(std::size_t) Stem::drums][i] = column (0.92f * kick, 0.30f * kick + 0.45f * snare + 0.25f * roll, 0.07f * kick + 0.17f * snare + 0.20f * hats + 0.16f * roll);
         stems[(std::size_t) Stem::bass][i] = column (0.62f * bass, 0.24f * bass, 0.02f * bass);
-        stems[(std::size_t) Stem::melody][i] = column (0.10f * chords, 0.66f * chords, 0.09f * chords);
+        stems[(std::size_t) Stem::melody][i] = column (0.10f * chords, 0.50f * chords, 0.09f * chords);
         stems[(std::size_t) Stem::vocals][i] = column (0.06f * vocal, 0.62f * vocal, 0.13f * vocal);
 
         const auto sum = [&] (std::uint8_t Column::* band)

@@ -42,16 +42,25 @@ void DemoSource::press (int d, Button b, int argument)
         case Button::quantize:      status.quantize = ! status.quantize; break;
         case Button::loop:
         case Button::roll:
-            if (deck.loopBeats > 0.0) { deck.loopBeats = 0.0; break; }
-            if (argument != 0) status.loopPower = argument;
+        {
+            // As in the booth: another size keeps the loop on, and the same one ends it.
+            const int before = status.loopPower;
+            const bool wasOn = deck.loopBeats > 0.0;
+            if (argument != 0) status.loopPower = argument == booth::oneBeat ? 0 : argument;
+            if (wasOn && status.loopPower != before) { deck.loopBeats = booth::beatsOf (status.loopPower); break; }
+            if (wasOn) { deck.loopBeats = 0.0; break; }
             setLoop (d, std::floor (deck.beat), booth::beatsOf (status.loopPower));
             break;
+        }
         case Button::loopHalve:     status.loopPower = juce::jmax (-5, status.loopPower - 1); if (deck.loopBeats > 0) deck.loopBeats /= 2.0; break;
         case Button::loopDouble:    status.loopPower = juce::jmin (5, status.loopPower + 1); if (deck.loopBeats > 0) deck.loopBeats *= 2.0; break;
         case Button::jumpBack:      jumpTo (grid.secondsAt (deck.beat - argument)); break;
         case Button::jumpForward:   jumpTo (grid.secondsAt (deck.beat + argument)); break;
-        case Button::headphones:    set (engine::deckParam (d, DeckParam::cue), now.value (engine::deckParam (d, DeckParam::cue)) > 0.5f ? 0.0f : 1.0f); break;
+        case Button::headphones:    set (engine::deckParam (d, DeckParam::cue), now.deckValues[(std::size_t) d][(std::size_t) DeckParam::cue] > 0.5f ? 0.0f : 1.0f); break;
         case Button::muteStem:      set (engine::stemGain (d, (Stem) argument), now.value (engine::stemGain (d, (Stem) argument)) > 0.01f ? 0.0f : 1.0f); break;
+        case Button::killLow:
+        case Button::killMid:
+        case Button::killHigh:      status.isKilled[(std::size_t) ((int) b - (int) Button::killLow)] ^= true; break;
         case Button::soloStem:
             for (int s = 0; s < numStems; ++s) set (engine::stemGain (d, (Stem) s), s == argument ? 1.0f : 0.0f);
             break;
@@ -97,9 +106,30 @@ booth::Booth::LoadResult DemoSource::load (int d, TrackId id, bool evenIfPlaying
 void DemoSource::eject (int d)
 {
     note ("eject " + std::to_string (d));
+    auto& before = ejected[(std::size_t) d];
+    if (statuses[(std::size_t) d].track == nullptr)
+    {
+        if (before.first == 0) return;
+        const auto t = track (before.first);
+        putOn (d, (std::size_t) before.first - 1, t->analysis->grid.beatAt (before.second), false);
+        return;
+    }
+    if (now.decks[(std::size_t) d].isPlaying) return;
+    before = { statuses[(std::size_t) d].track->id, now.decks[(std::size_t) d].sourceSeconds };
     now.decks[(std::size_t) d] = {};
     now.decks[(std::size_t) d].isTaken = true;
     statuses[(std::size_t) d] = {};
+}
+
+void DemoSource::copyDeck (int from, int to)
+{
+    note ("copyDeck " + std::to_string (from) + " " + std::to_string (to));
+    if (now.decks[(std::size_t) to].isPlaying || statuses[(std::size_t) from].track == nullptr) return;
+    now.decks[(std::size_t) to] = now.decks[(std::size_t) from];
+    now.decks[(std::size_t) to].isTaken = true;
+    statuses[(std::size_t) to] = statuses[(std::size_t) from];
+    for (int s = 0; s < numStems; ++s)
+        now.deckValues[(std::size_t) to][engine::stemGain (to, (Stem) s).index] = now.deckValues[(std::size_t) from][engine::stemGain (from, (Stem) s).index];
 }
 
 void DemoSource::set (engine::ParamId p, float value)

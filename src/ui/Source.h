@@ -51,7 +51,8 @@ public:
     virtual void press (int deck, booth::Button, int argument = 0) = 0;
     virtual void release (int deck, booth::Button, int argument = 0) = 0;
     virtual booth::Booth::LoadResult load (int deck, TrackId, bool evenIfPlaying = false) = 0;
-    virtual void eject (int deck) = 0;
+    virtual void eject (int deck) = 0;                          // an empty deck gets its last track back
+    virtual void copyDeck (int from, int to) = 0;               // instant doubles
     virtual void set (engine::ParamId, float value) = 0;
     virtual void letGo (engine::ParamId) = 0;
     virtual void letGoOfAll() = 0;
@@ -91,7 +92,13 @@ public:
     virtual void removeCrate (library::CrateId) = 0;
     virtual void addToCrate (library::CrateId, const std::vector<TrackId>&, int position = -1) = 0;
     virtual void removeFromCrate (library::CrateId, const std::vector<int>& positions) = 0;
+    /** Rows of a crate to before another row, both counted before the move. */
+    virtual void moveInCrate (library::CrateId, const std::vector<int>& positions, int to) = 0;
     virtual void updateTrack (const Track&) = 0;
+    /** A grid that a person made. Decks that have the track go on with it. */
+    virtual void setGrid (TrackId, const BeatGrid&) = 0;
+    /** Takes back the last change of tracks or crates. The answer names it, and is empty if there was none. */
+    virtual void undoInLibrary (std::function<void (std::string what)>) = 0;
     virtual void removeTracks (const std::vector<TrackId>&) = 0;
     virtual void analyze (const std::vector<TrackId>&) = 0;
     virtual void separate (const std::vector<TrackId>&) = 0;

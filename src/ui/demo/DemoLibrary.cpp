@@ -49,20 +49,56 @@ void DemoSource::search (const library::Query& q, std::function<void (library::M
     {
         for (const auto id : contents[*q.crate]) if (const auto t = track (id)) add (t);
     }
-    else for (auto& t : collection) add (t);
+    else for (auto& t : collection) if (removed.count (t->id) == 0) add (t);
 
-    std::stable_sort (found.begin(), found.end(), [&] (auto& a, auto& b) { const int o = order (*a, *b, q.sort); return q.descending ? o > 0 : o < 0; });
+    if (const auto after = q.after ? track (*q.after) : nullptr; q.sort == library::SortBy::fit && after != nullptr)
+    {
+        // Only a rough idea of it. The library itself also looks at energy and vocals.
+        const auto distance = [&] (const Track& t)
+        {
+            const bool fits = t.analysis->key && after->analysis->key && isCompatible (*t.analysis->key, *after->analysis->key);
+            return (fits ? 0.0 : 20.0) + std::abs (t.analysis->grid.bpm() - after->analysis->grid.bpm());
+        };
+        std::erase (found, after);
+        std::stable_sort (found.begin(), found.end(), [&] (auto& a, auto& b) { return distance (*a) < distance (*b); });
+    }
+    else std::stable_sort (found.begin(), found.end(), [&] (auto& a, auto& b) { const int o = order (*a, *b, q.sort); return q.descending ? o > 0 : o < 0; });
 
     library::Matches matches;
     matches.total = (int) found.size();
-    for (auto& t : found) matches.items.push_back ({ t });
+    for (auto& t : found) matches.items.push_back ({ t, 0.0f, {} });
     done (std::move (matches));
+}
+
+void DemoSource::remember (std::string change)      { history.push_back ({ collection, shelves, contents, removed, std::move (change) }); }
+
+void DemoSource::undoInLibrary (std::function<void (std::string)> done)
+{
+    note ("undoInLibrary");
+    if (history.empty()) return done ({});
+    const auto before = std::move (history.back());
+    history.pop_back();
+    collection = before.collection;
+    shelves = before.shelves;
+    contents = before.contents;
+    removed = before.removed;
+    for (auto& s : statuses) if (s.track != nullptr) s.track = track (s.track->id);
+    ++version;
+    done (before.change);
+}
+
+void DemoSource::count (library::CrateId id)
+{
+    for (auto& s : shelves) if (s.id == id) s.trackCount = (int) contents[id].size();
+    ++version;
 }
 
 void DemoSource::createCrate (const library::Crate& c, std::function<void (library::CrateId)> done)
 {
+    remember ("made " + c.name);
     auto made = c;
     made.id = std::accumulate (shelves.begin(), shelves.end(), library::CrateId (0), [] (auto most, auto& s) { return std::max (most, s.id); }) + 1;
+    made.position = (int) shelves.size();
     note ("createCrate " + c.name);
     shelves.push_back (made);
     ++version;
@@ -72,6 +108,7 @@ void DemoSource::createCrate (const library::Crate& c, std::function<void (libra
 void DemoSource::updateCrate (const library::Crate& c)
 {
     note ("updateCrate " + c.name);
+    remember ("changed " + c.name);
     for (auto& s : shelves) if (s.id == c.id) s = c;
     ++version;
 }
@@ -79,26 +116,56 @@ void DemoSource::updateCrate (const library::Crate& c)
 void DemoSource::removeCrate (library::CrateId id)
 {
     note ("removeCrate");
-    std::erase_if (shelves, [id] (auto& c) { return c.id == id; });
+    const auto it = std::find_if (shelves.begin(), shelves.end(), [id] (auto& c) { return c.id == id; });
+    if (it == shelves.end()) return;
+    remember ("deleted " + it->name);
+    std::erase_if (shelves, [id] (auto& c) { return c.id == id || c.parent == id; });
     ++version;
 }
 
 void DemoSource::addToCrate (library::CrateId id, const std::vector<TrackId>& tracks, int position)
 {
     note ("addToCrate " + std::to_string (id));
+    remember ("added tracks");
     auto& in = contents[id];
     in.insert (position < 0 || position > (int) in.size() ? in.end() : in.begin() + position, tracks.begin(), tracks.end());
-    for (auto& s : shelves) if (s.id == id) s.trackCount = (int) in.size();
-    ++version;
+    count (id);
 }
 
 void DemoSource::removeFromCrate (library::CrateId id, const std::vector<int>& positions)
 {
     note ("removeFromCrate " + std::to_string (id));
+    remember ("took tracks out");
     auto& in = contents[id];
     auto sorted = positions;
     std::sort (sorted.rbegin(), sorted.rend());
     for (const int p : sorted) if (p >= 0 && p < (int) in.size()) in.erase (in.begin() + p);
+    count (id);
+}
+
+void DemoSource::moveInCrate (library::CrateId id, const std::vector<int>& positions, int to)
+{
+    note ("moveInCrate " + std::to_string (id) + " to " + std::to_string (to));
+    remember ("moved tracks");
+    auto& in = contents[id];
+    std::vector<TrackId> moving, rest;
+    int gap = to;
+    for (int i = 0; i < (int) in.size(); ++i)
+    {
+        const bool isMoved = std::find (positions.begin(), positions.end(), i) != positions.end();
+        (isMoved ? moving : rest).push_back (in[(std::size_t) i]);
+        if (isMoved && i < to) --gap;
+    }
+    rest.insert (rest.begin() + juce::jlimit (0, (int) rest.size(), gap), moving.begin(), moving.end());
+    in = std::move (rest);
+    ++version;
+}
+
+void DemoSource::replace (const Track& t)
+{
+    auto changed = std::make_shared<Track> (t);
+    collection[(std::size_t) t.id - 1] = changed;
+    for (auto& s : statuses) if (s.track != nullptr && s.track->id == t.id) s.track = changed;
     ++version;
 }
 
@@ -106,16 +173,34 @@ void DemoSource::updateTrack (const Track& t)
 {
     note ("updateTrack " + std::to_string (t.id));
     if (track (t.id) == nullptr) return;
-    auto changed = std::make_shared<Track> (t);
-    collection[(std::size_t) t.id - 1] = changed;
-    for (auto& s : statuses) if (s.track != nullptr && s.track->id == t.id) s.track = changed;
-    ++version;
+    remember ("changed " + t.title);
+    replace (t);
+}
+
+void DemoSource::setGrid (TrackId id, const BeatGrid& grid)
+{
+    note ("setGrid " + std::to_string (id));
+    const auto before = track (id);
+    if (before == nullptr || before->analysis == nullptr) return;
+    remember ("changed the grid of " + before->title);
+    auto analysis = std::make_shared<TrackAnalysis> (*before->analysis);
+    analysis->grid = grid;
+    auto changed = *before;
+    changed.analysis = std::move (analysis);
+    replace (changed);
+    for (int d = 0; d < engine::maxDecks; ++d)
+        if (auto& deck = now.decks[(std::size_t) d]; deck.isLoaded && (TrackId) deck.track == id) deck.beat = grid.beatAt (deck.sourceSeconds);
 }
 
 void DemoSource::removeTracks (const std::vector<TrackId>& ids)
 {
     note ("removeTracks " + std::to_string (ids.size()));
-    for (auto& [id, in] : contents) std::erase_if (in, [&] (TrackId t) { return std::find (ids.begin(), ids.end(), t) != ids.end(); });
-    ++version;
+    remember (ids.size() == 1 ? "removed a track" : "removed " + std::to_string (ids.size()) + " tracks");
+    removed.insert (ids.begin(), ids.end());
+    for (auto& [id, in] : contents)
+    {
+        std::erase_if (in, [&] (TrackId t) { return removed.count (t) > 0; });
+        count (id);
+    }
 }
 }

@@ -34,8 +34,24 @@ DemoSource::DemoSource (Scene scene, int tracks) : collection (scene == Scene::e
         }
 
         using library::Crate;
-        shelves = { { 1, 0, Crate::Kind::folder, "Playlists" }, { 2, 1, Crate::Kind::crate, "Peak time" }, { 3, 1, Crate::Kind::crate, "Warm-up" }, { 4, 1, Crate::Kind::crate, "Closing" },
-                    { 5, 0, Crate::Kind::folder, "Smart" }, { 6, 5, Crate::Kind::smart, "High energy", "energy>=8" }, { 7, 5, Crate::Kind::smart, "Never played", "played=no" } };
+        const auto shelf = [this] (library::CrateId id, library::CrateId parent, Crate::Kind kind, const char* name, const char* rule = "")
+        {
+            Crate c;
+            c.id = id;
+            c.parent = parent;
+            c.kind = kind;
+            c.name = name;
+            c.rule = rule;
+            c.position = (int) shelves.size();
+            shelves.push_back (std::move (c));
+        };
+        shelf (1, 0, Crate::Kind::folder, "Playlists");
+        shelf (2, 1, Crate::Kind::crate, "Peak time");
+        shelf (3, 1, Crate::Kind::crate, "Warm-up");
+        shelf (4, 1, Crate::Kind::crate, "Closing");
+        shelf (5, 0, Crate::Kind::folder, "Smart");
+        shelf (6, 5, Crate::Kind::smart, "High energy", "energy>=8");
+        shelf (7, 5, Crate::Kind::smart, "Never played", "played=no");
         for (std::size_t i = 0; i < collection.size(); ++i)
         {
             contents[2 + (library::CrateId) (i % 3)].push_back (collection[i]->id);

@@ -3,6 +3,7 @@
 #include "ui/Source.h"
 #include "ui/plan/PlannedMoves.h"
 #include <map>
+#include <set>
 
 namespace aidj::ui
 {
@@ -47,6 +48,7 @@ public:
     void release (int deck, booth::Button, int argument) override;
     booth::Booth::LoadResult load (int deck, TrackId, bool evenIfPlaying) override;
     void eject (int deck) override;
+    void copyDeck (int from, int to) override;
     void set (engine::ParamId, float value) override;
     void letGo (engine::ParamId) override;
     void letGoOfAll() override;
@@ -80,7 +82,10 @@ public:
     void removeCrate (library::CrateId) override;
     void addToCrate (library::CrateId, const std::vector<TrackId>&, int position) override;
     void removeFromCrate (library::CrateId, const std::vector<int>& positions) override;
+    void moveInCrate (library::CrateId, const std::vector<int>& positions, int to) override;
     void updateTrack (const Track&) override;
+    void setGrid (TrackId, const BeatGrid&) override;
+    void undoInLibrary (std::function<void (std::string)>) override;
     void removeTracks (const std::vector<TrackId>&) override;
     void analyze (const std::vector<TrackId>&) override             { note ("analyze"); }
     void separate (const std::vector<TrackId>&) override            { note ("separate"); }
@@ -95,12 +100,24 @@ private:
     std::map<TrackId, juce::Image> pictures;
     std::vector<library::Crate> shelves;
     std::map<library::CrateId, std::vector<TrackId>> contents;
+    std::set<TrackId> removed;
+    /** The library before a change, and what the change was. */
+    struct Before
+    {
+        std::vector<std::shared_ptr<Track>> collection;
+        std::vector<library::Crate> shelves;
+        std::map<library::CrateId, std::vector<TrackId>> contents;
+        std::set<TrackId> removed;
+        std::string change;
+    };
+    std::vector<Before> history;
     std::shared_ptr<session::State> current;
     PlannedMoves moves;
     engine::Snapshot now;
     std::array<booth::DeckStatus, engine::maxDecks> statuses;
     std::array<float, engine::maxDecks> filters {};
     std::array<double, engine::maxDecks> tempos {};
+    std::array<std::pair<TrackId, double>, engine::maxDecks> ejected {};    // and where it was
     std::vector<std::string> calls;
     Preview listening;
     double last = 0.0;
@@ -108,6 +125,9 @@ private:
     bool isRunning = true;
 
     void note (std::string call)                { calls.push_back (std::move (call)); }
+    void remember (std::string change);
+    void replace (const Track&);
+    void count (library::CrateId);
     void setUp (Scene);
     void putOn (int deck, std::size_t track, double beat, bool isPlaying);
     void setHeld (engine::ParamId, bool);

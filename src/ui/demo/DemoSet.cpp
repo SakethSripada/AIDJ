@@ -12,9 +12,23 @@ plan::Lane lane (const char* param, float first, std::vector<Step> steps)       
 Step jump (double bar, float value)                                             { return { bar, bar, value, Shape::jump }; }
 Step glide (double from, double to, float value)                                { return { from, to, value, Shape::glide }; }
 
+plan::Mix mix (int id, int from, int to, double atBar, double inBar, double bars, double switchBar, const char* style)
+{
+    plan::Mix m;
+    m.id = id;
+    m.from = from;
+    m.to = to;
+    m.atBar = atBar;
+    m.inBar = inBar;
+    m.bars = bars;
+    m.switchBar = switchBar;
+    m.style = style;
+    return m;
+}
+
 plan::Mix bassSwap (int id, int from, int to, double atBar, double inBar)
 {
-    plan::Mix m { id, from, to, atBar, inBar, 16, 8, "bass swap" };
+    auto m = mix (id, from, to, atBar, inBar, 16, 8, "bass swap");
     m.outLanes = { lane ("low", 1.0f, { glide (6, 8, 0.0f) }), lane ("high", 1.0f, { glide (8, 14, 0.35f) }), lane ("echo", 0.0f, { glide (13, 15, 0.45f) }), lane ("fader", 1.0f, { glide (12, 16, 0.0f) }) };
     m.inLanes = { lane ("fader", 0.0f, { glide (0, 2, 1.0f) }), lane ("low", 0.0f, { glide (6, 8, 1.0f) }) };
     m.author = "Claude";
@@ -24,7 +38,7 @@ plan::Mix bassSwap (int id, int from, int to, double atBar, double inBar)
 
 plan::Mix vocalOver (int id, int from, int to, double atBar, double inBar)
 {
-    plan::Mix m { id, from, to, atBar, inBar, 32, 16, "vocal over instrumental" };
+    auto m = mix (id, from, to, atBar, inBar, 32, 16, "vocal over instrumental");
     m.outLanes = { lane ("drums", 1.0f, { jump (16, 0.0f) }), lane ("bass", 1.0f, { jump (8, 0.0f) }), lane ("vocals", 1.0f, { glide (28, 32, 0.0f) }), lane ("reverb", 0.0f, { glide (24, 30, 0.4f) }) };
     m.inLanes = { lane ("fader", 0.0f, { glide (0, 8, 1.0f) }), lane ("low", 0.0f, { jump (8, 1.0f) }) };
     m.author = "Claude";
@@ -34,7 +48,7 @@ plan::Mix vocalOver (int id, int from, int to, double atBar, double inBar)
 
 void place (plan::Timeline& t, int item, TrackId track, int deck, double startBar, double bars, double inBar, bool isLayer = false)
 {
-    plan::Timeline::Place p { item, track, deck, isLayer, startBar * 4.0, (startBar + bars) * 4.0 };
+    plan::Timeline::Place p { item, track, deck, isLayer, startBar * 4.0, (startBar + bars) * 4.0, 0, 0, {} };
     const double framesPerBeat = 44100.0 * 60.0 / bpm;
     p.start = (Frame) (p.startBeat * framesPerBeat);
     p.end = (Frame) (p.endBeat * framesPerBeat);
