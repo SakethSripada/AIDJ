@@ -127,6 +127,7 @@ TEST_CASE_METHOD (Booth, "every other example works")
     for (const auto* range : { "i7-i9", "ahead", "all", "i8" }) ok ("review", { { "range", range }, { "goal", "peak at 01:00, end soft" } });
     ok ("suggest", { { "from", "i7" }, { "to", "i8" }, { "wish", "long and smooth" }, { "count", 2 } });
     ok ("suggest", { { "from", "i9" }, { "to", "t812" } });
+    CHECK_THAT (ok ("requests", mcp::Json::object()), ContainsSubstring ("q5 \"anything by Lune?\" (3 people)\n  t"));
     ok ("requests", { { "answer", "q4 plan i9\nq5 later; q6 no" } });
     ok ("requests", { { "show", "all" } });
     for (const auto* what : { "x8", "i8" }) CHECK (desk.call (me, "audition", { { "what", what } }).pictures.size() == 1);

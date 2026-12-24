@@ -270,6 +270,9 @@ TEST_CASE ("a set goes on after the program was killed")
     REQUIRE (! s->plan->items.empty());
     CHECK (s->plan->items.front().track == track);
 
+    room.play (5);
+    CHECK (room->snapshot().beat == s->timeline->places.front().startBeat);
+
     room.peak = 0;
     REQUIRE (room->pause (false, {}));
     room.play (3);

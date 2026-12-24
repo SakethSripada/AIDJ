@@ -86,11 +86,13 @@ WaveLane WaveLane::of (Source& source, const PlannedMoves& moves, int deck, doub
 
     const auto* session = moves.state();
     double next = -1.0;
+    bool isNext = false;                        // it starts as soon as the set goes on
 
     if (session != nullptr && session->timeline != nullptr)
         for (auto& place : session->timeline->places)
         {
             if (place.deck != deck || place.endBeat <= now.beat - 64.0) continue;
+            isNext = isNext || std::abs (place.startBeat - now.beat) < 0.5;
             if (place.startBeat > now.beat && next < 0.0) next = place.startBeat - now.beat;
             if (place.endBeat <= fromBeat || place.startBeat >= toBeat) continue;
             const auto track = source.track (place.track);
@@ -100,6 +102,7 @@ WaveLane WaveLane::of (Source& source, const PlannedMoves& moves, int deck, doub
 
     if (state.isPlaying)            lane.state = "Playing";
     else if (status.isLoading)      lane.state = "Loading";
+    else if (isNext)                lane.state = "Next";
     else if (next >= 0.0)
     {
         const auto distance = distanceText (next);

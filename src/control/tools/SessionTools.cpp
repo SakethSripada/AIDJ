@@ -5,6 +5,8 @@
 #include "control/tools/Tool.h"
 #include "dsp/core/Numbers.h"
 #include <algorithm>
+#include <array>
+#include <cctype>
 #include <cmath>
 #include <filesystem>
 
@@ -346,6 +348,31 @@ Result<std::string> answerOne (const Call& c, std::string_view line)
     return ref + " is in the plan as " + item + " " + titleOf (c.host.tracks().find (planned->track).get())
              + (place != nullptr && isRunning (*c.state) ? " at about " + clockText (c.host.now() + (std::int64_t) (1000 * secondsUntil (c.host, *c.state->timeline, place->startBeat))) : "");
 }
+
+/** Tracks for what a guest wrote. "Anything by Lune, please?" is no title, so if nothing has all of the words, the
+    one that the fewest tracks have tells most. */
+library::Matches matchesFor (const Host& host, library::Query query)
+{
+    auto all = host.search (query);
+    if (! all.items.empty()) return all;
+
+    constexpr std::array<std::string_view, 24> common { "play", "please", "anything", "something", "some", "song", "songs", "track", "tracks", "music", "more", "next", "after",
+                                                        "before", "sooner", "later", "with", "from", "like", "that", "this", "then", "good", "really" };
+    constexpr int tooMany = 12;
+    auto text = dsp::lowerCase (query.text);
+    for (auto& ch : text) if ((unsigned char) ch < 128 && ! std::isalnum ((unsigned char) ch)) ch = ' ';
+
+    library::Matches best;
+    for (std::string_view rest = text; ! (rest = dsp::trimmed (rest)).empty();)
+    {
+        const auto word = rest.substr (0, rest.find (' '));
+        rest.remove_prefix (word.size());
+        if (word.size() < 4 || std::find (common.begin(), common.end(), word) != common.end()) continue;
+        query.text = std::string (word);
+        if (auto found = host.search (query); found.total > 0 && found.total <= (best.items.empty() ? tooMany : best.total - 1)) best = std::move (found);
+    }
+    return best;
+}
 }
 
 ToolReply requestsTool (const Call& c)
@@ -388,7 +415,7 @@ ToolReply requestsTool (const Call& c)
         query.limit = 3;
         if (last != nullptr) { query.after = last->track; query.sort = library::SortBy::fit; }
 
-        const auto matches = c.host.search (query);
+        const auto matches = matchesFor (c.host, query);
         for (auto& m : matches.items)
             list += "\n  " + trackLine (m.track->id, m.track) + (last != nullptr ? " | fits after " + refOf ('i', last->id) + ": " + std::to_string ((int) std::lround (m.fit)) : "");
         if (matches.items.empty()) list += "\n  nothing like it in the library";

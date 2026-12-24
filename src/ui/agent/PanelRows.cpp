@@ -108,6 +108,19 @@ std::vector<PanelRow> nextRows (const PlannedMoves& moves, const engine::Snapsho
     return rows;
 }
 
+namespace
+{
+/** "vocal", "drums, bass", "the whole track". */
+juce::String stemsText (StemMask stems)
+{
+    if (stems == allStems) return "the whole track";
+    juce::StringArray names;
+    for (const auto& [stem, name] : { std::pair (Stem::drums, "drums"), std::pair (Stem::bass, "bass"), std::pair (Stem::melody, "melody"), std::pair (Stem::vocals, "vocal") })
+        if ((stems & maskOf (stem)) != 0) names.add (name);
+    return names.joinIntoString (", ");
+}
+}
+
 std::vector<PanelRow> queueRows (const PlannedMoves& moves, const engine::Snapshot& now, const std::function<TrackRef (TrackId)>& tracks)
 {
     std::vector<PanelRow> rows;
@@ -125,6 +138,7 @@ std::vector<PanelRow> queueRows (const PlannedMoves& moves, const engine::Snapsh
         row.title = track != nullptr ? juce::String (track->title) : juce::String ("Unknown track");
         row.detail = track != nullptr ? juce::String (track->artist) : juce::String();
         if (track != nullptr && track->analysis != nullptr && track->analysis->key) row.detail += (row.detail.isEmpty() ? "" : ", ") + juce::String (track->analysis->key->camelot()) + ", " + juce::String (track->analysis->grid.bpm(), 1);
+        if (const auto* layer = p.isLayer ? state->plan->layer (p.id) : nullptr) row.detail = "On top, " + stemsText (layer->stems);
         row.isAutomatic = item != nullptr && item->isAutomatic;
         row.beat = p.startBeat;
         row.item = p.id;

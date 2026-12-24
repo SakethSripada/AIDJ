@@ -11,7 +11,7 @@ public:
     explicit SessionHost (std::shared_ptr<session::Session> s) : session (std::move (s)) {}
 
     std::shared_ptr<const session::State> state() const override    { return session->state(); }
-    engine::Snapshot snapshot() const override                      { return session->engine().snapshot(); }
+    engine::Snapshot snapshot() const override                      { return session->snapshot(); }
     double sampleRate() const override                              { return session->engine().config().sampleRate; }
     Fence fence() const override                                    { return session->fence(); }
     double runwaySeconds() const override                           { return session->runwaySeconds(); }

@@ -28,7 +28,11 @@ NextPanel::NextPanel (Source& s, const PlannedMoves& m) : source (s), moves (m)
     decline.onClick = [this] { source.answerProposal (proposal, false); };
     note.onReturnKey = [this]
     {
-        if (const auto text = note.getText().trim(); text.isNotEmpty()) source.request (text.toStdString());
+        if (const auto text = note.getText().trim(); text.isNotEmpty())
+        {
+            source.request (text.toStdString());
+            showPage (Page::log);            // where it stands, and later the answer
+        }
         note.clear();
     };
     note.onEscapeKey = [this] { note.clear(); giveAwayKeyboardFocus(); };
@@ -40,7 +44,7 @@ void NextPanel::showPage (Page p)
     tabs.setSelected ((int) p);
     for (auto* b : { &keepPlaying, &mixSooner, &skipNext }) b->setVisible (p == Page::next);
     undo.setVisible (p == Page::log);
-    note.setVisible (p == Page::log);
+    note.setVisible (p != Page::next);
     list.setLeadWidth (p == Page::next ? 58 : 44);
     list.select (0);
     updateProposal();
@@ -125,7 +129,7 @@ void NextPanel::resized()
     mixSooner.setBounds (bottom.withWidth (width).translated (width + 6, 0));
     skipNext.setBounds (bottom.withLeft (mixSooner.getRight() + 6));
     undo.setBounds (bottom.withLeft (bottom.getRight() - 66));
-    note.setBounds (bottom.withTrimmedRight (72));
+    note.setBounds (page == Page::log ? bottom.withTrimmedRight (72) : bottom);
 
     if (proposal != 0)
     {

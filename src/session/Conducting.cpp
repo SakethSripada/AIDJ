@@ -50,7 +50,7 @@ Status Session::Impl::start (const Actor& by)
 {
     if (const auto allowed = mustBe (by, Permission::perform, "start the set"); ! allowed) return allowed;
     const Change change (*this);
-    if (now.mode == Mode::paused) return Error { "the set is paused; let it go on instead" };
+    if (now.mode == Mode::paused) return Error { "the set is paused; resume it instead" };
     if (now.mode != Mode::idle) return Error { "a set is running already" };
     if (now.plan->items.empty() && (! now.autopilotIsOn || library->size() == 0) && ! audibleDeck())
         return Error { library->size() == 0 ? "the plan is empty, and so is the library: import music first" : "the plan is empty: add a track, or let the autopilot choose" };

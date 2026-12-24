@@ -151,6 +151,8 @@ public:
     /** Nothing before this can be changed any more, in frames and in beats of the set. */
     struct Fence { Frame frame = 0; double beat = 0; };
     Fence fence() const;
+    /** What the engine does, at the place in the set where it is. While a set waits to begin, that is its start. */
+    engine::Snapshot snapshot() const;
     double runwaySeconds() const;               // how much planned music lies ahead
 
     // The set ------------------------------------------------------------------------------------

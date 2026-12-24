@@ -145,6 +145,19 @@ Session::Fence Session::fence() const
     return { frame, impl->stage.isRunning() ? impl->stage.beatAt (frame) : 0 };
 }
 
+engine::Snapshot Session::snapshot() const
+{
+    auto s = impl->engine.snapshot();
+    const std::lock_guard lock (impl->mutex);
+    const auto& t = *impl->now.timeline;
+    if (impl->stage.isRunning()) return s;
+
+    // The clock of the engine runs even if no plan does.
+    s.frame = t.places.empty() ? 0 : t.places.front().start;
+    s.beat = t.places.empty() ? 0 : t.places.front().startBeat;
+    return s;
+}
+
 double Session::runwaySeconds() const
 {
     const std::lock_guard lock (impl->mutex);
