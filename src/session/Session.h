@@ -1,10 +1,12 @@
 #pragma once
 
+#include "analysis/Analyzer.h"
 #include "base/Result.h"
 #include "booth/Booth.h"
 #include "critic/Critic.h"
 #include "library/Library.h"
 #include "plan/Compile.h"
+#include "session/AudioLoop.h"
 #include <map>
 #include <memory>
 #include <mutex>
@@ -124,6 +126,9 @@ public:
     engine::Engine& engine();
     booth::Booth& booth();
     library::Library& library();
+    AudioLoop& audio();
+    analysis::Cache& cache();                   // waveforms, artwork, stems
+    const Options& options() const;
 
     std::shared_ptr<const State> state() const;             // cheap, any thread
 
