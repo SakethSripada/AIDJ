@@ -13,6 +13,6 @@ inline constexpr std::array<PermissionText, 4> permissionTexts
     { session::Permission::observe, "Watch", "It sees the set and the library, and changes nothing" },
     { session::Permission::suggest, "Suggest", "Its changes wait until you accept them" },
     { session::Permission::perform, "Perform", "It plans and plays the set. You can take over at any time" },
-    { session::Permission::full, "Everything", "It can also touch the decks live, record, and use folders that you open for it" }
+    { session::Permission::full, "Everything", "It can also end the set, record it, and use folders that you open for it" }
 }};
 }

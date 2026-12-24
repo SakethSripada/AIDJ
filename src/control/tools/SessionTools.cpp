@@ -160,7 +160,7 @@ ToolReply sessionTool (const Call& c)
         { "start", [&] (Arguments& a) -> Result<std::string>
           {
               a.next ("what");      // start(plan) means the same
-              if (const auto ok = allowed (Permission::full, "start"); ! ok) return ok.error();
+              if (const auto ok = allowed (Permission::perform, "start"); ! ok) return ok.error();
               return said (c.host.start (c.by), "the set has started");
           } },
         { "stop", [&] (Arguments&) -> Result<std::string>
@@ -170,12 +170,12 @@ ToolReply sessionTool (const Call& c)
           } },
         { "pause", [&] (Arguments&) -> Result<std::string>
           {
-              if (const auto ok = allowed (Permission::full, "pause"); ! ok) return ok.error();
+              if (const auto ok = allowed (Permission::perform, "pause"); ! ok) return ok.error();
               return said (c.host.pause (true, c.by), "paused; resume() goes on from the same place");
           } },
         { "resume", [&] (Arguments&) -> Result<std::string>
           {
-              if (const auto ok = allowed (Permission::full, "resume"); ! ok) return ok.error();
+              if (const auto ok = allowed (Permission::perform, "resume"); ! ok) return ok.error();
               return said (c.host.pause (false, c.by), "the set goes on");
           } },
         { "record", [&] (Arguments& a) -> Result<std::string>

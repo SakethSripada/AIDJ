@@ -250,7 +250,7 @@ TEST_CASE ("each permission allows what it says and no more")
         { "jobs", { { "script", "analyze(t900)" } }, Permission::perform },
         { "jobs", { { "script", "stems(t900)" } }, Permission::perform },
         { "session", { { "script", "stop()" } }, Permission::full },
-        { "session", { { "script", "pause()" } }, Permission::full },
+        { "session", { { "script", "pause()" } }, Permission::perform },
         { "session", { { "script", "record(on)" } }, Permission::full } };
 
     for (auto& t : tries)

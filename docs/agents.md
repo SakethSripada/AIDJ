@@ -94,10 +94,10 @@ for this program on this computer, so an agent can't get in by using another one
 
 | Permission | Allows |
 |---|---|
-| observe | Look at the library, the plan and the mixer, render and judge mixes, wait for events |
-| suggest | Also propose changes, which count only once you accept them. Write you messages, and notes for the next agent |
-| perform | Also change the plan, set its goal, accept proposals, answer guests' requests, analyze tracks and separate stems. Act on the track that is playing, if it has the booth |
-| full | Also start, pause and end the set, record it, and import from and export into folders that you have opened for agents |
+| Watch (`observe`) | Look at the library, the plan and the mixer, render and judge mixes, wait for events |
+| Suggest (`suggest`) | Also propose changes, which count only once you accept them. Write you messages, and notes for the next agent |
+| Perform (`perform`) | Also start, pause and resume the set, change the plan, set its goal, accept proposals, answer guests' requests, analyze tracks and separate stems. Act on the track that is playing, if it has the booth |
+| Everything (`full`) | Also end the set, record it, and import from and export into folders that you have opened for agents |
 
 One agent at a time has the booth. The others can still change the plan.
 

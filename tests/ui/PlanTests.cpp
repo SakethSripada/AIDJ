@@ -89,6 +89,20 @@ TEST_CASE ("A set that hasn't begun can be started, paused and ended")
     CHECK (source.takeCalls() == std::vector<std::string> { "resumeSet" });
 }
 
+TEST_CASE ("What an agent says is read at once, and stays in the log")
+{
+    session::State state;
+    state.agents.push_back ({ 1, "Nova", "", session::Permission::perform });
+    state.sayings.push_back ({ 0, 100000, session::LogEntry::Kind::said, "Nova", "The next one is for the back row" });
+    PlannedMoves moves;
+    moves.update (std::make_shared<const session::State> (state), [] (TrackId) { return TrackRef(); });
+    CHECK (agentLine (moves, {}, 101000).text == "The next one is for the back row");
+    CHECK (agentLine (moves, {}, 200000).text != "The next one is for the back row");
+    const auto rows = logRows (&state, 200000);
+    REQUIRE (rows.size() == 1);
+    CHECK (rows.front().detail == "Nova");
+}
+
 TEST_CASE ("Next begins with now and explains each mix once")
 {
     Planned p (DemoSource::Scene::beforeMix);

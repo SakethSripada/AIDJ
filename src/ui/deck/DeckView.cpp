@@ -98,7 +98,7 @@ DeckView::Coming DeckView::comingNow() const
     const double beat = source.snapshot().beat;
     for (auto& place : state->timeline->places)
         if (place.deck == deck && place.startBeat > beat - 1.0e-6)
-            if (const auto track = source.track (place.track)) return { juce::String::fromUTF8 (track->title.c_str()), "Next, " + distanceText (place.startBeat - beat) };
+            if (const auto track = source.track (place.track)) return { juce::String::fromUTF8 (track->title.c_str()), place.startBeat - beat < 0.5 ? juce::String ("Next") : "Next, " + distanceText (place.startBeat - beat) };
     return {};
 }
 
