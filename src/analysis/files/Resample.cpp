@@ -1,4 +1,5 @@
 #include "analysis/Analyzer.h"
+#include "dsp/core/Denormals.h"
 #define NOMINMAX    // r8brain includes windows.h
 #include <CDSPResampler.h>
 #include <algorithm>
@@ -17,6 +18,7 @@ Audio resample (const Audio& source, double sampleRate)
 
     // The filter leaves everything up to 98 % of the highest frequency as it is, and has no delay: frame n is
     // the same moment as before, which cues and grids rely on.
+    const dsp::ScopedNoDenormals noDenormals;
     constexpr int framesAtOnce = 4096;
     constexpr double transition = 2.0;          // percent
     r8b::CDSPResampler24 converter (source.sampleRate, sampleRate, framesAtOnce, transition);

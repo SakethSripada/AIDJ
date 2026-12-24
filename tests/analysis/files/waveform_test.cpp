@@ -2,6 +2,7 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <algorithm>
+#include <ctime>
 #include <random>
 
 using namespace aidj;
@@ -96,6 +97,21 @@ TEST_CASE ("Quiet and loud masters of a track look the same, and silence stays f
     const auto flat = makeWaveform (silence);
     CHECK (std::all_of (flat.levels[0].begin(), flat.levels[0].end(), [] (auto& c) { return c.low + c.mid + c.high == 0; }));
     CHECK (makeWaveform (Audio {}).seconds == 0);
+}
+
+TEST_CASE ("Silence after a sound takes no longer to draw than sound", "[waveform]")
+{
+    const auto timeFor = [] (const Audio& audio)
+    {
+        const auto start = std::clock();
+        (void) makeWaveform (audio);
+        return (double) (std::clock() - start) / CLOCKS_PER_SEC;
+    };
+
+    // Filters that ring out reach numbers that processors handle a hundred times slower.
+    auto fading = tone (100, 60);
+    for (auto& c : fading.channels) std::fill (c.begin() + 44100, c.end(), 0.0f);
+    CHECK (timeFor (fading) < 3 * timeFor (tone (100, 60)) + 0.05);
 }
 
 TEST_CASE ("Stems are drawn at the scale of the whole", "[waveform]")

@@ -1,4 +1,5 @@
 #include "WaveformLevels.h"
+#include "dsp/core/Denormals.h"
 #include "dsp/filter/Crossover.h"
 #include <algorithm>
 #include <cmath>
@@ -43,6 +44,7 @@ float peakOf (const float* from, const float* to)
 /** Of the louder channel. */
 Peaks measure (const Audio& audio)
 {
+    const dsp::ScopedNoDenormals noDenormals;       // stems are silent for long stretches
     constexpr int blockSize = 512;
     dsp::Crossover crossover;
     crossover.prepare (audio.sampleRate, blockSize);
