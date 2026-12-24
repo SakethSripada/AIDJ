@@ -37,6 +37,7 @@ struct Track
     double seconds = 0;
     double fileBpm = 0;                         // from the file's tags, a hint until it is analyzed
     std::string fileKey;
+    BeatGrid fileGrid;                          // from another DJ program, a hint like the two above
 
     std::shared_ptr<const TrackAnalysis> analysis;      // null until it has been analyzed
     std::vector<Cue> cues;

@@ -4,6 +4,7 @@
 #   -DFETCHCONTENT_SOURCE_DIR_JUCE=/path/to/JUCE
 
 include(FetchContent)
+find_package(Threads REQUIRED)
 
 FetchContent_Declare(JUCE
     GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
@@ -21,6 +22,17 @@ FetchContent_Declare(nlohmann_json
     GIT_TAG 55f93686c01528224f448c19128836e7df245f72    # 3.12.0
     EXCLUDE_FROM_ALL)
 
+FetchContent_Declare(asio
+    GIT_REPOSITORY https://github.com/chriskohlhoff/asio.git
+    GIT_TAG 231cb29bab30f82712fcd54faaea42424cc6e710    # 1.36.0
+    EXCLUDE_FROM_ALL)
+
+# One header out of a repository of many. Writes PNG.
+FetchContent_Declare(stb_image_write
+    URL https://raw.githubusercontent.com/nothings/stb/21866938dc8288aec83f31bb02e655a0d3847cd7/stb_image_write.h
+    URL_HASH SHA256=5d89edc8bffd848f3e138b2a1dbec67aadbed591894bde16ade7c83dc233af9b
+    DOWNLOAD_NO_EXTRACT ON)
+
 # FFTPACK license (BSD style). Its own build adds tests and several CPU variants, so
 # SOURCE_SUBDIR points nowhere and the two files needed are compiled below.
 FetchContent_Declare(pffft
@@ -37,7 +49,51 @@ target_compile_definitions(aidj_pffft
     PUBLIC PFFFT_STATIC_DEFINE
     PRIVATE PFFFT_COMMON_NO_DOUBLE PFFFT_DISABLE_WIDE _USE_MATH_DEFINES)
 
-FetchContent_MakeAvailable(nlohmann_json)
+FetchContent_MakeAvailable(nlohmann_json asio stb_image_write)
+
+# For the library. The amalgamation of SQLite 3.55.0 (public domain) comes with SQLiteCpp (MIT), its C++
+# wrapper. Both are compiled below, because their own build doesn't let the options of SQLite be chosen.
+FetchContent_Declare(SQLiteCpp
+    GIT_REPOSITORY https://github.com/SRombauts/SQLiteCpp.git
+    GIT_TAG c6b7ea9cce7f5fa029e74c137850ea1859a4d8f0
+    SOURCE_SUBDIR none
+    EXCLUDE_FROM_ALL)
+FetchContent_MakeAvailable(SQLiteCpp)
+set(aidj_sqlite_wrapper Backup Column Database Exception Savepoint Statement Transaction)
+list(TRANSFORM aidj_sqlite_wrapper PREPEND ${sqlitecpp_SOURCE_DIR}/src/)
+list(TRANSFORM aidj_sqlite_wrapper APPEND .cpp)
+add_library(aidj_sqlite STATIC ${sqlitecpp_SOURCE_DIR}/sqlite3/sqlite3.c ${aidj_sqlite_wrapper})
+target_include_directories(aidj_sqlite SYSTEM PUBLIC ${sqlitecpp_SOURCE_DIR}/include ${sqlitecpp_SOURCE_DIR}/sqlite3)
+target_compile_definitions(aidj_sqlite PRIVATE SQLITE_ENABLE_FTS5 SQLITE_DQS=0 SQLITE_THREADSAFE=2
+    SQLITE_DEFAULT_MEMSTATUS=0 SQLITE_OMIT_LOAD_EXTENSION SQLITE_OMIT_SHARED_CACHE)
+target_link_libraries(aidj_sqlite PUBLIC Threads::Threads)
+
+# Tags of audio files. LGPL 2.1 or MPL 1.1.
+set(WITH_ZLIB OFF CACHE BOOL "" FORCE)
+set(BUILD_BINDINGS OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(taglib
+    GIT_REPOSITORY https://github.com/taglib/taglib.git
+    GIT_TAG deadc2990767dfbda0701e0ab35fdeea653db08f    # 2.3.2
+    SYSTEM EXCLUDE_FROM_ALL)
+
+# A streaming XML parser. MIT.
+foreach(part TOOLS EXAMPLES TESTS DOCS PKGCONFIG)
+    set(EXPAT_BUILD_${part} OFF CACHE BOOL "" FORCE)
+endforeach()
+set(EXPAT_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(EXPAT_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(expat
+    URL https://github.com/libexpat/libexpat/releases/download/R_2_8_5/expat-2.8.5.tar.xz
+    URL_HASH SHA256=1e727b8933ec51a77a9a9d9afcf8e688bce45d907c13e36ab7393fe36e703182
+    SYSTEM EXCLUDE_FROM_ALL)
+
+# Case folding, accents and normal forms of Unicode text. MIT.
+set(UTF8PROC_INSTALL OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(utf8proc
+    GIT_REPOSITORY https://github.com/JuliaStrings/utf8proc.git
+    GIT_TAG 79cdd5ab40c79afa559f689ffc13b76812dee1ac    # 2.12.0
+    SYSTEM EXCLUDE_FROM_ALL)
+FetchContent_MakeAvailable(taglib expat utf8proc)
 
 if(NOT AIDJ_CORE_ONLY)
     FetchContent_MakeAvailable(JUCE)
