@@ -8,7 +8,19 @@ using namespace aidj;
 using namespace aidj::engine;
 using namespace aidj::engine::test;
 
-namespace { constexpr Frame second = 44100; }
+namespace
+{
+constexpr Frame second = 44100;
+
+/** What the all-passes of the isolator leave of the peak of a single sample. */
+double peakThroughIsolator()
+{
+    MixerRig rig;
+    rig.play (0, [] (Frame n, int, int) { return n == 5 ? 1.0f : 0.0f; });
+    rig.advance (second / 10);
+    return peak (rig.takeDeck (0).left());
+}
+}
 
 TEST_CASE ("The parameter table is complete and in order")
 {
@@ -137,6 +149,51 @@ TEST_CASE ("The headphones hear a deck before its fader")
     rig.snap (masterParam (MasterParam::headphoneMix), 1);
     rig.advance (second / 10);
     CHECK (peak (rig.takeCue().channels[0]) == 0);
+}
+
+TEST_CASE ("The level of the master leaves headphones and booth alone")
+{
+    MixerRig rig;
+    rig.play (0, sine (200, 0.4f));
+    rig.snap (masterParam (MasterParam::headphoneGain), 1);
+    rig.snap (masterParam (MasterParam::headphoneMix), 1);
+    rig.advance (second / 2);
+
+    for (float level : { 0.25f, 1.0f, 2.0f, 1.0f })
+    {
+        rig.set (masterParam (MasterParam::gain), level);
+        rig.advance (second / 10);
+        (void) rig.takeMaster();
+        (void) rig.takeCue();
+        (void) rig.takeBooth();
+        rig.advance (3 * second);
+        const auto expected = std::min (0.4f * level, 0.86f);
+        CHECK (std::abs (db (toneLevel (rig.takeMaster().left(), 200) / expected)) < 0.3);
+
+        for (const auto& out : { rig.takeCue().left(), rig.takeBooth().left() })
+        {
+            CHECK (std::abs (db (toneLevel (out, 200) / 0.4)) < 0.1);
+            CHECK (loudestClick (out) < -90);
+        }
+    }
+
+    CHECK (rig.allocations == 0);
+}
+
+TEST_CASE ("After a long silence the first sound is whole")
+{
+    MixerRig rig;
+    rig.play (0, sine (440, 1.5f));
+    rig.snap (deckParam (0, DeckParam::cue), 1);
+    rig.advance (second);
+    rig.stop (0);
+    rig.advance (8 * second);
+    (void) rig.takeMaster();
+    (void) rig.takeCue();
+    const Frame start = rig.frame;
+    rig.play (0, [=] (Frame n, int, int) { return n == start + 5 ? 0.5f : 0.0f; });
+    rig.advance (second / 10);
+    CHECK (std::abs (peak (rig.takeMaster().left()) - 0.5 * peakThroughIsolator()) < 1.0e-6);
 }
 
 TEST_CASE ("The music makes room for a voice, through its pauses, and the booth doesn't hear it")

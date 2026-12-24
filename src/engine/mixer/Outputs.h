@@ -4,6 +4,7 @@
 #include "dsp/dynamics/LoudnessMeter.h"
 #include "dsp/dynamics/PeakLimiter.h"
 #include "engine/mixer/Blocks.h"
+#include "engine/mixer/fx/Tail.h"
 
 namespace aidj::engine::mix
 {
@@ -15,7 +16,7 @@ public:
     static constexpr float ceilingDb = -1;
 
     void prepare (double sampleRate);
-    void reset()                                { limiter.reset(); }
+    void reset()                                { limiter.reset(); quiet.restart(); }
     int latency() const                         { return limiter.latencySamples(); }
 
     /** Returns the most that it took off, in dB. */
@@ -24,6 +25,9 @@ public:
 private:
     dsp::PeakLimiter limiter;
     std::array<float, quantum> ceiling, link;
+    TailWatch quiet;                            // with nothing to do for long enough, it does nothing
+    double longestRelease = 0;
+    bool isResting = false;
 };
 
 /** Everything behind the sum: the limiters, headphones and booth, and the meters of the master. */
@@ -50,10 +54,11 @@ public:
 private:
     void writeHeadphones (const StereoBlock& decks, const StereoBlock& room, const std::array<Ramp, numMasterParams>&, const Output&);
 
-    /** The room is what booth and headphones get: the master without the microphone, which would howl in
-        the one and lag behind the speaker's own voice in the other. */
+    /** The room is what booth and headphones get. It differs from the master in two ways: the microphone isn't
+        in it, which would howl in the one and lag behind the speaker's own voice in the other, and the level of
+        the master doesn't touch it. While there is no difference it costs nothing. */
     SafetyLimiter master, room, cue;
     dsp::LoudnessMeter loudness;
-    bool hasRoom = false;
+    int roomQuanta = 0, roomHold = 0;           // how much longer it is kept, and for how long at most
 };
 }

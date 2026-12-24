@@ -125,6 +125,10 @@ void Mixer::Impl::process (std::array<DeckSound, maxDecks>& decks, const ParamBl
     for (std::size_t d = 0; d < strips.size(); ++d) finishDeck (d, params, time, out);
     crossfader.finish();
 
+    for (std::size_t d = strips.size(); d < out.decks.size(); ++d)
+        for (auto* channel : out.decks[d])
+            if (channel != nullptr) std::fill_n (channel, quantum, 0.0f);
+
     StereoBlock samples;
     if (sampler.process (samples, time)) add (buses.music, samples, master (MasterParam::samplerGain));
 

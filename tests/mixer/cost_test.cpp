@@ -52,6 +52,6 @@ TEST_CASE ("What a deck costs", "[.][cost]")
     };
 
     report += "everything: " + std::to_string (cost (everything)) + " %\n";
-    report += "an empty deck and the buses: " + std::to_string (cost ([] (MixerRig& r) { r.stop (0); })) + " %";
+    report += "an empty deck and the buses: " + std::to_string (cost ([] (MixerRig& r) { r.stop (0); r.advance (5 * 44100); })) + " %";
     WARN (report);
 }

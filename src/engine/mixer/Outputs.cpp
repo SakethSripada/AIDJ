@@ -1,4 +1,5 @@
 #include "engine/mixer/Outputs.h"
+#include <utility>
 
 namespace aidj::engine::mix
 {
@@ -30,6 +31,8 @@ void SafetyLimiter::prepare (double sampleRate)
     limiter.prepare (sampleRate, lookaheadSeconds);
     ceiling.fill (dsp::dbToGain (ceilingDb - marginDb));
     link.fill (1);
+    longestRelease = 4 * sampleRate;
+    quiet.restart();
 }
 
 float SafetyLimiter::process (StereoBlock& block)
@@ -40,6 +43,16 @@ float SafetyLimiter::process (StereoBlock& block)
         limiter.reset();
     }
 
+    quiet.saw (peakOf (block) > 0 ? 1.0f : 0.0f);
+    if (quiet.isOver (longestRelease))
+    {
+        if (! std::exchange (isResting, true)) limiter.reset();
+        clear (block);
+        return 0;
+    }
+
+    isResting = false;
+
     return -dsp::gainToDb (limiter.process (block.channels[0].data(), block.channels[1].data(), quantum, ceiling.data(), link.data()));
 }
 
@@ -47,6 +60,7 @@ void Outputs::prepare (double sampleRate)
 {
     for (auto* l : { &master, &room, &cue }) l->prepare (sampleRate);
     loudness.prepare (sampleRate);
+    roomHold = (int) (2 * sampleRate / quantum);
     reset();
 }
 
@@ -56,27 +70,29 @@ void Outputs::reset()
     loudness.reset();
     masterPeak = cuePeak = {};
     reduction = 0;
-    hasRoom = false;
+    roomQuanta = 0;
 }
 
 void Outputs::process (Buses& buses, const std::array<Ramp, numMasterParams>& params, const Output& out)
 {
     const auto get = [&] (MasterParam p) { return params[(std::size_t) p]; };
-    applyGain (buses.music, get (MasterParam::gain));
+    const bool isDifferent = buses.voice != nullptr || ! isUnity (get (MasterParam::gain)), wasRunning = roomQuanta > 0;
 
-    const bool needsRoom = buses.voice != nullptr;
+    // The two limiters only agree again once they have forgotten the difference.
+    roomQuanta = isDifferent ? roomHold : std::max (0, roomQuanta - 1);
+    const bool needsRoom = roomQuanta > 0;
     StereoBlock roomSound;
 
     if (needsRoom)
     {
-        // When a microphone is connected the room gets its own limiter, which has to know what went before.
-        if (! std::exchange (hasRoom, true)) room = master;
+        // Its limiter has to know what went before.
+        if (! wasRunning) room = master;
         roomSound = buses.music;
         room.process (roomSound);
-        add (buses.music, *buses.voice);
     }
 
-    hasRoom = needsRoom;
+    applyGain (buses.music, get (MasterParam::gain));
+    if (buses.voice != nullptr) add (buses.music, *buses.voice);
     reduction = std::max (reduction, master.process (buses.music));
     if (! needsRoom) roomSound = buses.music;
 

@@ -119,7 +119,7 @@ constexpr std::array<ParamInfo, numDeckParams> deckTable
 
 constexpr std::array<ParamInfo, numMasterParams> masterTable
 {{
-    gain ("gain", "Master", mostGain, 1, "Level into the limiter, which nothing gets past."),
+    gain ("gain", "Master", mostGain, 1, "Level into the limiter, which nothing gets past. Headphones and booth keep theirs."),
     { "crossfader", "Crossfader", -1, 1, 0, Unit::bipolar, quick, "Left is -1, right is 1. The last 2 % at each end are fully closed." },
     percent ("crossfaderCurve", "Crossfader curve", 0.0f, "0 blends with even loudness, 1 opens at once for cuts."),
     gain ("headphoneGain", "Headphones", 1, 0.7f, "Level of the headphones."),
