@@ -3,6 +3,7 @@
 #include "dsp/core/Numbers.h"
 #include <algorithm>
 #include <charconv>
+#include <iterator>
 #include <numeric>
 
 namespace aidj::control
