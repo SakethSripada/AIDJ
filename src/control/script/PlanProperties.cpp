@@ -1,5 +1,6 @@
 #include "PlanEditor.h"
 #include "base/Text.h"
+#include "control/script/Foreign.h"
 #include "control/script/MixPlaces.h"
 #include "control/script/Values.h"
 #include "dsp/core/Numbers.h"
@@ -15,8 +16,6 @@ using namespace plan;
 
 namespace
 {
-std::string shown (std::string_view text)       { return "'" + shortened (text, 40) + "'"; }
-
 /** Sets a value, or adds to it with += and -=. `read` checks the result as if it had been written out. */
 template <class T, class Read, class Print>
 Status change (T& value, const Statement& s, Read read, Print print)
@@ -47,12 +46,15 @@ Status noProperty (const Statement& s, const char* kind, const std::vector<std::
     return Error { std::string (kind) + " has no " + shown (s.name) + (nearest.empty() ? "; it has " + all : "; did you mean " + nearest + "?") };
 }
 
-/** Puts a lane in place of the one with its name; auto takes it away. */
+/** Whether a lane goes back to what it would be if nobody had written it: to its style, or at its usual value. */
+bool givesBack (const Statement& s)      { return s.operation == '=' && (s.value == "style" || s.value == "auto" || s.value == "none"); }
+
+/** Puts a lane in place of the one with its name, or takes that away. */
 Status setLane (std::vector<Lane>& lanes, std::string_view name, const Statement& s)
 {
     if (s.operation != '=') return Error { "a lane can only be written as a whole, as in " + s.name + " = 0 17:off" };
 
-    if (s.value == "auto")
+    if (givesBack (s))
     {
         if (findLaneInfo (name) == nullptr) return parseLane (name, "0").error();
         const auto printed = printedLaneName (name);
@@ -143,7 +145,7 @@ Status PlanEditor::setMix (Mix& m, const Statement& s)
 
     if (s.name == "tempo")
     {
-        if (s.value == "auto") { m.tempo.reset(); return Ok {}; }
+        if (givesBack (s)) { m.tempo.reset(); return Ok {}; }
         const auto lane = parseLane ("tempo", s.value);
         if (! lane) return lane.error();
         m.tempo = lane->curve;

@@ -1,5 +1,6 @@
 #include "Values.h"
 #include "base/Text.h"
+#include "control/script/Foreign.h"
 #include "dsp/core/Numbers.h"
 #include "plan/Notation.h"
 #include <cmath>
@@ -8,8 +9,6 @@ namespace aidj::control
 {
 namespace
 {
-std::string shown (std::string_view text)   { return "'" + shortened (text, 40) + "'"; }
-
 /** Takes a number and then one of the units, or none. */
 std::optional<double> numberWith (std::string_view text, std::initializer_list<std::string_view> units)
 {
@@ -40,7 +39,11 @@ Result<double> readBars (std::string_view text, double shortest, double longest)
     if (! bars)
         if (const auto beats = numberWith (text, { "beat", "beats" })) bars = *beats / 4;
 
-    if (! bars) return Error { shown (text) + " isn't a length; write bars, such as 32, or 2beats" };
+    // A quarter of a bar, 1/4, is a quarter note and so a beat.
+    if (const auto slash = text.find ('/'); ! bars && slash != std::string_view::npos)
+        if (const auto part = numberWith (text.substr (0, slash), {}), whole = numberWith (text.substr (slash + 1), { "bar", "bars" }); part && whole && *whole > 0) bars = *part / *whole;
+
+    if (! bars) return Error { shown (text) + " isn't a length; write bars, such as 32 or 1/4, or 2beats" };
     if (*bars < shortest || *bars > longest)
         return Error { "a length of " + printBars (*bars) + " bars isn't possible here; it can be " + printBars (shortest) + " to " + printBars (longest) };
     return *bars;

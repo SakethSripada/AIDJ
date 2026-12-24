@@ -1,9 +1,12 @@
 #include "Foreign.h"
 #include "base/Text.h"
+#include <algorithm>
 
 namespace aidj::control
 {
-std::string oneLine (std::string_view text, std::size_t longest)
+namespace
+{
+std::string harmless (std::string_view text, std::size_t longest)
 {
     std::string plain;
 
@@ -29,6 +32,15 @@ std::string oneLine (std::string_view text, std::size_t longest)
 
     return shortened (plain, longest);
 }
+}
 
-std::string foreign (std::string_view text, std::size_t longest)    { return quoteText (oneLine (text, longest)); }
+std::string oneLine (std::string_view text, std::size_t longest)
+{
+    auto plain = harmless (text, longest);
+    std::replace (plain.begin(), plain.end(), '"', '\'');
+    return plain;
+}
+
+std::string foreign (std::string_view text, std::size_t longest)    { return quoteText (harmless (text, longest)); }
+std::string shown (std::string_view text)                           { return "'" + oneLine (text, 40) + "'"; }
 }

@@ -68,7 +68,7 @@ void drawAxis (Chart& c, const Mix& mix, int bottom)
         c.canvas.text (x - Canvas::widthOf (text) / 2 + 1, c.y, text, gray);
     }
 
-    c.label (c.y, "bar of mix", gray);
+    c.label (c.y, "bar", gray);
 }
 
 void drawStems (Chart& c, const Track* track, const Timeline::Place* place, double mixBeat, const std::vector<Lane>& lanes, const Mix& mix, bool isOut, const std::string& name)
@@ -160,10 +160,10 @@ void drawEnergy (Chart& c, const critic::Audition& a)
         const auto bar = a.firstBar + (double) i;
         if (bar < c.first - 1.0e-6 || bar >= c.last) continue;
         const auto energy = a.report.energyPerBar[i];
-        const auto height = (int) std::lround (std::clamp (energy / 10.0f, 0.0f, 1.0f) * (energyHeight - 14));
+        const auto height = (int) std::lround (std::clamp (energy / 10.0f, 0.0f, 1.0f) * (energyHeight - 20));
         const auto x = (int) c.x (bar);
         c.canvas.fill (x + 1, c.y + energyHeight - 1 - height, std::max (1, (int) c.x (bar + 1) - x - 1), height, between (paper, violet, 0.55));
-        if ((int) std::lround (bar) % 8 == 0) c.canvas.text (x + 2, c.y + energyHeight - 13 - height, std::to_string ((int) std::lround (energy)), violet, 1);
+        if ((int) std::lround (bar) % 8 == 0) c.canvas.text (x + 2, c.y + energyHeight - 17 - height, std::to_string ((int) std::lround (energy)), violet);
     }
 
     c.y += energyHeight + 8;

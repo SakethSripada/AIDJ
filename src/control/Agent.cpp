@@ -75,6 +75,7 @@ Agent* Agents::find (std::uint64_t connection)
 
 void Agents::learn()
 {
+    const auto state = host.state();
     bool isNew = false;
 
     for (auto& [connection, entry] : entries)
@@ -83,9 +84,12 @@ void Agents::learn()
         entry.agent.actor = host.actor (id);
         entry.agent.actor.connection = id;
         entry.agent.actor.isPerson = false;
-        if (entry.agent.actor.permission == entry.known) continue;
 
-        entry.known = entry.agent.actor.permission;
+        // What the person gave it. While they play by hand it may do less than that, which isn't to be remembered.
+        const auto given = std::find_if (state->agents.begin(), state->agents.end(), [id] (auto& a) { return a.connection == id; });
+        if (given == state->agents.end() || given->permission == entry.known) continue;
+
+        entry.known = given->permission;
         if (entry.key.empty()) continue;
         decided[entry.key] = entry.known;
         isNew = true;

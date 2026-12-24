@@ -1,4 +1,5 @@
 #include "Format.h"
+#include "base/Text.h"
 #include "control/script/PlanText.h"
 #include "control/script/Values.h"
 #include "dsp/core/Numbers.h"
@@ -111,11 +112,11 @@ std::string eventText (const LogEntry& e)
         return "event";
     }();
 
-    // Requests come from guests, and what is said from anyone.
+    // Requests come from guests, and what is said from anyone. The rest is by this program, but may name a track.
     const bool isForeign = e.kind == Kind::request || e.kind == Kind::said;
     auto text = "e" + std::to_string (e.number) + " " + clockText (e.at) + " " + kind;
     if (! e.who.empty()) text += " by " + oneLine (e.who, 40);
-    if (! e.text.empty()) text += ": " + (isForeign ? foreign (e.text, 160) : oneLine (e.text));
+    if (! e.text.empty()) text += ": " + (isForeign ? foreign (e.text, 160) : quoteUnlessWord (oneLine (e.text)));
     return text;
 }
 

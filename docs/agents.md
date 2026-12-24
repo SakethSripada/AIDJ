@@ -11,6 +11,9 @@ ahead, and AIDJ plays that to the sample. You see the plan, and every change to 
 
 AIDJ and the agent can start in either order. While AIDJ is closed, the tools answer that it isn't running.
 
+The settings of AIDJ list the programs below under Agents, with a Connect button for each that it finds on your
+computer. The rest of this chapter is for doing it by hand.
+
 `aidj-mcp` is here:
 
 | System | Place |
@@ -55,6 +58,8 @@ codex mcp add aidj -- /Applications/AIDJ.app/Contents/MacOS/aidj-mcp --as codex
 ### Gemini CLI
 
 Add the same JSON as for Claude Desktop to `~/.gemini/settings.json`, with another name after `--as`.
+
+Gemini CLI starts the tools only in folders that you trust, and so does Claude Code. Both ask when you open a new one.
 
 ### LM Studio
 

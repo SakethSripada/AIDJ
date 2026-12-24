@@ -1,5 +1,6 @@
 #include "PlanEditor.h"
 #include "base/Text.h"
+#include "control/script/Foreign.h"
 #include "control/script/MixPlaces.h"
 #include "control/script/Values.h"
 #include "plan/Notation.h"
@@ -14,7 +15,6 @@ using namespace plan;
 
 namespace
 {
-std::string shown (std::string_view text)       { return "'" + shortened (text, 40) + "'"; }
 Error named (const char* argument, const Error& e)  { return { std::string (argument) + ": " + e.message }; }
 
 /** Reads an argument if it was given. The value stays as it is if not. */

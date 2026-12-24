@@ -211,9 +211,10 @@ void Tools::beginWait (mcp::ToolCall c, const Reply& reply, Agent& agent)
     if (const auto wanted = c.arguments.find ("seconds"); wanted != c.arguments.end())
         seconds = limit ? std::min (*limit, (int) wanted->get<double>()) : (int) wanted->get<double>();
 
-    const auto since = c.arguments.find ("since");
+    const auto given = c.arguments.find ("since");
+    const auto since = given != c.arguments.end() ? (std::uint64_t) given->get<double>() : agent.lastEvent;
     const auto now = host.now();
-    Waiting w { std::move (c), reply, *until, since != c.arguments.end() ? (std::uint64_t) since->get<double>() : agent.lastEvent, now, now + seconds * 1000LL, now + 25000 };
+    Waiting w { std::move (c), reply, *until, since, now, now + seconds * 1000LL, now + 25000 };
 
     noteWaiting (w, true);
     if (! finishWait (w)) waits.push_back (std::move (w));

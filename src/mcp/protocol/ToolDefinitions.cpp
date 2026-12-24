@@ -5,7 +5,7 @@
 namespace aidj::mcp
 {
 const char* const editExample =
-    "a = add(t812, in=1, out=129)\n"
+    "a = add(t812, after=i7, in=1, out=129)\n"
     "x = mix(i7, a, at=97, len=32, style='bass swap')\n"
     "x.out.vocals = 0 9-13:off\n"
     "x.in.vol = off 1-9:0~s\n"
@@ -90,7 +90,7 @@ Json makeDefinitions()
         tool ("edit", Kind::changes, Loading::always,
               "Change the plan with a script, one statement per line: all of it applies as one undo step, or none.\n"
                   + std::string (editExample) + "\n"
-              "Also: add(t9, after=i7), replace(i9, t90), move(i9, after=i7), remove(i9), i9.key = +1, i9.gain = -1.5, x7.at = 105, i9.skip(41, to=57), "
+              "Also: replace(i9, t90), move(i9, after=i7), remove(i9), i9.key = +1, i9.gain = -1.5, x7.at = 105, i9.skip(41, to=57), "
               "l = layer(t5, over=i7, at=33, len=16, stems='vocals'), hit('impact', over=i7, at=65). "
               "Names given with = last until the script ends. Without a mix between two neighbors one is written for you. "
               "Bars in a lane count from the start of the mix. A lane is a first value, then bar:value to jump or bar-bar:value to glide; add ~s for an s-curve. "

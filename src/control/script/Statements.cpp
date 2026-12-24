@@ -1,5 +1,6 @@
 #include "Statements.h"
 #include "base/Text.h"
+#include "control/script/Foreign.h"
 #include "dsp/core/Numbers.h"
 #include <algorithm>
 #include <charconv>
@@ -35,8 +36,6 @@ bool isPath (std::string_view text)
     return true;
 }
 
-std::string shown (std::string_view text)       { return "'" + shortened (text, 40) + "'"; }
-
 /** The places in `text` that are outside of quotes and brackets and where `stops` says yes, as pieces between them. */
 template <class Stops>
 Result<std::vector<std::string_view>> cut (std::string_view text, Stops stops)
@@ -71,9 +70,10 @@ Result<std::string> parseValue (std::string_view text)
     std::string result;
     for (std::size_t i = 1; i < text.size(); ++i)
     {
-        if (text[i] == text.front())
+        // it\'s or it''s, whichever the agent is used to
+        if (text[i] == text.front() && (i + 1 == text.size() || text[i + 1] != text.front()))
             return i + 1 == text.size() ? Result<std::string> (std::move (result)) : Error { "there is something after the quoted text in " + shown (text) };
-        if (text[i] == '\\' && i + 1 < text.size()) ++i;
+        if ((text[i] == '\\' || text[i] == text.front()) && i + 1 < text.size()) ++i;
         result += text[i];
     }
 
@@ -258,6 +258,18 @@ Result<std::vector<Statement>> parseStatements (std::string_view script)
     return statements;
 }
 
+std::string onOneLine (std::string_view script)
+{
+    std::string text;
+    while (! script.empty())
+    {
+        const auto end = std::min (script.find ('\n'), script.size());
+        if (const auto line = trimmed (withoutComment (script.substr (0, end))); ! line.empty()) text += (text.empty() ? "" : "; ") + std::string (line);
+        script.remove_prefix (std::min (end + 1, script.size()));
+    }
+    return text;
+}
+
 const std::string* Arguments::named (std::string_view name)
 {
     for (std::size_t i = 0; i < given.size(); ++i)
@@ -324,7 +336,7 @@ std::string joinProblems (const std::vector<std::string>& problems)
 {
     constexpr std::size_t most = 8;
     std::string text;
-    for (std::size_t i = 0; i < std::min (most, problems.size()); ++i) text += (i == 0 ? "" : "\n") + shortened (problems[i], 500);
+    for (std::size_t i = 0; i < std::min (most, problems.size()); ++i) text += (i == 0 ? "" : "\n") + oneLine (problems[i], 500);
     if (problems.size() > most) text += "\nand " + std::to_string (problems.size() - most) + " more";
     return text;
 }

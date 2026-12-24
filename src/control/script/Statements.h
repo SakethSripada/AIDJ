@@ -40,6 +40,9 @@ struct Statement
 /** "line 3: ..." for each line that can't be read. */
 Result<std::vector<Statement>> parseStatements (std::string_view script);
 
+/** The same script with ; for its line ends and without its comments. */
+std::string onOneLine (std::string_view script);
+
 /** Hands out the arguments of a call one after the other and remembers which are left. */
 class Arguments
 {

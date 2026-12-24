@@ -124,12 +124,15 @@ ToolReply auditionTool (const Call& c)
         if (proposal->result == nullptr) return Error { what + " no longer fits the plan" };
         if (c.arguments.contains ("scripts") && ! c.arguments["scripts"].empty()) return Error { "scripts go with a mix, not with a proposal" };
 
-        for (auto& m : proposal->result->mixes)
+        const auto& next = *proposal->result;
+        const auto isOther = [&] (int item) { const auto *before = current.item (item), *after = next.item (item); return before == nullptr || after == nullptr || ! (*before == *after); };
+
+        for (auto& m : next.mixes)
         {
             const auto* old = current.mix (m.id);
-            if ((old == nullptr || ! (*old == m)) && versions.size() < 4) versions.push_back ({ refOf ('x', m.id), proposal->script, *proposal->result, m.id });
+            if ((old == nullptr || ! (*old == m) || isOther (m.from) || isOther (m.to)) && versions.size() < 4) versions.push_back ({ refOf ('x', m.id), proposal->script, next, m.id });
         }
-        if (versions.empty()) return Error { what + " changes no mix, so there is nothing to compare" };
+        if (versions.empty()) return Error { what + " changes nothing around a mix, so there is nothing to listen to" };
     }
     else
     {
@@ -202,7 +205,7 @@ ToolReply suggestTool (const Call& c)
     std::string text = "best first; send one as the script of edit";
     char name = 'A';
     for (auto& s : *found)
-        text += std::string ("\n") + name++ + " " + std::to_string ((int) std::lround (s.score)) + " | " + oneLine (s.script, 300) + " | " + oneLine (s.text, 300);
+        text += std::string ("\n") + name++ + " " + std::to_string ((int) std::lround (s.score)) + " | " + onOneLine (s.script) + " | " + oneLine (s.text, 300);
     return Answer { text };
 }
 }

@@ -280,8 +280,8 @@ Result<Answer> steer (const Call& c, const Statement& s)
 
 Status mayAct (const Call& c)
 {
+    if (c.state->mode == Mode::handsOn) return Error { "the human has taken over everything. Leave the sound to them; what you plan becomes a proposal" };
     if (const auto allowed = mustBeAllowed (c.by, Permission::perform, "live"); ! allowed) return allowed;
-    if (c.state->mode == Mode::handsOn) return Error { "the human has taken over everything. Leave the sound to them and keep planning" };
     if (c.state->mode != Mode::playing || c.state->timeline == nullptr) return Error { "nothing is playing. Use edit" };
 
     std::string holder;

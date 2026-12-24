@@ -47,7 +47,7 @@ ToolReply runLines (const Call& c, const Commands& commands, const char* tool)
         if (reply)
             if (const auto status = arguments.finish (s.name, ""); ! status) reply = status.error();
         if (! reply)
-            return Error { "line " + std::to_string (s.line) + ": " + reply.error().message + (done.empty() ? "" : "\nbefore that: " + joined (done, "; ")) };
+            return Error { "line " + std::to_string (s.line) + ": " + oneLine (reply.error().message, 800) + (done.empty() ? "" : "\nbefore that: " + joined (done, "; ")) };
         done.push_back (*reply);
     }
 
@@ -293,8 +293,8 @@ ToolReply jobsTool (const Call& c)
           {
               std::vector<std::string> list;
               for (auto& j : c.host.state()->jobs)
-                  list.push_back (refOf ('j', j.id) + " " + oneLine (j.what, 160) + (! j.problem.empty() ? ": failed, " + oneLine (j.problem, 160) : j.isDone ? ": done"
-                                                                                          : ": " + std::to_string ((int) (j.progress * 100)) + " %"));
+                  list.push_back (refOf ('j', j.id) + " " + foreign (oneLine (j.what), 160) + (! j.problem.empty() ? " failed, " + foreign (oneLine (j.problem), 160) : j.isDone ? " done"
+                                                                                          : " " + std::to_string ((int) (j.progress * 100)) + " %"));
               return list.empty() ? std::string ("no jobs") : joined (list, "\n");
           } },
         { "cancel", [&] (Arguments& a) -> Result<std::string>

@@ -1,7 +1,9 @@
 #include "PlanEditor.h"
 #include "base/Text.h"
+#include "control/script/Foreign.h"
 #include "control/script/MixPlaces.h"
 #include "control/script/Values.h"
+#include "plan/Notation.h"
 #include "plan/Styles.h"
 #include <algorithm>
 
@@ -11,8 +13,6 @@ using namespace plan;
 
 namespace
 {
-std::string shown (std::string_view text)       { return "'" + shortened (text, 40) + "'"; }
-
 template <class List>
 std::string listIds (const List& list, char letter)
 {
@@ -235,6 +235,26 @@ void PlanEditor::repairMixes()
     edited.mixes = std::move (inOrder);
 }
 
+/** Lanes that say what the style says anyway. An agent that sends back a mix as it was printed has not decided
+    on each of them, and they should go on following the style when the mix changes. */
+void PlanEditor::leaveToStyle (Mix& m) const
+{
+    auto plain = m;
+    const auto isByHand = [] (auto& l) { return ! l.isFromStyle; };
+    if (std::erase_if (plain.outLanes, isByHand) + std::erase_if (plain.inLanes, isByHand) == 0) return;
+    if (! applyStyle (plain, edited, tracks)) return;
+
+    // As they are printed: -4 dB that was read back isn't the same number to the last bit.
+    const auto compare = [] (std::vector<Lane>& lanes, const std::vector<Lane>& byStyle)
+    {
+        for (auto& l : lanes)
+            for (auto& s : byStyle)
+                if (s.param == l.param && print (s) == print (l)) l.isFromStyle = true;
+    };
+    compare (m.outLanes, plain.outLanes);
+    compare (m.inLanes, plain.inLanes);
+}
+
 Status PlanEditor::finish()
 {
     repairMixes();
@@ -245,6 +265,8 @@ Status PlanEditor::finish()
         if (touchedMixes.count (m.id) == 0 || m.style.empty()) continue;
         if (const auto status = applyStyle (m, edited, tracks); ! status)
             problems.push_back (control::refOf ('x', m.id) + ": " + status.error().message);
+        else
+            leaveToStyle (m);
     }
 
     if (! problems.empty()) return Error { joinProblems (problems) };

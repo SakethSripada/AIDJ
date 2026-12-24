@@ -67,6 +67,7 @@ private:
     int insertItem (const Track&, int after);               // after 0: at the end
     void removeItem (int id);
     void repairMixes();
+    void leaveToStyle (plan::Mix&) const;
     Status finish();
 
     int newId()                                             { return edited.nextId++; }

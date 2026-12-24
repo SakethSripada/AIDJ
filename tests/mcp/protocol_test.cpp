@@ -62,6 +62,7 @@ TEST_CASE ("clients that introduce themselves are served", "[mcp]")
 
     const auto list = c.ask (R"({"jsonrpc":"2.0","id":3,"method":"tools/list"})")["result"];
     CHECK (list["tools"].size() == 14);
+    CHECK (print (list["tools"]).size() < 11500);       // 3.9 to a token, so less than 3,000 of them in every conversation
     CHECK (! list.contains ("ttlMs"));
 
     // Unknown versions, older or newer, get the latest that has this handshake.

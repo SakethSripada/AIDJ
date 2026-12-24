@@ -51,13 +51,6 @@ std::string mixStatus (const Call& c, const plan::Mix& m)
 
 std::string mixSummary (const Call& c, const plan::Mix& m)      { return mixLine (m) + mixStatus (c, m); }
 
-/** A script on one line, which works as well. */
-std::string scriptText (std::string script, std::size_t longest)
-{
-    for (std::size_t at = 0; (at = script.find ('\n', at)) != std::string::npos; at += 2) script.replace (at, 1, "; ");
-    return foreign (script, longest);
-}
-
 std::string whole (const Call& c, bool isPast)
 {
     const auto& plan = *c.state->plan;
@@ -90,7 +83,7 @@ std::string proposalText (const Call& c, const Proposal& p, bool withScript)
                   + ", made for r" + std::to_string (p.basedOn);
     if (p.result != nullptr && c.state->plan != nullptr) text += "\naccepting it now would make: " + listChanges (changesBetween (*c.state->plan, *p.result));
     if (p.result == nullptr) text += "\nit no longer fits the plan";
-    if (withScript) text += "\nscript, as " + oneLine (p.author, 40) + " wrote it:\n" + scriptText (p.script, 3000);
+    if (withScript) text += "\nscript, as " + oneLine (p.author, 40) + " wrote it:\n" + foreign (onOneLine (p.script), 3000);
     return text;
 }
 
@@ -106,7 +99,7 @@ ToolReply since (const Call& c, int revision)
         if (++count > 20) continue;
         text += "\nr" + std::to_string (r.number) + " " + clockText (r.at) + " " + oneLine (r.author, 40) + ": " + foreign (r.label)
                   + (r.undoes > 0 ? " took back r" + std::to_string (r.undoes) : "") + (r.why.empty() ? "" : " because " + foreign (r.why, 160));
-        if (! r.script.empty()) text += "\n  " + scriptText (r.script, 300);
+        if (! r.script.empty()) text += "\n  " + foreign (onOneLine (r.script), 300);
     }
 
     if (count == 0) return Answer { "nothing has changed since r" + std::to_string (revision) };

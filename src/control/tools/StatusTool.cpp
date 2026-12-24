@@ -87,7 +87,7 @@ std::string attention (const Call& c)
     if (open > 0)       points.push_back (std::to_string (open) + " open request" + (open > 1 ? "s" : ""));
     if (! state.proposals.empty()) points.push_back (std::to_string (state.proposals.size()) + " proposal" + (state.proposals.size() > 1 ? "s" : "") + " waiting for the human");
     if (state.autopilotIsPlaying) points.push_back ("the autopilot is choosing, because nothing else was planned");
-    for (auto& j : state.jobs) if (! j.problem.empty()) { points.push_back (refOf ('j', j.id) + " failed: " + oneLine (j.problem, 100)); break; }
+    for (auto& j : state.jobs) if (! j.problem.empty()) { points.push_back (refOf ('j', j.id) + " failed: " + foreign (oneLine (j.problem), 100)); break; }
     return joined (points, "; ");
 }
 
@@ -201,7 +201,7 @@ ToolReply statusTool (const Call& c)
     if (! others.empty()) text += ". also here: " + joined (others);
     if (c.by.permission == Permission::observe) text += "\nyou can look and listen, but change nothing until the human allows it in AIDJ. Say so to them";
     text += "\nhuman " + heldText (snapshot, state);
-    if (state.mode == Mode::handsOn) text += "\nthe human has taken over everything; the plan waits";
+    if (state.mode == Mode::handsOn) text += "\nthe human has taken over everything. The plan waits, and what you change in it becomes a proposal";
     text += "\nattention: " + attention (c);
     text += "\ngoal: " + (state.goal.empty() ? "none" : foreign (state.goal, 300));
     if (state.isRecording) text += "\nrecording";
