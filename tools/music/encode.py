@@ -101,8 +101,31 @@ def encode(source, out):
     (out / "index.json").write_text(json.dumps(index, indent=1) + "\n")
 
 
+def damage(out):
+    """Files that a decoder must refuse, or read as far as they go."""
+    broken = out / "broken"
+    broken.mkdir(exist_ok=True)
+    wav = (out / "house_am_124.16.wav").read_bytes()
+    mp3 = (out / "hiphop_csharpm_90.cbr128.mp3").read_bytes()
+    flac = (out / "house_am_124.24.flac").read_bytes()
+    files = {
+        "empty.wav": b"",
+        "text.mp3": b"This is not music.\n" * 200,
+        "header_only.wav": wav[:44],
+        "cut_off.wav": wav[:500_001],  # the header promises more, and the last frame isn't whole
+        "cut_off.flac": flac[:400_000],
+        "cut_off.mp3": mp3[:300_000],
+        "junk_first.mp3": bytes(range(256)) * 20 + mp3[:600_000],
+        "hole.mp3": mp3[:300_000] + bytes(8_000) + mp3[300_000:600_000],
+        "wrong_name.wav": mp3[:600_000],
+    }
+    for name, content in files.items():
+        (broken / name).write_bytes(content)
+
+
 if __name__ == "__main__":
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     Path(sys.argv[2]).mkdir(parents=True, exist_ok=True)
     encode(Path(sys.argv[1]), Path(sys.argv[2]))
+    damage(Path(sys.argv[2]))
