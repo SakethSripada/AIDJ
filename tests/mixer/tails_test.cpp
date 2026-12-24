@@ -195,27 +195,12 @@ TEST_CASE ("The reverb takes as long as it says and keeps out of the bass")
 
 TEST_CASE ("Effects with tails are about as loud as the track at full amount", "[levels]")
 {
-    // Shaped like music: falling by 3 dB per octave.
-    const auto pink = []() -> Source
-    {
-        auto state = std::make_shared<std::array<std::array<double, 3>, 2>>();
-        return [state] (Frame n, int, int c)
-        {
-            auto& s = (*state)[(std::size_t) c];
-            const double w = noiseAt (n, c);
-            s[0] = 0.99765 * s[0] + w * 0.0990460;
-            s[1] = 0.96300 * s[1] + w * 0.2965164;
-            s[2] = 0.57000 * s[2] + w * 1.0526913;
-            return (float) (0.1 * (s[0] + s[1] + s[2] + w * 0.1848));
-        };
-    };
-
     for (auto effect : { Fx::echo, Fx::reverb })
     {
         const auto level = [&] (float amount)
         {
             MixerRig rig;
-            rig.play (0, pink());
+            rig.play (0, pink (0.1f));
             rig.snap (fxAmount (0, effect), amount);
             rig.advance (6 * second);
             return db (rms (part (rig.takeDeck (0).left(), 3 * second, 6 * second)));

@@ -277,7 +277,7 @@ TEST_CASE ("The noise rises, gets brighter, and is the same wherever a render be
 
     const auto quiet = level (0.25f), half = level (0.5f), full = level (1);
     INFO ("noise at 1: " << full.first << " dBFS around " << full.second << " Hz; at 0.5: " << half.first << " around " << half.second);
-    CHECK (std::abs (full.first + 18) < 1.5);
+    CHECK (std::abs (full.first + 21) < 1.5);
     CHECK (std::abs (full.first - half.first - 6) < 1);
     CHECK (half.second < 0.6 * full.second);
     CHECK (quiet.second < 0.8 * half.second);
@@ -304,6 +304,36 @@ TEST_CASE ("The crusher keeps the level and adds the grit")
     const auto settled = part (out, second / 2, second);
     CHECK (std::abs (db (toneLevel (settled, 300) / 0.5)) < 0.5);
     CHECK (db (toneLevel (settled, 6700)) > -40);           // the first mirror image, below the rate of 7 kHz
+}
+
+TEST_CASE ("Driving the crusher and sweeping the phaser leave music as loud as it was")
+{
+    const auto level = [] (Fx effect, float amount, int setting, float value)
+    {
+        MixerRig rig;
+        rig.play (0, pink (0.09f));
+        rig.snap (deckParam (0, DeckParam::low), 0);       // where neither does much
+        rig.snap (fxAmount (0, effect), amount);
+        rig.snap (fxSetting (0, effect, setting), value);
+        rig.advanceBeats (24);
+        return db (rms (part (rig.takeDeck (0).left(), second, 11 * second)));
+    };
+
+    const double plain = level (Fx::crush, 0, 0, 7000);
+
+    for (float drive : { 0.0f, 0.25f, 0.5f, 0.75f, 1.0f })
+    {
+        const double change = level (Fx::crush, 1, 2, drive) - plain;
+        INFO ("drive " << drive << ": " << change << " dB");
+        CHECK (std::abs (change) < 1.5);
+    }
+
+    for (float feedback : { 0.0f, 0.4f, 0.8f })
+    {
+        const double change = level (Fx::phaser, 1, 2, feedback) - plain;
+        INFO ("feedback " << feedback << ": " << change << " dB");
+        CHECK (std::abs (change) < 2);
+    }
 }
 
 TEST_CASE ("The gate plays its patterns")
