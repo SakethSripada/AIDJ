@@ -85,6 +85,13 @@ bool comesAfterRest (const std::vector<Part>& parts, std::size_t i)
     return (before.lows >= 4 || before.drums < 0.35f) && before.distance > parts[i].distance + 1.5f;
 }
 
+/** Whether the full sound is suddenly back, which is where a drop begins even if a voice or a melody only
+    joins some bars later. */
+bool leaps (const std::vector<Part>& parts, std::size_t i)
+{
+    return comesAfterRest (parts, i) || (i > 0 && parts[i - 1].distance > parts[i].distance + 4);
+}
+
 /** A few bars that are already as loud as the drop after them, because the build has reached its top. */
 bool leadsIntoDrop (const Part& part, const Part& next)
 {
@@ -111,7 +118,7 @@ void findDrops (std::vector<Part>& parts)
     float limit = 0, next = 0.8f;
     for (const float rank : sorted)
     {
-        if (rank > limit + 0.45f || rank > 1.2f)
+        if (rank > limit + 0.6f || rank > 1.2f)
         {
             next = rank;
             break;
@@ -130,14 +137,15 @@ void findDrops (std::vector<Part>& parts)
 
         // Within one stretch of full bars, small changes don't make a drop a verse.
         const bool goesOn = i > 0 && parts[i - 1].kind == Kind::drop && parts[i - 1].isDecided && part.distance < parts[i - 1].distance + 1;
-        if (ranks[i] > limit && ! goesOn) continue;
+        const bool isFollowed = i + 1 < parts.size() && ranks[i + 1] <= limit && leadsIntoDrop (part, parts[i + 1]);
+        const bool isStart = isFollowed && part.bars < 8 && leaps (parts, i) && part.distance < parts[i + 1].distance + 2;
+        if (ranks[i] > limit && ! goesOn && ! isStart) continue;
 
         const float margin = std::clamp ((next - limit) / 2, 0.0f, 1.0f);
         const float start = comesAfterRest (parts, i) ? 0.25f : anyRests && ! goesOn ? -0.15f : 0.0f;
         float sure = 0.45f + 0.3f * margin + start - (part.bars < 8 ? 0.2f : 0.0f);
         if (goesOn) sure = std::min (sure, parts[i - 1].confidence);
-        const bool isTop = i + 1 < parts.size() && ! goesOn && leadsIntoDrop (part, parts[i + 1]) && ranks[i + 1] <= limit;
-        part.decide (isTop ? Kind::build : Kind::drop, sure);
+        part.decide (isFollowed && ! goesOn && ! isStart ? Kind::build : Kind::drop, sure);
     }
 }
 
