@@ -7,7 +7,15 @@ library, writes the mixes ahead of time, listens to them before you do, and play
 engine with stems, key lock, effects and sample-accurate timing. You can watch it work and take any knob out
 of its hands.
 
-**Status:** early development. There are no releases yet.
+![The window, shortly before a mix](docs/images/window.png)
+
+**Status:** early development, with no releases yet. Builds for macOS (Apple silicon), Windows and Linux come out of the
+[App workflow](https://github.com/SakethSripada/AIDJ/actions/workflows/app.yml): open its latest run and download
+one under Artifacts. They aren't signed yet, so macOS and Windows ask before they open one. To build it yourself, see
+[Contributing](CONTRIBUTING.md#building-and-testing).
+
+To start, add a folder of music, connect an agent under Agents in the settings, and tell it what to play. Without one,
+Start Set lets the autopilot choose.
 
 ## How it works
 
@@ -21,6 +29,8 @@ rekordbox and Serato collections, and controllers.
 ## Documentation
 
 - [Playing with an agent](docs/agents.md)
+- [Decks, mixer and keyboard](docs/decks.md)
+- [Controllers](docs/controllers.md)
 - [Architecture](docs/architecture.md)
 - [Contributing](CONTRIBUTING.md)
 

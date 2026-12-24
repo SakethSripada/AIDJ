@@ -120,7 +120,7 @@ still limited by its permission in AIDJ.
 | `plan` | Shows the set, a mix with everything that moves in it, or what has changed |
 | `edit` | Changes the plan with a short script, as one step or not at all. Can also check a script, or propose it |
 | `suggest` | Has AIDJ try many mixes between two tracks and returns the best |
-| `audition` | Renders a mix without playing it, and says what is wrong with it, with a picture |
+| `audition` | Renders a mix or a layer without playing it, and says what is wrong with it, with a picture |
 | `review` | Judges the whole set: energy, repeats, risky mixes, time left |
 | `live` | Loops, effects and the like on the track that is playing, from the next bar or phrase |
 | `wait` | Sleeps until something happens, such as a request or a plan that gets short |
