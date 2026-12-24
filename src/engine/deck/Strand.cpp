@@ -21,7 +21,7 @@ void Strand::reset (const DeckTools&, Sound sound)
     gain.set (false);
     keyLocked.set (false);
     resident.set (true);
-    hasBegun = startsWhenReady = false;
+    hasBegun = startsWhenReady = isReady = false;
     predecessor = nullptr;
     ++life;
 }
@@ -79,6 +79,16 @@ void Strand::beginWhenReady (Strand* before, float fadeFrames)
     handoverFrames = fadeFrames;
 }
 
+void Strand::takeOverIfReady()
+{
+    if (! startsWhenReady || hasBegun || ! isReady) return;
+
+    // Two turntables at one place make the same sound. Two stretchers don't quite.
+    const auto shape = stretch.isRunning() ? Fade::Shape::equalPower : Fade::Shape::equalGain;
+    if (predecessor != nullptr && predecessor->life == predecessorLife) predecessor->leave (handoverFrames, 0, shape);
+    begin (handoverFrames, 0, shape);
+}
+
 void Strand::leave (float fadeFrames, int wait, Fade::Shape shape)
 {
     if (! hasBegun) { drop(); return; }
@@ -130,14 +140,8 @@ void Strand::renderVoices (DeckTools& tools, const PitchSetting& pitch, const Ch
 
     if (! hasBegun)
     {
-        if (startsWhenReady && (! wants || stretch.isReady() || ! stretch.isRunning()))
-        {
-            // Two turntables at one place make the same sound. Two stretchers don't quite.
-            const auto shape = wants ? Fade::Shape::equalPower : Fade::Shape::equalGain;
-            if (predecessor != nullptr && predecessor->life == predecessorLife) predecessor->leave (handoverFrames, 0, shape);
-            begin (handoverFrames, 0, shape);
-        }
-        else return;
+        isReady = ! wants || stretch.isReady() || ! stretch.isRunning();
+        return;
     }
 
     const bool canStretch = wants && stretch.isReady();

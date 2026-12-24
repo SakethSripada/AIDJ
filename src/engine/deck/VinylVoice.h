@@ -36,6 +36,7 @@ public:
     bool render (const Course&, const PcmAsset&, TapeReader&, const Workspace&, const ChannelPointers& out) noexcept;
 
 private:
-    int lastBank = -1;                                  // the filter of the quantum before
+    int lastBank = -1;                                  // the filter of the quantum before, -1 at the start
+    float level = 1;
 };
 }

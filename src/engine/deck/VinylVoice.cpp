@@ -56,6 +56,9 @@ private:
 /** Below this rate the sound fades: a platter that stands still must not leave a constant voltage. */
 constexpr double slowestAudible = 0.02;
 
+/** The most that this fade moves in a quantum. A hand can stop within a few samples. */
+constexpr float levelStep = 0.25f;
+
 /** The positions within one quantum, as a parabola through its start, middle and end, so that the
     rate has no steps between quanta. */
 struct Path
@@ -79,8 +82,6 @@ struct Path
             && std::abs (square) < 1.0e-5;
     }
 };
-
-float levelAt (double rate)                             { return (float) std::min (1.0, std::abs (rate) / slowestAudible); }
 
 void readWith (const Kernels::Bank& bank, const std::array<double, quantum>& positions, Frame firstRead,
                const ChannelPointers& in, int channels, const ChannelPointers& out, bool mixIn)
@@ -139,7 +140,7 @@ bool VinylVoice::render (const Course& course, const PcmAsset& asset, TapeReader
     const Path path (course);
     const int channels = asset.stems() * 2;
 
-    if (path.isPlainCopy())
+    if (path.isPlainCopy() && (level == 1 || lastBank < 0))
     {
         lastBank = 0;
         return reader.read (course, asset, (Frame) std::llround (path.start), quantum, out);
@@ -152,6 +153,9 @@ bool VinylVoice::render (const Course& course, const PcmAsset& asset, TapeReader
     const auto& kernels = Kernels::shared();
     const int bank = Kernels::bankFor (std::max (std::abs (path.rateAt (0)), std::abs (path.rateAt (1))));
     const int before = lastBank < 0 ? bank : lastBank;
+    const float wantedLevel = std::min (1.0f, (float) (std::abs (path.rateAt (1)) / slowestAudible));
+    const float startLevel = lastBank < 0 ? wantedLevel : level;
+    level = std::clamp (wantedLevel, startLevel - levelStep, startLevel + levelStep);
     const int reach = kernels.bank (std::max (bank, before)).taps / 2;
     const auto firstRead = (Frame) std::floor (*lowest) - reach + 1;
     const auto count = (Frame) std::floor (*highest) + reach - firstRead + 1;
@@ -171,12 +175,10 @@ bool VinylVoice::render (const Course& course, const PcmAsset& asset, TapeReader
 
     readWith (kernels.bank (bank), positions, firstRead, work.channels(), channels, out, before != bank);
 
-    const float startLevel = levelAt (path.rateAt (0)), endLevel = levelAt (path.rateAt (1));
-
-    if (startLevel < 1 || endLevel < 1)
+    if (startLevel < 1 || level < 1)
         for (int c = 0; c < channels; ++c)
             for (int i = 0; i < quantum; ++i)
-                out[(std::size_t) c][i] *= startLevel + (endLevel - startLevel) * (float) i / (float) quantum;
+                out[(std::size_t) c][i] *= startLevel + (level - startLevel) * (float) i / (float) quantum;
 
     return isComplete;
 }

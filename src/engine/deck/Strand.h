@@ -55,6 +55,8 @@ public:
 
     void begin (float fadeFrames, int wait = 0, Fade::Shape = Fade::Shape::equalPower);
     void beginWhenReady (Strand* before, float fadeFrames);
+    /** Between two quanta, so that both fades start on the same frame. */
+    void takeOverIfReady();
     void leave (float fadeFrames, int wait = 0, Fade::Shape = Fade::Shape::equalPower);
     void drop();
 
@@ -112,7 +114,7 @@ private:
 
     Strand* predecessor = nullptr;                      // to be faded out when this is ready
     int predecessorLife = 0, life = 0;                  // counts what this was used for, so that nobody takes one for another
-    bool startsWhenReady = false;
+    bool startsWhenReady = false, isReady = false;
     float handoverFrames = 0;
 };
 }

@@ -166,6 +166,8 @@ void Deck::render (DeckSound& out, float semitones) noexcept
         isReturning = false;
     }
 
+    for (auto& s : strands) s->takeOverIfReady();
+
     for (auto& s : strands)
     {
         if (s->isIdle()) continue;
