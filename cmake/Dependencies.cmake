@@ -122,6 +122,152 @@ target_include_directories(aidj_signalsmith SYSTEM INTERFACE
 target_compile_definitions(aidj_signalsmith INTERFACE SIGNALSMITH_USE_PFFFT)
 target_link_libraries(aidj_signalsmith INTERFACE aidj_pffft)
 
+# Reading and writing sound files. dr_libs (public domain) reads WAV, AIFF and MP3. The reference libraries
+# of Xiph (BSD) do FLAC, Vorbis and Opus.
+FetchContent_Declare(dr_libs
+    GIT_REPOSITORY https://github.com/mackron/dr_libs.git
+    GIT_TAG dfbebc36e7a17a0f9511798c1bd77d96f0e74413
+    SOURCE_SUBDIR none
+    EXCLUDE_FROM_ALL)
+FetchContent_Declare(flac
+    GIT_REPOSITORY https://github.com/xiph/flac.git
+    GIT_TAG 1507800de4b70e21be71f38caa0d9079d0bc6e45    # 1.5.0
+    GIT_SUBMODULES ""
+    SYSTEM EXCLUDE_FROM_ALL)
+FetchContent_Declare(ogg
+    GIT_REPOSITORY https://github.com/xiph/ogg.git
+    GIT_TAG be05b13e98b048f0b5a0f5fa8ce514d56db5f822    # 1.3.6
+    SOURCE_SUBDIR none
+    EXCLUDE_FROM_ALL)
+FetchContent_Declare(vorbis
+    GIT_REPOSITORY https://github.com/xiph/vorbis.git
+    GIT_TAG 0657aee69dec8508a0011f47f3b69d7538e9d262    # 1.3.7
+    SOURCE_SUBDIR none
+    EXCLUDE_FROM_ALL)
+FetchContent_Declare(opus
+    GIT_REPOSITORY https://github.com/xiph/opus.git
+    GIT_TAG 22244de5a79bd1d6d623c32e72bf1954b56235be    # 1.6.1
+    SYSTEM EXCLUDE_FROM_ALL)
+FetchContent_Declare(opusfile
+    GIT_REPOSITORY https://github.com/xiph/opusfile.git
+    GIT_TAG 6dfd29e7adb87f2e193575fc3fa88cbf1a0b27df
+    SOURCE_SUBDIR none
+    EXCLUDE_FROM_ALL)
+
+# A function, so that these settings don't reach other projects.
+function(aidj_add_xiph)
+    set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
+    foreach(setting BUILD_CXXLIBS BUILD_PROGRAMS BUILD_EXAMPLES BUILD_TESTING BUILD_DOCS BUILD_SHARED_LIBS
+            INSTALL_MANPAGES INSTALL_PKGCONFIG_MODULES INSTALL_CMAKE_CONFIG_MODULE WITH_OGG ENABLE_MULTITHREADING
+            OPUS_INSTALL_PKG_CONFIG_MODULE OPUS_INSTALL_CMAKE_CONFIG_MODULE)
+        set(${setting} OFF)
+    endforeach()
+    FetchContent_MakeAvailable(dr_libs flac ogg vorbis opus opusfile)
+
+    add_library(aidj_dr_libs INTERFACE)
+    target_include_directories(aidj_dr_libs SYSTEM INTERFACE ${dr_libs_SOURCE_DIR})
+
+    # What the configure script of libogg would write. Windows and macOS don't use it.
+    file(CONFIGURE OUTPUT ${CMAKE_BINARY_DIR}/ogg/ogg/config_types.h CONTENT "#include <stdint.h>
+typedef int16_t ogg_int16_t;
+typedef uint16_t ogg_uint16_t;
+typedef int32_t ogg_int32_t;
+typedef uint32_t ogg_uint32_t;
+typedef int64_t ogg_int64_t;
+typedef uint64_t ogg_uint64_t;
+")
+    set(vorbis mdct smallft block envelope window lsp lpc analysis synthesis psy info floor1 floor0 res0 mapping0
+        registry codebook sharedbook lookup bitrate vorbisfile vorbisenc)
+    list(TRANSFORM vorbis PREPEND ${vorbis_SOURCE_DIR}/lib/)
+    list(TRANSFORM vorbis APPEND .c)
+    set(opusfile info internal opusfile stream)
+    list(TRANSFORM opusfile PREPEND ${opusfile_SOURCE_DIR}/src/)
+    list(TRANSFORM opusfile APPEND .c)
+    add_library(aidj_xiph STATIC ${ogg_SOURCE_DIR}/src/bitwise.c ${ogg_SOURCE_DIR}/src/framing.c ${vorbis} ${opusfile})
+    target_include_directories(aidj_xiph SYSTEM PUBLIC ${ogg_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/ogg
+        ${vorbis_SOURCE_DIR}/include ${opusfile_SOURCE_DIR}/include PRIVATE ${vorbis_SOURCE_DIR}/lib)
+    target_link_libraries(aidj_xiph PUBLIC opus FLAC)
+    if(MSVC)
+        target_compile_options(aidj_xiph PRIVATE /w)
+        target_compile_definitions(aidj_xiph PRIVATE _USE_MATH_DEFINES _CRT_SECURE_NO_WARNINGS)
+    else()
+        target_compile_options(aidj_xiph PRIVATE -w)
+        target_link_libraries(aidj_xiph PUBLIC m)
+    endif()
+endfunction()
+aidj_add_xiph()
+
+# Converting between sample rates. MIT.
+FetchContent_Declare(r8brain
+    GIT_REPOSITORY https://github.com/avaneev/r8brain-free-src.git
+    GIT_TAG 5792291ad66b04e87fd61a3d92606214632c6cfc
+    SOURCE_SUBDIR none
+    EXCLUDE_FROM_ALL)
+FetchContent_MakeAvailable(r8brain)
+add_library(aidj_r8brain INTERFACE)
+target_include_directories(aidj_r8brain SYSTEM INTERFACE ${r8brain_SOURCE_DIR})
+
+# Runs the models that find beats and separate stems. MIT. Microsoft's own builds, which don't exist for Macs
+# with Intel processors.
+option(AIDJ_WITH_MODELS "Find beats and separate stems with neural networks" ON)
+if(AIDJ_WITH_MODELS)
+    set(aidj_onnx_release https://github.com/microsoft/onnxruntime/releases/download/v1.32.0/onnxruntime)
+    string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" processor)
+    if(APPLE AND CMAKE_OSX_ARCHITECTURES)
+        set(processor "${CMAKE_OSX_ARCHITECTURES}")
+    endif()
+    if(APPLE AND processor STREQUAL "arm64")
+        set(aidj_onnx osx-arm64-1.32.0.tgz 8ddca23f532b9d4fbb279ba9b08dab6c0ac94fdc9aec2eb44a1db7049216c043)
+    elseif(WIN32 AND processor MATCHES "^(amd64|x86_64)$")
+        set(aidj_onnx win-x64-1.32.0.zip aaa1d04fcf86bd31e84b90bc0cbde80e632bd0720dcc5d8ba05c4fe45c09d127)
+    elseif(WIN32 AND processor STREQUAL "arm64")
+        set(aidj_onnx win-arm64-1.32.0.zip 5eacf4eb3bee0cc99e280ddef563c90c561de61b1e08809fe648922326e3ce50)
+    elseif(LINUX AND processor MATCHES "^(amd64|x86_64)$")
+        set(aidj_onnx linux-x64-1.32.0.tgz bb169b7e374731730d2ae406fb39de7be4b315f413a9132efe896261c31bb503)
+    elseif(LINUX AND processor MATCHES "^(aarch64|arm64)$")
+        set(aidj_onnx linux-aarch64-1.32.0.tgz 81a46251dd90da4122f4b9ceb4433f836fbc79ee1eddffca7c09033af81a1939)
+    else()
+        message(WARNING "There is no build of ONNX Runtime for this processor. Beats are found without a model, and stems can't be separated.")
+        set(AIDJ_WITH_MODELS OFF)
+    endif()
+endif()
+if(AIDJ_WITH_MODELS)
+    list(GET aidj_onnx 0 archive)
+    list(GET aidj_onnx 1 hash)
+    FetchContent_Declare(onnxruntime
+        URL ${aidj_onnx_release}-${archive}
+        URL_HASH SHA256=${hash}
+        SOURCE_SUBDIR none
+        EXCLUDE_FROM_ALL)
+    FetchContent_MakeAvailable(onnxruntime)
+    add_library(aidj_onnxruntime SHARED IMPORTED GLOBAL)
+    target_include_directories(aidj_onnxruntime SYSTEM INTERFACE ${onnxruntime_SOURCE_DIR}/include)
+    if(WIN32)
+        set_target_properties(aidj_onnxruntime PROPERTIES IMPORTED_LOCATION ${onnxruntime_SOURCE_DIR}/lib/onnxruntime.dll
+            IMPORTED_IMPLIB ${onnxruntime_SOURCE_DIR}/lib/onnxruntime.lib)
+        # Windows has an old onnxruntime.dll of its own, which is used unless ours is next to the program.
+        # So all programs go into one folder.
+        set(CMAKE_RUNTIME_OUTPUT_DIRECTORY $<1:${CMAKE_BINARY_DIR}/bin>)
+        file(COPY ${onnxruntime_SOURCE_DIR}/lib/onnxruntime.dll DESTINATION ${CMAKE_BINARY_DIR}/bin)
+    elseif(APPLE)
+        set_target_properties(aidj_onnxruntime PROPERTIES IMPORTED_LOCATION ${onnxruntime_SOURCE_DIR}/lib/libonnxruntime.1.dylib
+            IMPORTED_SONAME @rpath/libonnxruntime.1.dylib)
+    else()
+        set_target_properties(aidj_onnxruntime PROPERTIES IMPORTED_LOCATION ${onnxruntime_SOURCE_DIR}/lib/libonnxruntime.so.1
+            IMPORTED_SONAME libonnxruntime.so.1)
+    endif()
+endif()
+
+# SHA-256, to check downloaded models. One header, MIT.
+FetchContent_Declare(picosha2
+    GIT_REPOSITORY https://github.com/okdshin/PicoSHA2.git
+    GIT_TAG 161cb3fc4170fa7a3eca9e582cebd27cc4d1fe29
+    SOURCE_SUBDIR none
+    EXCLUDE_FROM_ALL)
+FetchContent_MakeAvailable(picosha2)
+add_library(aidj_picosha2 INTERFACE)
+target_include_directories(aidj_picosha2 SYSTEM INTERFACE ${picosha2_SOURCE_DIR})
+
 if(NOT AIDJ_CORE_ONLY)
     FetchContent_MakeAvailable(JUCE)
 endif()
