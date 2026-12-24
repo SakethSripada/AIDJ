@@ -142,12 +142,15 @@ Result<std::string> PlanEditor::mix (Arguments& a)
     if (auto s = take (a.named ("in"), "in", m.inBar, [&] (auto& t) { return readBar (t, barsOf (*b1)); }); ! s) return s.error();
     if (auto s = take (a.named ("len"), "len", m.bars, [&] (auto& t) { return readBars (t, shortest, 128); }); ! s) return s.error();
 
-    const auto* into = edited.mixInto (fromId);
-    m.atBar = mixOutBar (one, *a1, m.bars, one.inBar + (into != nullptr ? into->bars : 0));
-    if (auto s = take (at, "at", m.atBar, [&] (auto& t) { return readBar (t, barsOf (*a1)); }); ! s) return s.error();
-
     m.switchBar = std::round (m.bars * (style != nullptr ? style->switchAt : 0.5));
     if (auto s = take (a.named ("switch"), "switch", m.switchBar, [&] (auto& t) { return readBar (t, m.bars + 1); }); ! s) return s.error();
+
+    // What is heard as the start of a phrase is the change, which in a long mix is one as well.
+    const auto* into = edited.mixInto (fromId);
+    const auto begun = one.inBar + (into != nullptr ? into->bars : 0);
+    m.atBar = startForPhrase (*a1, mixOutBar (one, *a1, m.bars, begun), m.switchBar, begun, endBarOf (one, *a1) - m.bars);
+    if (auto s = take (at, "at", m.atBar, [&] (auto& t) { return readBar (t, barsOf (*a1)); }); ! s) return s.error();
+    if (a.named ("in") == nullptr) m.inBar = startForPhrase (*b1, m.inBar, m.switchBar, 0, barsOf (*b1) - m.bars);
 
     edited.item (toId)->inBar = m.inBar;
     edited.item (toId)->isAutomatic = false;

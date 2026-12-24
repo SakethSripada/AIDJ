@@ -18,6 +18,10 @@ double mixOutBar (const plan::Item&, const Track&, double bars, double notBefore
 /** The first phrase start that is not before a bar, or nothing if the track has none left. */
 std::optional<double> phraseFrom (const Track&, double bar);
 
+/** A start near `bar` with which a phrase begins `ahead` bars later, where the tracks change. The bar itself if
+    there is none within eight bars that lies from `earliest` to `latest`. */
+double startForPhrase (const Track&, double bar, double ahead, double earliest, double latest);
+
 /** A mix between two neighbors with everything decided but its lanes. */
 plan::Mix makeMix (const plan::SetPlan&, const plan::Item& from, const plan::Item& to, const TrackSource&);
 }

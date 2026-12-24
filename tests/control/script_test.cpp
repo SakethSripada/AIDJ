@@ -81,6 +81,27 @@ TEST_CASE_METHOD (Script, "tracks are added with a mix that fits")
     CHECK (! mix->outLanes.empty());
 }
 
+TEST_CASE_METHOD (Script, "the tracks change where phrases begin, also in a short mix")
+{
+    const std::string line = "mix(i7, i8, len=4, style='echo out')";
+    for (const auto& script : { line, line + "\n" + line })
+    {
+        const auto r = run (script);
+        const auto* m = r.plan.mixOutOf (7);
+        REQUIRE (m != nullptr);
+        INFO (m->atBar << " > " << m->inBar << ", switch " << m->switchBar);
+        CHECK (std::fmod (m->switchBar, 4) != 0);
+        CHECK (std::fmod (m->atBar + m->switchBar, 8) == 0);
+        CHECK (std::fmod (m->inBar + m->switchBar, 8) == 0);
+        CHECK (m->atBar + m->bars <= 129);
+    }
+
+    const auto exact = run ("mix(i7, i8, at=98, in=2, len=4, style='echo out')");
+    const auto* asked = exact.plan.mixOutOf (7);
+    CHECK (asked->atBar == 97);
+    CHECK (asked->inBar == 1);
+}
+
 TEST_CASE_METHOD (Script, "whatever is done to the order, neighbors stay connected")
 {
     for (const auto* script : { "remove(i8)", "move(i9, before=i8)", "move(i7, after=i9)", "add(t812, after=i7)", "replace(i8, t812)", "remove(i7)", "remove(i9)", "remove(auto)",

@@ -47,6 +47,21 @@ double mixOutBar (const plan::Item& item, const Track& track, double bars, doubl
     return best >= 0 ? best : latest;
 }
 
+double startForPhrase (const Track& track, double bar, double ahead, double earliest, double latest)
+{
+    if (track.analysis == nullptr) return bar;
+    constexpr double farthest = 8;
+    double best = bar, distance = farthest + 0.5;
+
+    for (const int phrase : track.analysis->phrases)
+        if (const auto start = phrase - ahead; start >= earliest && start <= latest && std::abs (start - bar) < distance)
+        {
+            best = start;
+            distance = std::abs (start - bar);
+        }
+    return best;
+}
+
 plan::Mix makeMix (const plan::SetPlan& plan, const plan::Item& from, const plan::Item& to, const TrackSource& tracks)
 {
     const auto a = tracks.find (from.track), b = tracks.find (to.track);
