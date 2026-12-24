@@ -4,6 +4,7 @@
 #include "engine/core/SpscQueue.h"
 #include "session/audio/SoundFileWriter.h"
 #include <atomic>
+#include <filesystem>
 #include <memory>
 #include <thread>
 
@@ -40,6 +41,7 @@ private:
     const double sampleRate;
     std::unique_ptr<engine::SpscQueue<Block, capacity>> queue;
     std::unique_ptr<SoundFileWriter> writer;
+    std::filesystem::path folder;
     std::thread thread;
     std::atomic<bool> isOn { false }, shouldStop { false };
     std::atomic<std::int64_t> dropped { 0 };

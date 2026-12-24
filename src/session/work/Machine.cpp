@@ -1,4 +1,5 @@
 #include "Machine.h"
+#include <cstddef>
 
 #if defined (_WIN32)
     #ifndef NOMINMAX

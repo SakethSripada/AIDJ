@@ -15,8 +15,9 @@ namespace aidj::control
 class Tools final : public mcp::ToolHandler
 {
 public:
-    /** `decisions` is the file that remembers which agent may do what; empty to forget it at the end. */
-    Tools (Host&, std::string decisions);
+    /** `decisions` is the file that remembers which agent may do what; empty to forget it at the end.
+        With `forEveryone` nobody has to ask, because nobody may be there to answer. */
+    Tools (Host&, std::string decisions, std::optional<session::Permission> forEveryone = {});
 
     /** Calls that are still open get no reply, so the server goes first. */
     ~Tools() override;

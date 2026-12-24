@@ -91,7 +91,7 @@ Status Clients::bridgeIsUsable() const
 {
     const auto text = toText (places.bridge);
     if (! isThere (places.bridge))                                   return Error { "aidj-mcp is missing from this copy of AIDJ" };
-    if (text.find ("/AppTranslocation/") != std::string::npos)      return Error { "Move AIDJ to the Applications folder first, and open it from there" };
+    if (std::find (places.bridge.begin(), places.bridge.end(), "AppTranslocation") != places.bridge.end()) return Error { "Move AIDJ to the Applications folder first, and open it from there" };
     if (text.rfind ("/Volumes/", 0) == 0)                           return Error { "Copy AIDJ to the Applications folder first, and open it from there" };
     return Ok {};
 }

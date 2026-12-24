@@ -79,13 +79,11 @@ int main (int count, char** given)
             std::cout << textOf (e.kind) << (e.who.empty() ? "" : " by " + e.who) << (e.text.empty() ? "" : ": " + e.text) << std::endl;
             told = e.number;
         }
-        if (permission)
-            for (auto& a : session->state()->agents) if (a.permission != *permission) session->setPermission (a.connection, *permission);
     });
 
     if (arguments->has ("open")) session->openFolder (arguments->text ("open"));
     control::SessionHost view (session);
-    control::Tools tools (view, host::join (*home, "agents.json"));
+    control::Tools tools (view, host::join (*home, "agents.json"), permission);
     std::optional<mcp::Server> server (tools);
     if (const auto started = server->start (arguments->text ("address")); ! started) return fail (started.error().message);
     std::cout << "listening" << std::endl;

@@ -26,7 +26,7 @@ class Agents
 {
 public:
     /** The file keeps decisions from one run to the next. Without one they are forgotten. */
-    Agents (Host&, std::string file);
+    Agents (Host&, std::string file, std::optional<session::Permission> forEveryone = {});
 
     void joined (std::uint64_t connection, const mcp::Identity&);
     void left (std::uint64_t connection);
@@ -42,6 +42,7 @@ private:
 
     Host& host;
     std::string file;
+    std::optional<session::Permission> forEveryone;
     std::map<std::uint64_t, Entry> entries;             // by the server's number of the connection
     std::map<std::string, session::Permission> decided;
 

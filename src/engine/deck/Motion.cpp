@@ -324,9 +324,9 @@ Motion::Effect Motion::setSync (bool wantsFollow, bool wantsLock, double wantedR
 
     if (! wantsFollow && followsTempo())
     {
-        // The tempo stays as it is.
+        // The tempo stays as it is, and a deck that brakes goes on doing so.
         ownRate = rateNow;
-        speed.jumpTo (rateNow);
+        if (currentMode == Mode::playing) speed.jumpTo (rateNow);
     }
 
     // Asking for it again takes back what was nudged.
@@ -338,8 +338,11 @@ Motion::Effect Motion::setSync (bool wantsFollow, bool wantsLock, double wantedR
     startSynced (now);
     if (! lock) return Effect::none;
 
-    const double inPhase = beatInPhase (now);
+    double inPhase = beatInPhase (now);
     if (std::abs (inPhase - now) < 1.0e-4) { startSynced (inPhase); return Effect::none; }
+
+    // A loop that is heard is not left for what comes before it.
+    if (activeLoop.isOn && activeLoop.isInside && inPhase < activeLoop.startBeat) inPhase += activeLoop.beats;
     moveToBeat (inPhase);
     return Effect::moved;
 }

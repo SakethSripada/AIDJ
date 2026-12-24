@@ -41,7 +41,8 @@ ToolReply guarded (Work work)
 }
 }
 
-Tools::Tools (Host& h, std::string decisions) : host (h), agents (h, std::move (decisions))
+Tools::Tools (Host& h, std::string decisions, std::optional<session::Permission> forEveryone)
+    : host (h), agents (h, std::move (decisions), forEveryone)
 {
     threads.emplace_back ([this] { runQuick(); });
     for (int i = 0; i < 2; ++i) threads.emplace_back ([this] { runSlow(); });

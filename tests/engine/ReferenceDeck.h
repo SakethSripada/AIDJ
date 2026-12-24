@@ -162,7 +162,7 @@ public:
     void setSync (Playhead& p, bool follows, bool locks, double ratio, const ReferenceClock& clock) const
     {
         if (p.follows && ! follows) p.ownRate = clock.perFrame() * p.ratio / beatsPerFrame();
-        if (p.follows && ! follows) p.speed.to (p.ownRate, 0);
+        if (p.follows && ! follows && p.mode == Mode::playing) p.speed.to (p.ownRate, 0);
         p.ratio = ratio;
         p.follows = follows;
         p.locks = locks;
@@ -246,9 +246,12 @@ private:
         if (p.mode == Mode::stopped) return;
         // While a speed glides, a frame is as long as its mean.
         double moved = rateOf (p, clock) / 2;
+        double bent = p.bend.value / 2;
         p.speed.step();
         p.bend.step();
+        bent += p.bend.value / 2;
         moved = (moved + rateOf (p, clock) / 2) * beatsPerFrame();
+        if (p.mode == Mode::playing && p.follows) p.offset += bent * clock.perFrame() * p.ratio;
 
         if (p.mode == Mode::playing && p.nudgeLeft != 0)
         {

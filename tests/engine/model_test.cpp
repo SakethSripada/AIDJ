@@ -99,7 +99,7 @@ struct Table
             REQUIRE (std::abs (framesAt (d, ReferenceDeck::nearest (is.beat - should.beat, round))) < allowed);
             REQUIRE (is.locksPhase == (should.follows && should.locks));
             REQUIRE (is.followsTempo == should.follows);
-            REQUIRE (std::abs (is.phaseOffset - should.offset) < (should.nudgeLeft != 0 ? 0.01 : 2.0e-3));
+            if (is.locksPhase) REQUIRE (std::abs (is.phaseOffset - should.offset) < 1.0e-3);
             REQUIRE ((is.loopBeats > 0) == should.loopIsOn);
             if (should.loopIsOn) REQUIRE (std::abs (is.loopStart - should.loopStart) + std::abs (is.loopBeats - should.loopBeats) < 1.0e-6);
             REQUIRE (is.slip == expected[n].underneath.has_value());

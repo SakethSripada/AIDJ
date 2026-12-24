@@ -1,13 +1,22 @@
 #include "Recorder.h"
 #include <algorithm>
 #include <chrono>
-#include <filesystem>
+#include <cmath>
+#include <limits>
 
 namespace aidj::session
 {
 namespace
 {
-constexpr std::uintmax_t leastSpace = 1'000'000'000;
+std::uintmax_t spaceAt (const std::filesystem::path& folder)
+{
+    std::error_code problem;
+    const auto space = std::filesystem::space (folder.empty() ? std::filesystem::path (".") : folder, problem);
+    return problem ? std::numeric_limits<std::uintmax_t>::max() : space.available;
+}
+
+constexpr std::uintmax_t leastSpace = 1'000'000'000, spaceToEnd = 200'000'000;
+constexpr float silent = 1.0e-5f;                       // -100 dB
 constexpr auto pause = std::chrono::milliseconds (50);
 constexpr int pausesPerSecuring = 100;                  // five seconds: more isn't lost if the power goes
 }
@@ -19,10 +28,8 @@ Status Recorder::start (const std::string& file)
 {
     if (thread.joinable()) return Error { "a recording is running already" };
 
-    std::error_code problem;
-    const std::filesystem::path path (std::u8string (file.begin(), file.end()));
-    const auto space = std::filesystem::space (path.has_parent_path() ? path.parent_path() : std::filesystem::path ("."), problem);
-    if (! problem && space.available < leastSpace) return Error { "less than 1 GB is free on the disk, which is too little for a recording" };
+    folder = std::filesystem::path (std::u8string (file.begin(), file.end())).parent_path();
+    if (spaceAt (folder) < leastSpace) return Error { "less than 1 GB is free on the disk, which is too little for a recording" };
 
     auto made = SoundFileWriter::create (file, sampleRate);
     if (! made) return made.error();
@@ -68,7 +75,13 @@ bool Recorder::writeWaiting()
     for (Block block; queue->pop (block);)
     {
         // A gap in the numbers is sound that didn't fit into the queue.
-        if (written < 0) written = block.number;
+        if (written < 0)
+        {
+            // The file begins with the music, however long before it the button was pressed.
+            const auto isSilent = [] (float x) { return std::abs (x) < silent; };
+            if (std::all_of (block.channels.begin(), block.channels.end(), [&] (auto& c) { return std::all_of (c.begin(), c.end(), isSilent); })) continue;
+            written = block.number;
+        }
         for (; written < block.number; ++written)
             if (outcome) outcome = writer->write (silence.data(), silence.data(), engine::quantum);
 
@@ -84,7 +97,11 @@ void Recorder::run()
     for (int round = 1; ! shouldStop; ++round)
     {
         std::this_thread::sleep_for (pause);
-        if (writeWaiting() && round % pausesPerSecuring == 0) outcome = writer->secure();
+        if (writeWaiting() && round % pausesPerSecuring == 0)
+        {
+            outcome = writer->secure();
+            if (outcome && spaceAt (folder) < spaceToEnd) outcome = Error { "the disk is almost full, so the recording has ended. What was recorded is safe" };
+        }
 
         // With a full disk there is nothing to wait for. stop() tells about it, and isRunning() at once.
         if (! outcome) { isOn = false; return; }

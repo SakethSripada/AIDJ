@@ -24,7 +24,7 @@ std::optional<Permission> findPermission (std::string_view name)
     return {};
 }
 
-Agents::Agents (Host& h, std::string f) : host (h), file (std::move (f))
+Agents::Agents (Host& h, std::string f, std::optional<session::Permission> e) : host (h), file (std::move (f)), forEveryone (e)
 {
     if (file.empty()) return;
     std::stringstream text;
@@ -51,7 +51,7 @@ void Agents::joined (std::uint64_t connection, const mcp::Identity& who)
     // With the program, so that a key can't be carried from one that was trusted to another by accident.
     const auto key = who.key.empty() ? std::string() : who.key + " " + who.client;
     const auto found = decided.find (key);
-    const auto permission = key.empty() || found == decided.end() ? Permission::observe : found->second;
+    const auto permission = forEveryone ? *forEveryone : key.empty() || found == decided.end() ? Permission::observe : found->second;
 
     Entry entry { { host.actor (host.connect (name, who.client, permission)), who.client, host.state()->lastEvent, {}, {} }, key, permission };
     entries.insert_or_assign (connection, std::move (entry));
