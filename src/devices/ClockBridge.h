@@ -54,6 +54,7 @@ private:
 
     // The reader's.
     double position = 0, integral = 0, error = 0;
+    double startsAt = 0;                        // so many frames must have arrived
     float gain = 0;
     bool isFlowing = false;
     std::atomic<double> measuredDrift { 0 };

@@ -25,6 +25,7 @@ void ClockBridge::prepare (double w, int wBlock, double r, int rBlock)
     framesWritten = 0;
     writtenAt = 0;
     position = integral = error = 0;
+    startsAt = target + wBlock;
     gain = 0;
     isFlowing = false;
     measuredDrift = 0;
@@ -75,24 +76,29 @@ void ClockBridge::read (float* left, float* right, int frames, std::uint64_t now
 
     if (! isFlowing)
     {
-        if (! isKnown || (double) latest.frames < target + writeBlock) return silence();
+        if (! isKnown || (double) latest.frames < startsAt) return silence();
         position = (double) latest.frames - target;
         gain = 0;
         error = 0;
         isFlowing = true;
     }
 
+    int playable = frames;
     if (isKnown)
     {
         const double needed = frames * speed * (1.0 + mostCorrection) + numTaps;
         const double here = (double) latest.frames - position;
 
-        // Too little is there, or so much that it is being overwritten.
-        if (here < needed || here > (double) (mask + 1 - 2 * writeBlock))
+        // Too little is there, or so much that it is being overwritten. It goes on with sound that hasn't been
+        // heard, or what was left over would be repeated for as long as nothing comes.
+        const bool isOverrun = here > (double) (mask + 1 - 2 * writeBlock);
+        if (here < needed || isOverrun)
         {
             isFlowing = false;
+            startsAt = (double) latest.frames + target;
             numInterruptions.fetch_add (1, std::memory_order_relaxed);
-            return silence();
+            if (isOverrun) return silence();
+            playable = std::clamp ((int) ((here - numTaps) / (speed * (1.0 + mostCorrection))), 0, frames);
         }
 
         // Between two blocks the writer's clock goes on, by no more than a block.
@@ -109,15 +115,18 @@ void ClockBridge::read (float* left, float* right, int frames, std::uint64_t now
 
     const double correction = std::clamp (integral + error * 0.4 / writeRate, -mostCorrection, mostCorrection);
     const double step = speed * (1.0 + correction);
-    const float rise = (float) (1.0 / (0.02 * readRate));
+    // The last sound before an interruption fades out over all that is left of it.
+    const float change = isFlowing ? (float) (1.0 / (0.02 * readRate)) : -gain / (float) std::max (1, playable);
+    std::fill (left + playable, left + frames, 0.0f);
+    std::fill (right + playable, right + frames, 0.0f);
 
-    for (int i = 0; i < frames; ++i)
+    for (int i = 0; i < playable; ++i)
     {
         const auto whole = (std::int64_t) std::floor (position);
         const auto start = (std::size_t) ((whole - numTaps / 2 + 1) & mask);
         const auto sample = table->read (ring[0].data() + start + numTaps / 2 - 1, ring[1].data() + start + numTaps / 2 - 1,
                                          position - (double) whole, cutoff);
-        gain = std::min (1.0f, gain + rise);
+        gain = std::clamp (gain + change, 0.0f, 1.0f);
         left[i] = sample[0] * gain;
         right[i] = sample[1] * gain;
         position += step;

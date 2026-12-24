@@ -59,15 +59,20 @@ double residual (const std::vector<float>& x, std::size_t from, std::size_t coun
     for (double ppm = -600; ppm <= 600; ppm += 5)
     {
         const double w = 2.0 * std::numbers::pi * 1000.0 * (1.0 + ppm * 1.0e-6) / rate;
-        double s = 0, c = 0, energy = 0;
+        double s = 0, c = 0, ss = 0, cc = 0, sc = 0, energy = 0;
         for (std::size_t i = 0; i < count; ++i)
         {
             const double v = x[from + i];
-            s += v * std::sin (w * (double) i);
-            c += v * std::cos (w * (double) i);
+            const double sine = std::sin (w * (double) i), cosine = std::cos (w * (double) i);
+            s += v * sine;
+            c += v * cosine;
+            ss += sine * sine;
+            cc += cosine * cosine;
+            sc += sine * cosine;
             energy += v * v;
         }
-        const double explained = 2.0 * (s * s + c * c) / (double) count;
+        // Least squares, since a sine and a cosine aren't independent over a part of a period.
+        const double explained = (s * s * cc - 2.0 * s * c * sc + c * c * ss) / (ss * cc - sc * sc);
         best = std::min (best, 10.0 * std::log10 (std::max (1.0e-12, (energy - explained) / energy)));
     }
     return best;
@@ -99,6 +104,13 @@ TEST_CASE ("The bridge starts again softly after the first card has paused", "[d
 {
     const auto run = simulate (48000, 256, 48000, 256, 50, 0.0005, 12, 5.0);
     CHECK (run.interruptions == 1);
+
+    // Silence while nothing comes, instead of the last sound again and again, and no step on the way there.
+    for (std::size_t i = (std::size_t) (5.1 * 48000); i < (std::size_t) (5.5 * 48000); ++i) REQUIRE (run.left[i] == 0.0f);
+    float steepest = 0;
+    for (std::size_t i = 48000; i < run.left.size(); ++i) steepest = std::max (steepest, std::abs (run.left[i] - run.left[i - 1]));
+    CHECK (steepest < 0.2f);
+
     float after = 0;
     for (std::size_t i = 7 * 48000; i < 8 * 48000; ++i) after = std::max (after, std::abs (run.left[i]));
     CHECK (after > 0.99f);
