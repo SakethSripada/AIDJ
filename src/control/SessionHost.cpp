@@ -1,0 +1,16 @@
+#include "SessionHost.h"
+#include <chrono>
+
+namespace aidj::control
+{
+std::int64_t SessionHost::now() const
+{
+    return std::chrono::duration_cast<std::chrono::milliseconds> (std::chrono::system_clock::now().time_since_epoch()).count();
+}
+
+std::function<void()> SessionHost::listen (std::function<void()> f)
+{
+    const int number = session->addListener (std::move (f));
+    return [s = session, number] { s->removeListener (number); };
+}
+}

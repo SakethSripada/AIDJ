@@ -20,6 +20,7 @@ rekordbox and Serato collections, and controllers.
 
 ## Documentation
 
+- [Playing with an agent](docs/agents.md)
 - [Architecture](docs/architecture.md)
 - [Contributing](CONTRIBUTING.md)
 
