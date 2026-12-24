@@ -61,20 +61,20 @@ std::vector<BeatSpan> findVocalPhrases (const VoiceCurve& curve, const BeatGrid&
     const float loudVoice = quantile (voice, 0.95), loud = quantile (everything, 0.8);
 
     // Separation always leaves traces of other instruments in the voice.
-    if (loudVoice < loud * ratio (-24)) return {};
+    if (loudVoice < loud * ratio (-16)) return {};
 
-    const float enough = loudVoice * ratio (-16), little = loudVoice * ratio (-22);
+    const float enough = loudVoice * ratio (-12), little = loudVoice * ratio (-22);
     std::vector<BeatSpan> phrases;
 
     for (std::size_t i = 0; i < voice.size(); ++i)
     {
-        const auto stands = [&] (std::size_t n) { return voice[n] > enough && voice[n] > everything[n] * ratio (-13); };
+        const auto stands = [&] (std::size_t n) { return voice[n] > enough && voice[n] > everything[n] * ratio (-16); };
         if (! stands (i)) continue;
 
         // From where it is clear, the phrase reaches to both sides for as long as anything is left of it.
         auto from = i, to = i;
         while (from > 0 && voice[from - 1] > little && curve.secondsAt ((double) i) - curve.secondsAt ((double) from) < 0.3) --from;
-        while (to + 1 < voice.size() && voice[to + 1] > little && (stands (to + 1) || voice[to + 1] > everything[to + 1] * ratio (-18))) ++to;
+        while (to + 1 < voice.size() && voice[to + 1] > little && (stands (to + 1) || voice[to + 1] > everything[to + 1] * ratio (-22))) ++to;
         i = to;
 
         const BeatSpan span { grid.beatAt (curve.secondsAt ((double) from - 0.5)), grid.beatAt (curve.secondsAt ((double) to + 0.5)) };
