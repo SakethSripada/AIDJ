@@ -72,7 +72,7 @@ void tempoReset (Mix& mix, const Track& from, const Track& to, const SetPlan& pl
     p.out ("low", 0).glide (0, dissolved, off);
     p.outValue ("reverb", 0).glide (0, dissolved, 0.8f);
     p.outValue ("reverb.decay", 8);
-    p.out ("vol", 0).glide (dissolved, s, off);
+    p.out ("vol", 0).glide (dissolved, s - 0.25, -9).glide (s - 0.25, s, off);
     p.enterAt (s);
 }
 }

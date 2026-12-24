@@ -118,7 +118,8 @@ void ParamCourse::write (std::vector<LanePoint>& points, const TempoMap& tempo, 
     const auto glide = [&] (double from, double until, float target, LanePoint::Curve curve)
     {
         const auto begin = std::max (points.back().at, frameAt (from));
-        points.push_back ({ begin, now, curve });
+        if (points.back().at == begin && points.back().value == now) points.back().curve = curve;
+        else points.push_back ({ begin, now, curve });
         points.push_back ({ std::max (begin, frameAt (until)), target, LanePoint::Curve::hold });
         now = target;
     };
@@ -133,7 +134,7 @@ void ParamCourse::write (std::vector<LanePoint>& points, const TempoMap& tempo, 
         {
             const double from = w.origin + step.startBar * 4, until = w.origin + step.endBar * 4;
             const float source = std::exchange (before, step.value);
-            if (from >= w.until - tiny) break;
+            if (from > w.until + tiny) break;             // right at the end still counts: steps come early
             if (until < w.from + tiny) continue;
 
             if (step.shape == Curve::Shape::jump || until - from < tiny) { jump (until, clamped (step.value)); continue; }

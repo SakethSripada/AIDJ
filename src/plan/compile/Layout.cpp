@@ -75,7 +75,7 @@ Status applyLoops (Voice& voice, const std::vector<Lane>& lanes, double origin, 
     for (std::size_t i = 0; i < changes.size(); ++i)
     {
         const double end = i + 1 < changes.size() ? changes[i + 1].at : until;
-        const bool isOn = changes[i].beats > 0 && end > changes[i].at && changes[i].at < voice.route.end();
+        const bool isOn = changes[i].beats > 0 && end > changes[i].at && (isLooping || changes[i].at < voice.route.end());
         const bool isLast = i + 1 == changes.size() || changes[i + 1].beats <= 0;
         if (isOn) voice.route.loop (changes[i].at, end, std::max (shortestLoop, changes[i].beats), ! isLooping, isLast);
         isLooping = isOn;

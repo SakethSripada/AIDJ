@@ -122,7 +122,7 @@ std::string nearestLaneName (std::string_view name)
     {
         // Somebody who writes "voc" or "reverb size" means the name that begins the same way.
         const bool isStart = plain.size() >= 2 && (candidate.starts_with (plain) || plain.starts_with (candidate));
-        const int d = isStart ? 1 : distance (plain, candidate);
+        const int d = isStart ? 0 : distance (plain, candidate);
         if (d < bestDistance) { bestDistance = d; best = printed; }
     };
 
