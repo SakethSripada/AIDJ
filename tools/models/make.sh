@@ -1,11 +1,12 @@
 #!/bin/bash
 # Makes all models that come with AIDJ from what their authors published.
 #   tools/models/make.sh <folder for the models>
-# Needs git, curl and a Python with requirements.txt. Works in a temporary folder.
+# Needs git, curl and a Python with requirements.txt. Each script checks what it starts from, and that its result
+# hears the same as the original. The last bits can differ from one processor to another.
 set -euo pipefail
 
 if [ $# -ne 1 ]; then
-    sed -n '2,4s/^# *//p' "$0" >&2
+    sed -n '2,5s/^# *//p' "$0" >&2
     exit 2
 fi
 
@@ -30,6 +31,12 @@ checkout https://github.com/a1ex90/MusicalKeyCNN MusicalKeyCNN 61d8fc170f262410f
 python3 "$here/key.py" MusicalKeyCNN "$to/keynet.onnx"
 
 curl -fsSLO https://github.com/deezer/spleeter/releases/download/v1.4.0/4stems.tar.gz
+python3 - <<'EOF'
+import hashlib
+with open("4stems.tar.gz", "rb") as file:
+    if hashlib.file_digest(file, "sha256").hexdigest() != "3adb4a50ad4eb18c7c4d65fcf4cf2367a07d48408a5eb7d03cd20067429dfaa8":
+        raise SystemExit("4stems.tar.gz isn't the file that Deezer published")
+EOF
 mkdir 4stems
 tar xf 4stems.tar.gz -C 4stems
 python3 "$here/spleeter.py" 4stems "$to"
@@ -43,9 +50,4 @@ curl -fsSLO https://raw.githubusercontent.com/deezer/spleeter/v1.4.0/LICENSE
     done
 } > "$to/LICENSES.txt"
 
-# The program trusts only the files that it knows, so others would be of no use.
-for model in "$to"/*.onnx; do
-    sum=$(python3 -c 'import hashlib, sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$model")
-    grep -q "$(basename "$model").*$sum" "$here/../../src/analysis/models/ModelFiles.cpp" || { echo "$model came out differently: $sum" >&2; exit 1; }
-done
 ls -l "$to"
