@@ -96,7 +96,7 @@ TEST_CASE ("The picture of a wave doesn't shimmer while it moves")
     BandColumns a, b;
     a.clear (200);
     b.clear (200);
-    a.add (wave, 0, 200, 2.0, pixel, {});
-    b.add (wave, 0, 200, 2.0 + 10 * pixel, pixel, {});
+    a.add (wave, 0, 200, 2.001, pixel, {});
+    b.add (wave, 0, 200, 2.001 + 10 * pixel, pixel, {});
     for (std::size_t i = 0; i < 180; ++i) CHECK (a.low[i + 10] == b.low[i]);
 }

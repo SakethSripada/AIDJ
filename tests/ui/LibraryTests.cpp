@@ -127,11 +127,8 @@ TEST_CASE ("Crates are dragged into folders, and never into themselves")
     Fixture f (DemoSource::Scene::byHand);
     auto& tree = f.view->library().crates();
     library::Crate folder, crate;
-    for (auto& c : f.source.crates())
-    {
-        if (c.kind == library::Crate::Kind::folder && folder.id == 0) folder = c;
-        else if (c.kind == library::Crate::Kind::crate && c.parent != folder.id) crate = c;
-    }
+    for (auto& c : f.source.crates()) if (c.kind == library::Crate::Kind::folder && folder.id == 0) folder = c;
+    for (auto& c : f.source.crates()) if (c.kind == library::Crate::Kind::crate && c.parent != folder.id) crate = c;
     REQUIRE (folder.id != 0);
     REQUIRE (crate.id != 0);
     const auto parentOf = [&] (library::CrateId id) { for (auto& c : f.source.crates()) if (c.id == id) return c.parent; return library::CrateId (-1); };
@@ -151,6 +148,7 @@ TEST_CASE ("No row is cut in half at the bottom")
     {
         Fixture f (DemoSource::Scene::byHand, { 1280, height });
         auto& table = f.view->library().table();
+        table.selectRow (0);
         table.moveSelection (10000, false);
         f.frame();
         CHECK (table.rowArea (213).getBottom() <= table.getHeight());

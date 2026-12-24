@@ -108,6 +108,7 @@ TEST_CASE ("The table sorts, selects and loads")
     }
     SECTION ("the last rows can be reached")
     {
+        table.selectRow (0);
         table.moveSelection (10000, false);
         f.frame();
         CHECK (table.selectedRows() == std::vector<int> { 213 });

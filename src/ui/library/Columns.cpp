@@ -151,7 +151,7 @@ Track withCellText (const Track& track, ColumnId id, const juce::String& text)
     const auto value = text.trim().toStdString();
     switch (id)
     {
-        case ColumnId::title:       t.title = value; break;
+        case ColumnId::title:       if (! value.empty()) t.title = value; break;
         case ColumnId::artist:      t.artist = value; break;
         case ColumnId::album:       t.album = value; break;
         case ColumnId::genre:       t.genre = value; break;
