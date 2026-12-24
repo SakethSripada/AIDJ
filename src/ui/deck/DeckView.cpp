@@ -1,5 +1,6 @@
 #include "DeckView.h"
 #include "ui/support/Format.h"
+#include "ui/support/Format.h"
 #include "ui/support/TrackDrag.h"
 
 namespace aidj::ui
@@ -35,8 +36,8 @@ bool isLampOn (Lamp lamp, double seconds)
 }
 }
 
-DeckView::DeckView (Source& s, const PlannedMoves& moves, int d)
-    : deck (d), source (s), header (s, d), overview (s, moves, d),
+DeckView::DeckView (Source& s, const PlannedMoves& m, int d)
+    : deck (d), source (s), moves (m), header (s, d), overview (s, m, d),
       sync ("Sync", "Sync"), cue ("Cue", "Cue"), play ("Play", "Play", TextStyle::strong), platter (s, d), pads (s, d), stems (s, d),
       pitch (pitchSpec (d), Fader::Direction::vertical), effects (s, d), grid (s, d),
       loopHalve ("Half the loop", "<"), loopSize ("Size of the loop", "4 beats"), loopDouble ("Double the loop", ">"), loop ("Loop", "Loop")
@@ -90,6 +91,17 @@ double DeckView::pitchNow() const
     return pitch.getValue();
 }
 
+DeckView::Coming DeckView::comingNow() const
+{
+    const auto* state = moves.state();
+    if (state == nullptr || state->timeline == nullptr) return {};
+    const double beat = source.snapshot().beat;
+    for (auto& place : state->timeline->places)
+        if (place.deck == deck && place.startBeat > beat - 1.0e-6)
+            if (const auto track = source.track (place.track)) return { juce::String::fromUTF8 (track->title.c_str()), "Next, " + distanceText (place.startBeat - beat) };
+    return {};
+}
+
 void DeckView::frame (double seconds, double sinceLast)
 {
     const auto& state = source.snapshot().decks[(std::size_t) deck];
@@ -98,7 +110,11 @@ void DeckView::frame (double seconds, double sinceLast)
     if (std::exchange (isEmpty, status.track == nullptr) != (status.track == nullptr)) { showParts(); repaint(); }
     header.frame();
     grid.frame (seconds);
-    if (isEmpty) return;
+    if (isEmpty)
+    {
+        if (auto now = comingNow(); now != coming) { coming = std::move (now); repaint(); }
+        return;
+    }
 
     overview.frame();
     platter.frame (sinceLast);
@@ -257,7 +273,11 @@ void DeckView::paint (juce::Graphics& g)
     if (! isEmpty) return;
 
     g.setColour (color::text3);
-    drawText (g, "Drop a track here", TextStyle::body, getLocalBounds(), juce::Justification::centred);
+    if (coming.title.isEmpty()) return drawText (g, "Drop a track here", TextStyle::body, getLocalBounds(), juce::Justification::centred);
+    auto lines = getLocalBounds().reduced (size::inset * 4, 0).withSizeKeepingCentre (juce::jmax (0, getWidth() - size::inset * 8), 40);
+    drawText (g, coming.when, TextStyle::small, lines.removeFromBottom (18), juce::Justification::centred);
+    g.setColour (color::text2);
+    drawText (g, coming.title, TextStyle::strong, lines, juce::Justification::centred);
 }
 
 void DeckView::paintOverChildren (juce::Graphics& g)

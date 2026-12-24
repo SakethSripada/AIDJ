@@ -133,7 +133,7 @@ void Program::fadeOut (std::function<void()> done)
     startTimerHz (20);
 }
 
-bool Program::isInterrupted() const             { return wasInterrupted && session->state()->mode == session::Mode::paused; }
+bool Program::isInterrupted() const             { return wasInterrupted; }
 
 void Program::goOn()
 {
@@ -157,6 +157,8 @@ void Program::timerCallback()
     const bool isRunning = card.status().state == devices::CardStatus::State::running;
     const bool plays = isPlaying();
     awake.update (plays || state->isRecording, juce::Time::getMillisecondCounterHiRes() * 0.001);
+
+    if (state->mode != session::Mode::paused) wasInterrupted = false;
 
     // Nothing starts by itself after a long interruption, unless there is nothing that could.
     if (card.status().state == devices::CardStatus::State::waiting && ! wasPlaying) card.resume();

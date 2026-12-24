@@ -65,7 +65,11 @@ public:
     void itemDropped (const SourceDetails&) override;
 
 private:
+    struct Coming { juce::String title, when; bool operator== (const Coming&) const = default; };
+
     Source& source;
+    const PlannedMoves& moves;
+    Coming coming;                              // what the plan puts on this deck next, while it is empty
     Form form = Form::full;
     bool showsLowestRow = true, isEmpty = false, isDropTarget = false, isGridShown = false;
     DropAnswer dropAnswer;
@@ -89,5 +93,6 @@ private:
     void openMenu();
     void openLoopSizes();
     double pitchNow() const;
+    Coming comingNow() const;
 };
 }

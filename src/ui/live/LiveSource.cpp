@@ -65,7 +65,8 @@ void LiveSource::advance (double)
     current = session->state();
 
     // A plan that hasn't begun waits at its first beat, while the clock of the engine goes on for whoever plays by hand.
-    if (current->mode == session::Mode::idle && ! current->plan->items.empty()
+    const bool waits = current->mode == session::Mode::idle || (current->mode == session::Mode::paused && ! heard.isPaused);
+    if (waits && ! current->plan->items.empty()
         && std::none_of (heard.decks.begin(), heard.decks.end(), [] (auto& d) { return d.isPlaying; })) heard.beat = 0;
     for (int d = 0; d < engine::maxDecks; ++d) decks[(std::size_t) d] = booth.status (d);
 

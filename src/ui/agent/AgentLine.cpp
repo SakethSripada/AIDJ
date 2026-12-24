@@ -89,6 +89,7 @@ AgentLine agentLine (const PlannedMoves& moves, const engine::Snapshot& now, std
     if (agent == nullptr && ! hasPlan) return { Who::nobody, "No agent connected", "Play by hand, or connect one" };
     if (! hasPlan) return { Who::agent, name, "Ready. Nothing is planned yet" };
     if (state->mode == session::Mode::paused) return { Who::agent, name, "The set is paused" };
-    return { agent == nullptr ? Who::autopilot : Who::agent, agent == nullptr ? juce::String ("Autopilot") : name, presentAction (moves, now.beat, now.bpm) };
+    const bool agentPlays = agent != nullptr && (agent->hasBooth || agent->permission >= session::Permission::perform);
+    return { agentPlays ? Who::agent : Who::autopilot, agentPlays ? name : juce::String ("Autopilot"), presentAction (moves, now.beat, now.bpm) };
 }
 }
