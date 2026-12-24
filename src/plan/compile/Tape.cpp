@@ -51,7 +51,7 @@ class TapeWriter
 public:
     TapeWriter (const BeatGrid& g, double sampleRate, double r) : grid (g), rate (sampleRate), ratio (r) {}
 
-    void add (double set, double track, double length)
+    void add (double set, double track, double length, bool isRound)
     {
         const double trackEnd = track + length / ratio;
         const double source = sourceAt (track), frames = sourceAt (trackEnd) - source;
@@ -61,7 +61,7 @@ public:
             if (a.beat > track + tiny && a.beat < trackEnd - tiny)
                 anchor (set + (a.beat - track) * ratio, tapeEnd + sourceAt (a.beat) - source);
 
-        span (source, frames);
+        span (source, frames, isRound);
         tapeEnd += frames;
         anchor (set + length, tapeEnd);
     }
@@ -88,23 +88,25 @@ private:
         anchors.push_back ({ set, tape });
     }
 
-    void span (double source, double frames)
+    void span (double source, double frames, bool isRound)
     {
         if (! spans.empty())
         {
             auto& last = spans.back();
-            const bool repeats = std::abs (last.sourceStart - source) < 1.0e-3 && std::abs (last.length - frames) < 1.0e-3;
-            const bool goesOn = last.repeats == 1 && std::abs (last.sourceStart + last.length - source) < 1.0e-3;
+            const bool repeats = isRound && lastIsRound && std::abs (last.sourceStart - source) < 1.0e-3 && std::abs (last.length - frames) < 1.0e-3;
+            const bool goesOn = ! isRound && ! lastIsRound && std::abs (last.sourceStart + last.length - source) < 1.0e-3;
             if (repeats)    { ++last.repeats; return; }
             if (goesOn)     { last.length += frames; return; }
         }
 
         // The crossfade has to fit into what is repeated.
+        lastIsRound = isRound;
         spans.push_back ({ tapeEnd, source, frames, 1, (float) std::min (220.0, frames / 4) });
     }
 
     const BeatGrid& grid;
     double rate, ratio, tapeEnd = 0;
+    bool lastIsRound = false;
 };
 
 engine::Segment platterSegment (const Voice& v, const PlatterRun& run, double sampleRate)
@@ -184,7 +186,12 @@ std::vector<engine::Segment> segmentsOf (const Voice& v, const std::vector<Platt
         s.end = std::llround (tempo.frameAt (end));
         s.asset = asset;
         s.track = (std::uint64_t) v.track->id;
-        if (s.end > s.start && s.anchors.size() >= 2) result.push_back (std::move (s));
+        s.grid = v.track->analysis->grid;
+        if (s.end <= s.start || s.anchors.size() < 2) return;
+
+        // Two ways of playing the same place change over without a dip.
+        if (! result.empty()) s.fadeIn = result.back().fadeOut;
+        result.push_back (std::move (s));
     };
 
     const auto straight = [&] (double from, double to)
@@ -194,7 +201,7 @@ std::vector<engine::Segment> segmentsOf (const Voice& v, const std::vector<Platt
         for (const auto& s : v.route.parts())
         {
             const double start = std::max (from, s.set), end = std::min (to, s.setEnd());
-            if (end > start + tiny) tape.add (start, s.track + (start - s.set) / v.ratio(), end - start);
+            if (end > start + tiny) tape.add (start, s.track + (start - s.set) / v.ratio(), end - start, s.isRound);
         }
 
         engine::Segment s;

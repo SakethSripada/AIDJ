@@ -73,10 +73,10 @@ void follow (Points& points, const Curve& curve, double start)
 
 double barsFor (double ratio, double perBar)    { return std::abs (std::log (ratio)) / perBar; }
 
-void meet (Points& points, const MixSpan& mix, double target, double aloneFrom, double nextMix)
+void meet (Points& points, const MixSpan& mix, double target, double nextMix)
 {
     const double middle = std::sqrt (points.bpm() * target);
-    const double alone = std::max (0.0, (mix.start - std::max (aloneFrom, points.beat())) / 4);
+    const double alone = std::max (0.0, (mix.start - points.beat()) / 4);
 
     // On the way there: unnoticed if there is time, otherwise as far as is decent, and the rest in the mix.
     const double wanted = std::ceil (barsFor (middle / points.bpm(), unnoticed)), bars = std::min (wanted, alone);
@@ -107,16 +107,26 @@ std::vector<TempoMap::Point> keepPast (const std::vector<TempoMap::Point>& plann
                         && (result.empty() || ! result.back().glidesToNext || (old.size() >= same && planned.size() >= same && old[same - 1] == planned[same - 1]));
     if (isSame) return planned;
 
-    const auto next = std::find_if (planned.begin(), planned.end(), [&] (auto& p) { return p.beat > fence + 0.5; });
     const double now = past.bpmAt ((double) options.validFrom);
     const auto plannedAt = [&] (double beat) { return ahead.bpmAt (ahead.frameAt (beat)); };
+    const auto pointAfter = [&] (double beat) { return std::find_if (planned.begin(), planned.end(), [beat] (auto& p) { return p.beat > beat + closest; }); };
 
-    const double wanted = std::max (8.0, barsFor (plannedAt (fence) / now, unnoticed)) * 4;
-    const double until = std::min (fence + wanted, next != planned.end() ? next->beat : std::numeric_limits<double>::infinity());
+    // In time for the next point of the plan, but no faster than is decent, unless the tempo jumps anyway.
+    auto next = pointAfter (fence);
+    const double inTime = next != planned.end() ? next->beat : std::numeric_limits<double>::infinity();
+    const double calm = fence + std::max (8.0, barsFor (plannedAt (fence) / now, unnoticed)) * 4;
+    const double decent = fence + 4 * barsFor (plannedAt (std::min (inTime, calm)) / now, noticeable);
+    double until = std::max (std::min (inTime, calm), decent);
+
+    const auto isJump = [&] (auto p) { return p != planned.begin() && ! std::prev (p)->glidesToNext && std::prev (p)->bpm != p->bpm; };
+    for (auto p = next; p != planned.end() && p->beat <= until; ++p)
+        if (isJump (p)) until = p->beat - 2 * closest;
+
+    next = pointAfter (until - closest / 2);
     const bool isMidGlide = next != planned.begin() && std::prev (next)->glidesToNext;
 
-    result.push_back ({ fence, now, true });
-    if (next == planned.end() || until < next->beat - closest) result.push_back ({ until, plannedAt (until), isMidGlide });
+    if (until > fence + closest) result.push_back ({ fence, now, true });
+    if (next == planned.end() || until < next->beat - closest / 2) result.push_back ({ until, plannedAt (until), isMidGlide });
     result.insert (result.end(), next, planned.end());
     return result;
 }
@@ -139,7 +149,6 @@ Result<TempoMap> planTempo (const SetPlan& plan, const Draft& draft, const Compi
 
     const bool pastIsGone = items.front().start > 0 && options.current != nullptr && options.validFrom > options.start;
     Points points (pastIsGone ? tempoUnderWay (options) : plan.startBpm > 0 ? plan.startBpm : items.front().bpm());
-    double aloneFrom = fenceBeat (options);
 
     for (std::size_t i = 1; i < items.size(); ++i)
     {
@@ -166,7 +175,7 @@ Result<TempoMap> planTempo (const SetPlan& plan, const Draft& draft, const Compi
         if (move == TempoMove::during)                              points.glide (mix.start, std::max (mix.change, mix.start + 4), target);
         else if (move == TempoMove::atSwitch || step > meets)       points.jump (mix.change, target);
         else if (step <= glidesBy)                                  points.glide (mix.start, std::max (mix.end, std::min (mix.start + 32, nextMix)), target);
-        else                                                        meet (points, mix, target, aloneFrom, nextMix);
+        else                                                        meet (points, mix, target, nextMix);
     }
 
     auto map = TempoMap::make (points.list, options.sampleRate, (double) options.start);

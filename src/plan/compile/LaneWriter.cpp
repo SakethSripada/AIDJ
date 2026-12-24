@@ -34,7 +34,7 @@ float baseValue (const Voice& v, engine::ParamId id, const engine::ParamInfo& in
         if (v.track->hasStems)
         {
             for (int s = 0; s < numStems; ++s)
-                if (id == engine::stemGain (0, (Stem) s))
+                if (id.index == engine::stemGain (0, (Stem) s).index)
                     return (mask >> s & 1) != 0 ? 1.0f : 0.0f;
         }
         else

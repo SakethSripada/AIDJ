@@ -29,7 +29,7 @@ void Route::add (double set, double track, double length)
     if (! stretches.empty())
     {
         auto& before = stretches.back();
-        const bool goesOn = std::abs (before.track + before.length / ratio - track) < tiny;
+        const bool goesOn = ! before.isRound && std::abs (before.track + before.length / ratio - track) < tiny;
         if (goesOn) { before.length += length; return; }
     }
 
@@ -64,7 +64,7 @@ void Route::run (double set, double track)
         {
             usedLoops[(std::size_t) (loop - loops.data())] = true;
             const double round = loop->bars * 4;
-            for (int i = 0; i < loop->times; ++i, set += round * ratio) stretches.push_back ({ set, track, round * ratio });
+            for (int i = 0; i < loop->times; ++i, set += round * ratio) stretches.push_back ({ set, track, round * ratio, true });
             track += round;
         }
         else if (skip != nullptr)
@@ -85,7 +85,7 @@ void Route::loop (double from, double until, double beats, bool startsNew, bool 
     while (at < until - tiny)
     {
         const double length = std::min (beats, until - at);
-        stretches.push_back ({ at, loopOrigin, length });
+        stretches.push_back ({ at, loopOrigin, length, true });
         at += length;
     }
 

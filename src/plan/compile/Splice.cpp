@@ -66,6 +66,7 @@ std::vector<LanePoint> joined (const std::vector<LanePoint>& past, const std::ve
             return next;
 
     std::vector<LanePoint> result (past.begin(), pastEnd);
+    if (result.empty()) result.push_back ({ 0, past.front().value, Native::hold });
 
     if (! result.empty() && result.back().curve != Native::hold && pastEnd != past.end())
     {
@@ -79,7 +80,7 @@ std::vector<LanePoint> joined (const std::vector<LanePoint>& past, const std::ve
         writePart (result, *std::prev (nextStart), *nextStart, fence, nextStart->at);
         result.pop_back();                      // the point itself follows
     }
-    else if (const float value = laneValueAt (next, fence); result.empty() || laneValueAt (result, fence) != value)
+    else if (const float value = laneValueAt (next, fence); laneValueAt (result, fence) != value)
         result.push_back ({ fence, value, Native::hold });
 
     result.insert (result.end(), nextStart, next.end());
@@ -112,6 +113,8 @@ std::vector<Segment> joined (const std::vector<Segment>& past, const std::vector
     for (const auto& old : past)
     {
         if (old.start >= fence) continue;
+        if (old.end <= fence) { result.push_back (old); continue; }
+
         const auto version = [] (std::uint64_t id) { return id & ~std::uint64_t { 0xffff }; };
         const auto same = std::find_if (next.begin(), next.end(), [&] (auto& n) { return version (n.id) == version (old.id) && n.start < fence; });
 
@@ -124,7 +127,6 @@ std::vector<Segment> joined (const std::vector<Segment>& past, const std::vector
         }
 
         result.push_back (old);
-        if (old.end <= fence) continue;
         result.back().end = fence;
 
         if (same == next.end() || same->end <= fence) continue;

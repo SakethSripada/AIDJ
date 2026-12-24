@@ -14,6 +14,7 @@ public:
     struct Stretch
     {
         double set = 0, track = 0, length = 0;              // length in beats of the set
+        bool isRound = false;                               // of a loop
         double setEnd() const                               { return set + length; }
     };
 
