@@ -45,6 +45,10 @@ target_compile_features(aidj_precompiled PRIVATE cxx_std_20)
 target_precompile_headers(aidj_precompiled PRIVATE
     <juce_audio_utils/juce_audio_utils.h>
     <juce_gui_extra/juce_gui_extra.h>)
+if(MSVC)
+    # The level of the files that use it, or each of them warns about the difference.
+    target_compile_options(aidj_precompiled PRIVATE /W4)
+endif()
 
 function(aidj_use_precompiled_headers target)
     target_precompile_headers(${target} REUSE_FROM aidj_precompiled)
