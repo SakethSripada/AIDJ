@@ -3,6 +3,7 @@
 #include "engine/Player.h"
 #include "engine/mixer/Mixer.h"
 #include <algorithm>
+#include <mutex>
 
 namespace aidj::engine
 {
@@ -112,6 +113,15 @@ struct Engine::Impl
         framesSinceSnapshot = 0;
     }
 
+    /** The queues of the player take one writer and one reader. Buttons, the session and the loader are several. */
+    template <typename Use>
+    auto fromOutside (Use use)
+    {
+        const std::lock_guard lock (outside);
+        return use (player);
+    }
+
+    std::mutex outside;
     const Config config;
     Player player;
     Mixer mixer;
@@ -130,14 +140,14 @@ Engine::Engine (const Config& c) : impl (std::make_unique<Impl> (c)) {}
 Engine::~Engine() = default;
 
 const Config& Engine::config() const                                    { return impl->config; }
-void Engine::publish (std::shared_ptr<const CompiledPlan> plan)         { impl->player.publish (std::move (plan)); }
-void Engine::load (int deck, DeckMedia media)                           { impl->player.load (deck, std::move (media)); }
-void Engine::replaceAsset (std::uint64_t track, AssetRef asset)         { impl->player.replaceAsset (track, std::move (asset)); }
-void Engine::loadSample (int slot, AssetRef asset, double beats)        { impl->player.loadSample (slot, std::move (asset), beats); }
-bool Engine::send (const Command& command)                              { return impl->player.send (command); }
-bool Engine::nextEvent (Event& event)                                   { return impl->player.nextEvent (event); }
+void Engine::publish (std::shared_ptr<const CompiledPlan> plan)         { impl->fromOutside ([&] (Player& p) { p.publish (std::move (plan)); }); }
+void Engine::load (int deck, DeckMedia media)                           { impl->fromOutside ([&] (Player& p) { p.load (deck, std::move (media)); }); }
+void Engine::replaceAsset (std::uint64_t track, AssetRef asset)         { impl->fromOutside ([&] (Player& p) { p.replaceAsset (track, std::move (asset)); }); }
+void Engine::loadSample (int slot, AssetRef asset, double beats)        { impl->fromOutside ([&] (Player& p) { p.loadSample (slot, std::move (asset), beats); }); }
+bool Engine::send (const Command& command)                              { return impl->fromOutside ([&] (Player& p) { return p.send (command); }); }
+bool Engine::nextEvent (Event& event)                                   { return impl->fromOutside ([&] (Player& p) { return p.nextEvent (event); }); }
 Frame Engine::guard() const                                             { return impl->player.guard(); }
-void Engine::collect()                                                  { impl->player.collect(); }
+void Engine::collect()                                                  { impl->fromOutside ([] (Player& p) { p.collect(); }); }
 Snapshot Engine::snapshot() const                                       { return impl->published.read(); }
 void Engine::render (const Output& out) noexcept                        { impl->render (out); }
 void Engine::publishSnapshot (std::uint64_t time, float load) noexcept  { impl->publish (time, load); }

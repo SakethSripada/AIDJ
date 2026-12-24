@@ -44,7 +44,7 @@ public:
 
     const Config& config() const;
 
-    // Any one thread that isn't the audio thread --------------------------------------------
+    // Any thread that isn't the audio thread, one event for one reader ------------------------
 
     /** Replaces the plan from its validFrom on. If it arrives after that, the old one goes on and
         Event::planTooLate says so. */
