@@ -11,6 +11,7 @@ struct GridInput
 {
     const dsp::SampleBuffer& sound;
     const OnsetCurve& onsets;
+    const MelSpectrogram& bands;
     const BeatOdds* odds = nullptr;             // from the model, if there is one
     double audibleStart = 0, audibleEnd = 0;    // seconds
 };

@@ -8,16 +8,26 @@ namespace
 {
 constexpr double shortest = 0.25, longest = 1.2;        // seconds between beats
 
+/** The time between beats that fills the most of the track. Fills and breakdowns are often heard at twice or
+    half the tempo, in many short gaps or few long ones, so neither the median nor the mean will do. Between
+    two that fill it equally, the one nearer to what people tap wins. */
 double usualPeriod (std::span<const HeardBeat> heard)
 {
+    constexpr double width = 0.03;                      // as a part of the period
     std::vector<double> gaps;
     for (std::size_t i = 1; i < heard.size(); ++i)
         if (const double gap = heard[i].seconds - heard[i - 1].seconds; gap > shortest && gap < longest) gaps.push_back (gap);
+    std::sort (gaps.begin(), gaps.end());
 
-    if (gaps.empty()) return 0;
-    const auto middle = gaps.begin() + (std::ptrdiff_t) (gaps.size() / 2);
-    std::nth_element (gaps.begin(), middle, gaps.end());
-    return *middle;
+    double best = 0, most = 0, sum = 0;
+    for (std::size_t from = 0, to = 0; to < gaps.size(); ++to)
+    {
+        for (sum += gaps[to]; gaps[to] > gaps[from] * (1 + 2 * width); ++from) sum -= gaps[from];
+        const double period = gaps[(from + to) / 2], octaves = std::log2 (period / 0.48);
+        if (const double fills = sum * std::exp (-0.5 * octaves * octaves); fills > most) { most = fills; best = period; }
+    }
+
+    return best;
 }
 
 /** Counts from the first beat of a list, up in steps of `direction`, which is also the way time goes. */
@@ -62,5 +72,47 @@ std::vector<HeardBeat> numberBeats (std::span<const HeardBeat> heard)
     const double first = result.front().number;
     for (auto& b : result) b.number -= first;
     return result;
+}
+
+CommonLine findCommonLine (std::span<const HeardBeat> heard)
+{
+    constexpr double near = 0.03, around = 0.012, binWidth = 0.005;
+    CommonLine best;
+    const double usual = usualPeriod (heard);
+    if (usual <= 0 || heard.size() < 32) return best;
+
+    const double from = heard.front().seconds, length = heard.back().seconds - from;
+    const double step = near / 2 * usual / length;
+    double most = 0;
+
+    for (double period = usual * (1 - around); period <= usual * (1 + around); period += step)
+    {
+        const auto bins = (std::size_t) std::ceil (period / binWidth), width = (std::size_t) std::lround (near / binWidth);
+        std::vector<double> phases (bins);
+        for (auto& b : heard) phases[std::min (bins - 1, (std::size_t) (std::fmod (b.seconds - from, period) / period * (double) bins))] += b.weight;
+
+        for (std::size_t i = 0; i < bins; ++i)
+        {
+            double sum = 0;
+            for (std::size_t k = 0; k <= 2 * width; ++k) sum += phases[(i + k) % bins];
+            if (sum > most) { most = sum; best.line = { from + period * std::fmod (((double) (i + width) + 0.5) / (double) bins, 1.0), period }; }
+        }
+    }
+
+    // One beat for each number: the one that is closest.
+    for (auto& b : heard)
+    {
+        const double place = 2 * (b.seconds - best.line.start) / best.line.period;
+        if (std::abs (place - std::round (place)) * best.line.period / 2 < 1.5 * near) best.agreement += 1.0 / (double) heard.size();
+
+        const double number = std::round (place / 2), away = std::abs (b.seconds - best.line.at (number));
+        if (away > 1.5 * near) continue;
+        const HeardBeat numbered { number, b.seconds, b.weight };
+        if (best.beats.empty() || best.beats.back().number < number) best.beats.push_back (numbered);
+        else if (away < std::abs (best.beats.back().seconds - best.line.at (number))) best.beats.back() = numbered;
+    }
+
+    best.share = (double) best.beats.size() * best.line.period / (length + best.line.period);
+    return best;
 }
 }

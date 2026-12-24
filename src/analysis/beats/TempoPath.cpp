@@ -1,7 +1,9 @@
 #include "TempoPath.h"
+#include "analysis/beats/BeatNumbers.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <numeric>
 
 namespace aidj::analysis
 {
@@ -72,7 +74,7 @@ std::vector<Part> findParts (const OnsetCurve& curve, std::span<const HeardBeat>
 
     if (! longest) return {};
     const auto grid = extended (curve, *longest, beats.front().seconds, beats.back().seconds);
-    const Part part { grid.firstBeat, grid.lastBeat, grid, placedOnKicks (curve, snapTempo (grid), grid.firstBeat, grid.lastBeat) };
+    const Part part { grid.firstBeat, grid.lastBeat, grid, placedOnKicks (curve, snapTempo (curve, grid), grid.firstBeat, grid.lastBeat) };
 
     const auto isBefore = [] (const HeardBeat& b, double seconds) { return b.seconds < seconds; };
     const auto begins = std::lower_bound (beats.begin(), beats.end(), part.line.at (part.first - 0.5), isBefore);
@@ -201,7 +203,7 @@ Seam seamBetween (const Part& a, const Part& b)
 
 TempoPath steadyPath (const OnsetCurve& curve, const SteadyGrid& grid)
 {
-    const auto line = placedOnKicks (curve, snapTempo (grid), grid.firstBeat, grid.lastBeat);
+    const auto line = placedOnKicks (curve, snapTempo (curve, grid), grid.firstBeat, grid.lastBeat);
     const double middle = std::floor ((grid.firstBeat + grid.lastBeat) / 2);
     TempoPath path { TempoPath::Kind::steady, {}, grid.jitter, grid.clarity };
     for (double beat : { middle - 512, middle + 512 }) path.anchors.push_back ({ beat, line.at (beat) });
@@ -266,26 +268,51 @@ TempoPath playedPath (const OnsetCurve& curve, std::span<const HeardBeat> beats,
 }
 }
 
-BeatLine snapTempo (const SteadyGrid& grid)
+BeatLine snapTempo (const OnsetCurve& curve, const SteadyGrid& grid)
 {
-    const double bpm = grid.line.bpm(), beats = grid.lastBeat - grid.firstBeat, middle = (grid.firstBeat + grid.lastBeat) / 2;
+    const double beats = grid.lastBeat - grid.firstBeat, middle = (grid.firstBeat + grid.lastBeat) / 2, bpm = grid.line.bpm();
+    const auto height = [&] (const BeatLine& line)
+    {
+        // The attacks that it hits, give or take 3 ms, without letting a few crashes decide.
+        std::vector<float> heights;
+        for (double beat = grid.firstBeat; beat <= grid.lastBeat; ++beat) heights.push_back (OnsetCurve::peakNear (curve.all, line.at (beat), 0.003).height);
+        std::sort (heights.begin(), heights.end());
+        const float ceiling = heights[heights.size() * 3 / 4];
+        return std::accumulate (heights.begin(), heights.end(), 0.0, [ceiling] (double sum, float h) { return sum + std::min (h, ceiling); });
+    };
 
-    // A round tempo is taken if it moves neither end by more than what the measurement leaves open.
+    const double measured = height (grid.line);
     const double open = std::max (0.0006, 4 * grid.tempoError / bpm * grid.line.period * beats / 2);
 
     for (double unit : { 1.0, 0.5, 0.1, 0.05, 0.01 })
     {
-        const double period = 60.0 / (std::round (bpm / unit) * unit);
-        if (std::abs (period - grid.line.period) * beats / 2 < open) return { grid.line.at (middle) - period * middle, period };
+        const double period = 60.0 / (std::round (bpm / unit) * unit), moved = std::abs (period - grid.line.period) * beats / 2;
+        const BeatLine round { grid.line.at (middle) - period * middle, period };
+
+        // Either the ends move by no more than the measurement leaves open, or it is a tempo that people
+        // choose and the attacks are as close to it. Without drums they are too soft to measure well.
+        if (moved < open || (unit >= 0.5 && moved < 0.015 && height (round) > 0.97 * measured)) return round;
     }
 
     return grid.line;
 }
 
-std::optional<TempoPath> findTempoPath (const OnsetCurve& curve, std::span<const HeardBeat> beats, double lag)
+std::optional<TempoPath> findTempoPath (const OnsetCurve& curve, std::span<const HeardBeat> heard, double lag)
 {
+    const auto beats = numberBeats (heard);
     if (beats.size() < 8 || curve.all.empty()) return {};
     if (const auto grid = fitSteadyGrid (curve, beats, { .lag = lag })) return steadyPath (curve, *grid);
+
+    // Counting from beat to beat fails where many are missing or added. If one line has nearly all of them,
+    // that doesn't matter.
+    constexpr double nearlyAll = 0.8, most = 0.55;
+    const auto common = findCommonLine (heard);
+    const auto commonGrid = [&]() -> std::optional<SteadyGrid>
+    {
+        return common.beats.size() < 32 ? std::nullopt : fitSteadyGrid (curve, common.beats, { .lag = lag });
+    };
+
+    if (common.share > nearlyAll || common.agreement > nearlyAll) if (const auto grid = commonGrid()) return steadyPath (curve, *grid);
 
     const auto parts = findParts (curve, beats, lag);
     double seconds = 0;
@@ -293,7 +320,10 @@ std::optional<TempoPath> findTempoPath (const OnsetCurve& curve, std::span<const
 
     // What no part covers are breakdowns and noises, where the grid goes on unheard. But if that is most of
     // the track, it is a band that kept its tempo for a while.
-    if (seconds < 0.5 * (beats.back().seconds - beats.front().seconds)) return playedPath (curve, beats, lag);
-    return parts.size() == 1 ? steadyPath (curve, parts.front().grid) : steppedPath (parts);
+    if (seconds > 0.5 * (beats.back().seconds - beats.front().seconds))
+        return parts.size() == 1 ? steadyPath (curve, parts.front().grid) : steppedPath (parts);
+
+    if (common.share > most) if (const auto grid = commonGrid()) return steadyPath (curve, *grid);
+    return playedPath (curve, beats, lag);
 }
 }

@@ -3,7 +3,6 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
-#include <vector>
 
 namespace aidj::analysis
 {
@@ -26,32 +25,32 @@ Phases compare (std::span<const double> evidence, int length)
 }
 }
 
-Bars findBars (std::span<const float> odds, double framesPerSecond, std::span<const double> beats)
+std::vector<double> evidenceAt (std::span<const float> odds, double framesPerSecond, std::span<const double> times)
 {
-    constexpr double surest = 5, waltzCost = 0.6;
-    if (beats.empty() || odds.size() < 3) return {};
+    constexpr double surest = 5;
     std::vector<double> evidence;
 
-    for (double seconds : beats)
+    for (double seconds : times)
     {
-        const auto frame = std::llround (seconds * framesPerSecond);
-        if (frame < 0 || frame >= (std::int64_t) odds.size()) { evidence.push_back (0); continue; }
-        const auto from = std::max<std::int64_t> (frame - 1, 0), to = std::min<std::int64_t> (frame + 2, (std::int64_t) odds.size());
+        const std::int64_t frame = std::llround (seconds * framesPerSecond), count = (std::int64_t) odds.size();
+        if (frame < 0 || frame >= count) { evidence.push_back (0); continue; }
+        const auto from = std::max<std::int64_t> (frame - 1, 0), to = std::min<std::int64_t> (frame + 2, count);
         evidence.push_back (std::clamp ((double) *std::max_element (odds.begin() + from, odds.begin() + to), -surest, surest));
     }
 
-    const auto four = compare (evidence, 4), three = compare (evidence, 3);
-    const bool isWaltz = three.score > four.score + waltzCost;
-    const auto& found = isWaltz ? three : four;
-    return { isWaltz ? 3 : 4, found.best, (float) std::clamp (found.lead / surest, 0.0, 1.0) };
+    return evidence;
 }
 
-Bars findBars (std::span<const double> evidence)
+Bars findBars (std::span<const double> evidence, bool canBeWaltz)
 {
     if (evidence.empty()) return {};
-    const auto found = compare (evidence, 4);
+    constexpr double clearly = 0.12;                    // of the size of the evidence
     double size = 1.0e-9;
     for (double e : evidence) size += std::abs (e) / (double) evidence.size();
-    return { 4, found.best, (float) std::clamp (found.lead / size, 0.0, 1.0) };
+
+    const auto four = compare (evidence, 4), three = compare (evidence, 3);
+    const bool isWaltz = canBeWaltz && three.score > four.score + clearly * size;
+    const auto& found = isWaltz ? three : four;
+    return { isWaltz ? 3 : 4, found.best, (float) std::clamp (found.lead / size, 0.0, 1.0) };
 }
 }

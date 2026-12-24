@@ -1,6 +1,7 @@
 #pragma once
 
 #include <span>
+#include <vector>
 
 namespace aidj::analysis
 {
@@ -11,9 +12,10 @@ struct Bars
     float confidence = 0;                       // 0 to 1
 };
 
-/** From the odds, frame by frame, that a bar starts, at the time of each beat. */
-Bars findBars (std::span<const float> downbeatOdds, double framesPerSecond, std::span<const double> beats);
+/** The highest odds near each of some times in seconds, within what makes a difference. */
+std::vector<double> evidenceAt (std::span<const float> odds, double framesPerSecond, std::span<const double> seconds);
 
-/** From how much each beat sounds like the first of a bar, in any unit. Takes bars of four for granted. */
-Bars findBars (std::span<const double> evidence);
+/** From how much each beat sounds like the first of a bar, in any unit. Bars are of four beats, unless they
+    may be of three and that explains the evidence much better. */
+Bars findBars (std::span<const double> evidence, bool canBeWaltz);
 }

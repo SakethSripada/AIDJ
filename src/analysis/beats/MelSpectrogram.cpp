@@ -1,4 +1,5 @@
 #include "MelSpectrogram.h"
+#include "dsp/sample/SampleReader.h"
 #include "dsp/core/Math.h"
 #include "dsp/spectral/Fft.h"
 #include <array>
@@ -102,5 +103,21 @@ MelSpectrogram MelSpectrogram::of (std::span<const float> mono)
     }
 
     return result;
+}
+
+MelSpectrogram MelSpectrogram::of (const dsp::SampleBuffer& sound)
+{
+    const double ratio = sound.sampleRate() / sampleRate;
+    const dsp::SampleReader reader (sound);
+    const auto speed = dsp::SampleReader::Speed::from (ratio);
+    std::vector<float> mono ((std::size_t) ((double) sound.numFrames() / ratio));
+
+    for (std::size_t i = 0; i < mono.size(); ++i)
+    {
+        const auto frame = reader.readSource ((double) i * ratio, speed);
+        mono[i] = 0.5f * (frame.left + frame.right);
+    }
+
+    return of (mono);
 }
 }

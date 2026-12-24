@@ -1,5 +1,6 @@
 #pragma once
 
+#include "dsp/sample/SampleBuffer.h"
 #include <cstddef>
 #include <span>
 #include <vector>
@@ -23,5 +24,8 @@ struct MelSpectrogram
 
     /** From mono sound at sampleRate. Frame i is centered on i / framesPerSecond seconds. */
     static MelSpectrogram of (std::span<const float> mono);
+
+    /** From sound at any rate. */
+    static MelSpectrogram of (const dsp::SampleBuffer&);
 };
 }
