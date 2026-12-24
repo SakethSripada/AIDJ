@@ -1,0 +1,183 @@
+#include "PaintMarks.h"
+#include "UiFixture.h"
+#include "ui/controls/ParamLink.h"
+#include "ui/support/TrackDrag.h"
+#include <catch2/catch_approx.hpp>
+#include <catch2/catch_test_macros.hpp>
+
+using namespace aidj;
+using namespace aidj::ui;
+using Fixture = test::UiFixture;
+using Calls = std::vector<std::string>;
+
+TEST_CASE ("Pads press and release the button of their mode")
+{
+    Fixture f;
+    auto& pads = f.view->deckView (0).padGrid();
+
+    SECTION ("hot cue")
+    {
+        Fixture::click (pads, pads.padArea (1).getCentre());
+        CHECK (f.source.takeCalls() == Calls { "press 0 hotCue 1", "release 0 hotCue 1" });
+    }
+    SECTION ("jump")
+    {
+        pads.setMode (PadGrid::Mode::jump);
+        Fixture::click (pads, pads.padArea (4).getCentre());
+        CHECK (f.source.takeCalls().front().starts_with ("press 0 jumpForward 4"));
+    }
+    SECTION ("a loop of one beat, whose number means something else to the booth")
+    {
+        pads.setMode (PadGrid::Mode::loop);
+        Fixture::click (pads, pads.padArea (2).getCentre());
+        CHECK (f.source.snapshot().decks[0].loopBeats == 1.0);
+        Fixture::click (pads, pads.padArea (4).getCentre());        // another size, or the end
+        Fixture::click (pads, pads.padArea (2).getCentre());
+        CHECK (f.source.deck (0).loopPower == 0);
+    }
+    SECTION ("a longer loop becomes one beat and stays on")
+    {
+        pads.setMode (PadGrid::Mode::loop);
+        Fixture::click (pads, pads.padArea (4).getCentre());
+        CHECK (f.source.snapshot().decks[0].loopBeats == 4.0);
+        Fixture::click (pads, pads.padArea (2).getCentre());
+        CHECK (f.source.snapshot().decks[0].loopBeats == 1.0);
+    }
+}
+
+TEST_CASE ("A hand on a knob holds it, and a right click gives it back")
+{
+    Fixture f;
+    auto* knob = Fixture::find<ValueControl> (f.view->mixer(), [] (auto& c) { return c.getTitle().startsWithIgnoreCase ("Low"); });
+    REQUIRE (knob != nullptr);
+    CHECK (knob->getHolder() != Holder::hand);
+
+    Fixture::drag (*knob, { 12, 12 }, { 12, 40 });
+    f.frame();
+    CHECK (knob->getHolder() == Holder::hand);
+
+    Fixture::click (*knob, { 12, 12 }, juce::ModifierKeys::rightButtonModifier);
+    f.frame();
+    CHECK (knob->getHolder() != Holder::hand);
+}
+
+TEST_CASE ("Escape puts a control back to where it was")
+{
+    Fixture f;
+    auto* knob = Fixture::find<ValueControl> (f.view->mixer(), [] (auto& c) { return c.getTitle().startsWithIgnoreCase ("High"); });
+    REQUIRE (knob != nullptr);
+    const double before = knob->getValue();
+    Fixture::drag (*knob, { 12, 12 }, { 12, 60 }, juce::ModifierKeys::leftButtonModifier, false);
+    CHECK (knob->getValue() != before);
+    f.keyDown (juce::KeyPress (juce::KeyPress::escapeKey));
+    CHECK (knob->getValue() == Catch::Approx (before));
+}
+
+TEST_CASE ("The table sorts, selects and loads")
+{
+    Fixture f (DemoSource::Scene::byHand);
+    auto& table = f.view->library().table();
+    REQUIRE (table.items().size() == 214);
+    for (std::size_t i = 1; i < table.items().size(); ++i) CHECK (juce::String (table.items()[i - 1].track->title).compareIgnoreCase (table.items()[i].track->title) <= 0);
+
+    SECTION ("arrows move the selection and Shift extends it")
+    {
+        table.selectRow (2);
+        f.keyDown (juce::KeyPress (juce::KeyPress::downKey));
+        CHECK (table.selectedRows() == std::vector<int> { 3 });
+        table.moveSelection (2, true);
+        CHECK (table.selectedRows() == std::vector<int> { 3, 4, 5 });
+        table.moveSelection (-1, true);
+        CHECK (table.selectedRows() == std::vector<int> { 3, 4 });
+    }
+    SECTION ("a double click loads the free deck")
+    {
+        const auto id = table.items()[1].track->id;
+        table.mouseDoubleClick (Fixture::event (table, table.rowArea (1).getCentre(), table.rowArea (1).getCentre(), juce::ModifierKeys::leftButtonModifier, 2));
+        CHECK (f.source.takeCalls() == Calls { "load 1 " + std::to_string (id) });
+    }
+    SECTION ("a click on a header sorts, and a second one turns it around")
+    {
+        const auto at = table.columns().placeOf (ColumnId::bpm);
+        REQUIRE (at);
+        const juce::Point<int> header { at->left + at->width / 2, size::tableRow / 2 };
+        Fixture::click (table, header);
+        const auto low = table.items().front().track->analysis->grid.bpm();
+        Fixture::click (table, header);
+        CHECK (table.items().front().track->analysis->grid.bpm() > low);
+    }
+    SECTION ("the last rows can be reached")
+    {
+        table.moveSelection (10000, false);
+        f.frame();
+        CHECK (table.selectedRows() == std::vector<int> { 213 });
+        CHECK (table.getLocalBounds().contains (table.rowArea (213)));
+    }
+}
+
+TEST_CASE ("Cells can be written over, and nonsense changes nothing")
+{
+    Track t;
+    t.title = "Salt";
+    t.year = 2011;
+    CHECK (withCellText (t, ColumnId::title, " Pepper ").title == "Pepper");
+    CHECK (withCellText (t, ColumnId::title, "  ").title == "Salt");
+    CHECK (cellText (withCellText (t, ColumnId::artist, "Mara"), ColumnId::artist) == "Mara");
+}
+
+TEST_CASE ("Columns share the width and never leave a gap")
+{
+    ColumnLayout layout;
+    for (const int width : { 500, 940, 1700 })
+    {
+        layout.setWidth (width);
+        int at = layout.places().front().left;
+        for (auto& p : layout.places()) { CHECK (p.left == at); CHECK (p.width > 0); at += p.width; }
+        if (width >= 940) CHECK (std::abs (at - width) <= 1);
+    }
+}
+
+TEST_CASE ("What is asked of the set becomes a change of its plan")
+{
+    Fixture f;
+    auto& library = f.view->library();
+
+    SECTION ("play next")
+    {
+        library.onAddToSet ({ 7, 9 }, true);
+        const auto calls = f.source.takeCalls();
+        REQUIRE_FALSE (calls.empty());
+        CHECK (calls.front().find ("a0 = add(t7, after=i") != std::string::npos);
+        CHECK (calls.front().find ("a1 = add(t9, after=a0)") != std::string::npos);
+    }
+    SECTION ("at the end")
+    {
+        library.onAddToSet ({ 7 }, false);
+        CHECK (f.source.takeCalls().front().find ("a0 = add(t7)") != std::string::npos);
+    }
+}
+
+TEST_CASE ("Take Over is one click, and so is giving back")
+{
+    Fixture f;
+    Fixture::click (*Fixture::named<juce::Button> (f.view->bar(), "Take Over"));
+    f.view->bar().agent().hand();
+    CHECK_FALSE (f.source.takeCalls().empty());
+}
+
+TEST_CASE ("Waves can be dragged to nudge a deck that plays")
+{
+    Fixture f (DemoSource::Scene::byHand);
+    Fixture::drag (f.view->waves(), { 700, 40 }, { 710, 40 });
+    const auto calls = f.source.takeCalls();
+    CHECK (std::any_of (calls.begin(), calls.end(), [] (auto& c) { return c.starts_with ("nudge 0") || c.starts_with ("scratch 0"); }));
+}
+
+TEST_CASE ("A still window paints nothing")
+{
+    Fixture f (DemoSource::Scene::empty);
+    for (int i = 0; i < 5; ++i) f.frame();
+    test::PaintMarks marks (*f.view);
+    f.frame (1.0 / 60.0);
+    CHECK (marks.isEmpty());
+}

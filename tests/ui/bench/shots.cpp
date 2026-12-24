@@ -3,7 +3,8 @@
 #include "platform/MessageThread.h"
 #include <iostream>
 
-/** aidj_ui_shots <folder> [name]     draws every state of the window at both usual sizes, in both densities */
+/** aidj_ui_shots <folder> [name]     draws every state of the window at three sizes, in both densities
+    aidj_ui_shots <folder> films      draws what moves, frame by frame */
 namespace aidj::test
 {
 namespace
@@ -16,6 +17,20 @@ struct Shot
     Scene scene;
     std::function<void (UiFixture&)> prepare = {};
 };
+
+library::CrateId firstCrate (UiFixture& f)
+{
+    for (auto& c : f.source.crates()) if (c.kind == library::Crate::Kind::crate && c.trackCount > 0) return c.id;
+    return 0;
+}
+
+/** Holds a track over a deck and over its lane. */
+void hold (UiFixture& f, int deck, TrackId track)
+{
+    const juce::DragAndDropTarget::SourceDetails what (ui::TrackDrag { { track } }.write(), f.view.get(), { 200, 60 });
+    f.view->deckView (deck).itemDragEnter (what);
+    f.view->waves().itemDragMove ({ what.description, f.view.get(), { 500, f.view->waves().getHeight() * (deck == 0 ? 1 : 3) / 4 } });
+}
 
 const std::vector<Shot>& allShots()
 {
@@ -44,8 +59,29 @@ const std::vector<Shot>& allShots()
               f.view->hintBar().show ({ "Low, Deck 2, off", { { "Drag", "Change" }, { "Double click", "0.0 dB" }, { "Right click", "Give it back" } } });
           } },
         { "pads-more", Scene::inMix, [] (auto& f) { f.view->deckView (0).padGrid().setMode (ui::PadGrid::Mode::more); f.view->deckView (1).padGrid().setMode (ui::PadGrid::Mode::jump); f.view->waves().zoomBy (4.0); } },
+        { "grid", Scene::byHand, [] (auto& f) { f.view->waves().zoomBy (3.0); f.view->editGrid (0); } },
+        { "grid-four", Scene::fourDecks, [] (auto& f) { f.view->setFourDecks (true); f.view->editGrid (0); } },
+        { "track-info", Scene::beforeMix, [] (auto& f) { f.view->showInfo (13); } },
+        { "drop-refused", Scene::beforeMix, [] (auto& f) { hold (f, 0, 9); } },
+        { "drop", Scene::byHand, [] (auto& f) { hold (f, 1, 9); } },
+        { "undo", Scene::byHand, [] (auto& f) { f.view->library().crates().choose ({ ui::CrateTree::List::crate, firstCrate (f) }); f.view->library().table().selectRow (1); f.view->library().removeSelected(); } },
+        { "search", Scene::byHand, [] (auto& f) { f.view->library().searchField().setText ("night", false); f.view->library().searchField().onTextChange(); } },
     };
     return shots;
+}
+
+/** What moves: `begin` sets it off, and then come the frames of a third of a second. */
+const std::vector<Shot>& allFilms()
+{
+    static const std::vector<Shot> films {
+        { "big-library", Scene::inMix, [] (auto& f) { f.view->setLibraryBig (true); } },
+        { "four-decks", Scene::fourDecks, [] (auto& f) { f.view->setFourDecks (true); } },
+        { "zoom", Scene::inMix, [] (auto& f) { f.view->waves().zoomBy (3.0); } },
+        { "take", Scene::beforeMix, [] (auto& f) { f.source.press (1, booth::Button::play, 0); f.source.release (1, booth::Button::play, 0); } },
+        { "load", Scene::byHand, [] (auto& f) { f.view->loadTo (1, 9); } },
+        { "scroll", Scene::byHand, [] (auto& f) { juce::MouseWheelDetails w { 0.0f, -0.5f, false, false, false }; f.view->library().table().mouseWheelMove (UiFixture::event (f.view->library().table(), { 200, 80 }, { 200, 80 }), w); } },
+    };
+    return films;
 }
 
 void write (const juce::Image& image, const juce::File& file)
@@ -65,10 +101,28 @@ int main (int argc, char* argv[])
     const auto folder = juce::File::getCurrentWorkingDirectory().getChildFile (argv[1]);
     folder.createDirectory();
 
+    for (auto& film : allFilms())
+    {
+        if (argc < 3 || juce::String (argv[2]) != "films") break;
+        UiFixture f (film.scene);
+        f.source.setRunning (true);
+        for (int i = 0; i < 20; ++i) f.frame (1.0 / 60.0);
+        aidj::ui::motion::isReduced = false;
+        film.prepare (f);
+        Painter painter (*f.view, 1.0f);
+        for (int i = 0; i < 10; ++i)
+        {
+            f.frame (1.0 / 30.0);
+            painter.paint();
+            write (painter.image, folder.getChildFile ("film-" + juce::String (film.name) + "-" + juce::String (i).paddedLeft ('0', 2) + ".png"));
+        }
+        std::cout << film.name << "\n";
+    }
+
     for (auto& shot : allShots())
     {
         if (argc > 2 && ! juce::String (shot.name).contains (argv[2])) continue;
-        for (const auto size : { juce::Rectangle<int> (1440, 900), juce::Rectangle<int> (1920, 1080) })
+        for (const auto size : { juce::Rectangle<int> (1280, 800), juce::Rectangle<int> (1440, 900), juce::Rectangle<int> (1920, 1080) })
         {
             UiFixture f (shot.scene, size);
             if (shot.prepare) shot.prepare (f);

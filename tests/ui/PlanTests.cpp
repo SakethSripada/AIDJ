@@ -1,0 +1,102 @@
+#include "UiFixture.h"
+#include "ui/agent/AgentLine.h"
+#include "ui/agent/PanelRows.h"
+#include "ui/support/Format.h"
+#include <catch2/catch_approx.hpp>
+#include <catch2/catch_test_macros.hpp>
+
+using namespace aidj;
+using namespace aidj::ui;
+
+namespace
+{
+struct Planned
+{
+    explicit Planned (DemoSource::Scene scene) : source (scene)
+    {
+        source.setRunning (false);
+        source.advance (1.0);
+        moves.update (source.state(), [this] (TrackId id) { return source.track (id); });
+    }
+    AgentLine line() const      { return agentLine (moves, source.snapshot(), 0); }
+
+    DemoSource source;
+    PlannedMoves moves;
+};
+}
+
+TEST_CASE ("Moves of the plan stand in the order in which they happen")
+{
+    Planned p (DemoSource::Scene::beforeMix);
+    auto& all = p.moves.all();
+    REQUIRE (all.size() > 5);
+    CHECK (std::is_sorted (all.begin(), all.end(), [] (auto& a, auto& b) { return a.startBeat < b.startBeat; }));
+    for (auto& m : all) { CHECK (m.label.isNotEmpty()); CHECK (m.endBeat >= m.startBeat); }
+    CHECK_FALSE (p.moves.update (p.source.state(), [&] (TrackId id) { return p.source.track (id); }));
+}
+
+TEST_CASE ("The bass is gone from the picture where the plan has taken it out")
+{
+    Planned p (DemoSource::Scene::beforeMix);
+    const auto bassOut = std::find_if (p.moves.all().begin(), p.moves.all().end(), [] (auto& m) { return m.label.startsWith ("Bass out"); });
+    REQUIRE (bassOut != p.moves.all().end());
+    CHECK (p.moves.changesSound (bassOut->item));
+    CHECK (p.moves.soundAt (bassOut->item, bassOut->startBeat - 0.1, {}).low == Catch::Approx (1.0f));
+    CHECK (p.moves.soundAt (bassOut->item, bassOut->endBeat, {}).low < 0.05f);
+}
+
+TEST_CASE ("The top bar says who plays")
+{
+    using Who = AgentLine::Who;
+    CHECK (Planned (DemoSource::Scene::beforeMix).line().who == Who::agent);
+    CHECK (Planned (DemoSource::Scene::beforeMix).line().text.contains ("Deck 2"));
+    CHECK (Planned (DemoSource::Scene::takenOver).line().who == Who::person);
+    CHECK (Planned (DemoSource::Scene::autopilot).line().who == Who::autopilot);
+    CHECK (Planned (DemoSource::Scene::empty).line().who == Who::nobody);
+}
+
+TEST_CASE ("Next begins with now and explains each mix once")
+{
+    Planned p (DemoSource::Scene::beforeMix);
+    const auto rows = nextRows (p.moves, p.source.snapshot());
+    REQUIRE (rows.size() > 3);
+    CHECK (rows.front().lead == "Now");
+    for (std::size_t i = 2; i < rows.size(); ++i) CHECK (rows[i].beat >= rows[i - 1].beat);
+    std::map<juce::String, int> reasons;
+    for (auto& r : rows) if (r.detail.isNotEmpty()) CHECK (++reasons[r.detail] == 1);
+}
+
+TEST_CASE ("Numbers are written as DJs read them")
+{
+    CHECK (barText (0.0) == "1.1");
+    CHECK (barText (66.0) == "17.3");
+    CHECK (timeText (245.4) == "4:05");
+    CHECK (bpmText (0.0) == "--");
+    CHECK (percentText (1.008) == "+0.8%");
+    CHECK (beatsText (-1) == "1/2 beat");
+    CHECK (beatsText (0) == "1 beat");
+    CHECK (beatsText (2) == "4 beats");
+}
+
+TEST_CASE ("All digits are equally wide, so that numbers don't tremble")
+{
+    for (const auto style : { TextStyle::clock, TextStyle::body, TextStyle::label, TextStyle::small })
+        for (char c = '0'; c <= '9'; ++c)
+            CHECK (textWidth (juce::String::repeatedString (juce::String::charToString (c), 8), style) == Catch::Approx (textWidth ("00000000", style)).margin (0.01));
+}
+
+TEST_CASE ("The picture of a wave doesn't shimmer while it moves")
+{
+    analysis::Waveform wave;
+    wave.seconds = 10.0;
+    wave.levels.emplace_back ((std::size_t) (10 * analysis::Waveform::columnsPerSecond));
+    for (std::size_t i = 0; i < wave.levels[0].size(); ++i) wave.levels[0][i].low = (std::uint8_t) (i * 37 % 251);
+
+    const double pixel = 4.0 / analysis::Waveform::columnsPerSecond;
+    BandColumns a, b;
+    a.clear (200);
+    b.clear (200);
+    a.add (wave, 0, 200, 2.0, pixel, {});
+    b.add (wave, 0, 200, 2.0 + 10 * pixel, pixel, {});
+    for (std::size_t i = 0; i < 180; ++i) CHECK (a.low[i + 10] == b.low[i]);
+}
