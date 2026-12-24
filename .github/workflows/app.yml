@@ -3,6 +3,11 @@ name: App
 # The program itself, for the three systems. Started by hand and by version tags.
 on:
   workflow_dispatch:
+    inputs:
+      draft:
+        description: Put the result into a draft release
+        type: boolean
+        default: false
   push:
     tags: ['v*']
 
@@ -92,6 +97,7 @@ jobs:
 
   # The files of the latest build, where only the owners of the repository see them until they are published.
   draft:
+    if: github.ref_type == 'tag' || inputs.draft
     needs: build
     runs-on: ubuntu-24.04
     permissions:
