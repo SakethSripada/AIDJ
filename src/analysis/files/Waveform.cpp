@@ -13,12 +13,15 @@ using Column = Waveform::Column;
     what is drawn as lows. */
 constexpr std::array bandSplits { 246.0f, 2484.0f };
 
-/** Music gets quieter towards the high frequencies. These bring the bands to about the same height. */
-constexpr std::array bandGains { 1.0f, 1.25f, 2.0f };
+/** The bands are drawn on top of each other, the highs in front. In most music these leave the kick standing out
+    behind the mids, and the mids behind the highs, as DJs know it from other programs. */
+constexpr std::array bandGains { 1.0f, 0.75f, 0.7f };
 
 /** For how many columns a peak stays. Half a period of the lowest frequency in each band, as it would look
-    like a comb otherwise when zoomed in. Only backwards, so that beats start where they do. */
+    like a comb otherwise when zoomed in. After that it falls to a lower one by this factor in each column, as
+    a slope and not in steps. Beats still start where they do. */
 constexpr std::array holds { 5, 1, 0 };
+constexpr std::array falls { 0.95f, 0.8f, 0.0f };
 
 using Peaks = std::array<std::vector<float>, 3>;
 
@@ -98,9 +101,12 @@ Peaks measure (const Audio& audio)
     }
 
     for (std::size_t b = 0; b < peaks.size(); ++b)
+    {
+        auto& band = peaks[b];
         for (std::size_t i = columns; i-- > 0;)
-            for (std::size_t back = 1; back <= std::min<std::size_t> ((std::size_t) holds[b], i); ++back)
-                peaks[b][i] = std::max (peaks[b][i], peaks[b][i - back]);
+            for (std::size_t back = 1; back <= std::min<std::size_t> ((std::size_t) holds[b], i); ++back) band[i] = std::max (band[i], band[i - back]);
+        for (std::size_t i = 1; i < columns; ++i) band[i] = std::max (band[i], band[i - 1] * falls[b]);
+    }
 
     return peaks;
 }

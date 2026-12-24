@@ -1,4 +1,5 @@
 #include "Sounds.h"
+#include "analysis/files/Mp4Trim.h"
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 #include <bit>
@@ -62,6 +63,21 @@ TEST_CASE ("AAC and Apple Lossless files start where they should", "[decode]")
     CHECK (lagOf (*audio) == 0);
     CHECK (errorAt (*audio, 0, 0) < e.error);
     CHECK (errorAt (*audio, 1, 0) < e.error);
+}
+
+TEST_CASE ("MP4 files say how much their encoder put in front", "[decode]")
+{
+    const auto trimOf = [] (const char* name)
+    {
+        InputFile file (dataFile (name));
+        return Mp4Trim::of (file);
+    };
+
+    CHECK (std::lround (trimOf ("edit_list.m4a").delay * 44100) == 1024);
+    CHECK (std::lround (trimOf ("itunes.m4a").delay * 44100) == 1024);
+    CHECK (trimOf ("itunes.m4a").frames == sweepFrames);
+    CHECK (trimOf ("lossless.m4a").delay == 0);
+    CHECK (trimOf ("vorbis.ogg").delay == 0);
 }
 
 TEST_CASE ("AAC without a container can be read", "[decode]")

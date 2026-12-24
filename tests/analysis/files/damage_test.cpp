@@ -1,4 +1,5 @@
 #include "Sounds.h"
+#include "analysis/files/Mp4Trim.h"
 #include <catch2/catch_test_macros.hpp>
 #include <random>
 
@@ -35,6 +36,8 @@ TEST_CASE ("Damaged files never crash a decoder", "[decode][damage]")
 
             const auto path = folder.write ("damaged", bytes);
             const auto audio = decode (path);
+            InputFile file (path);
+            (void) Mp4Trim::of (file);
             if (! audio)
             {
                 CHECK_FALSE (audio.error().message.empty());

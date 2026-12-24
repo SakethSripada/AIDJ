@@ -1,7 +1,10 @@
 #ifdef _WIN32
 #include "Decoders.h"
+#include "Mp4Trim.h"
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
+#include <algorithm>
+#include <cmath>
 #include <windows.h>
 #include <mfapi.h>
 #include <mfidl.h>
@@ -91,6 +94,8 @@ bool decodeWithSystem (InputFile& file, const std::string& path, Sink& sink)
 
     const auto channels = (int) MFGetAttributeUINT32 (type.Get(), MF_MT_AUDIO_NUM_CHANNELS, 0);
     const double rate = MFGetAttributeUINT32 (type.Get(), MF_MT_AUDIO_SAMPLES_PER_SECOND, 0);
+    const auto trim = Mp4Trim::of (file);
+    auto delay = (std::size_t) std::llround (trim.delay * rate);
     if (! sink.start (rate, channels, ChannelOrder::wave, (std::int64_t) (secondsOf (*reader.Get()) * rate))) return false;
 
     for (;;)
@@ -103,11 +108,14 @@ bool decodeWithSystem (InputFile& file, const std::string& path, Sink& sink)
         BYTE* data = nullptr;
         DWORD bytes = 0;
         if (sample == nullptr || FAILED (sample->ConvertToContiguousBuffer (&buffer)) || FAILED (buffer->Lock (&data, nullptr, &bytes))) continue;
-        const bool goesOn = sink.add (reinterpret_cast<const float*> (data), bytes / sizeof (float) / (std::size_t) channels);
+        const auto frames = bytes / sizeof (float) / (std::size_t) channels, skipped = std::min (delay, frames);
+        delay -= skipped;
+        const bool goesOn = sink.add (reinterpret_cast<const float*> (data) + skipped * (std::size_t) channels, frames - skipped);
         buffer->Unlock();
         if (! goesOn) break;
     }
 
+    if (trim.frames > 0) sink.cutTo ((std::size_t) trim.frames);
     return true;
 }
 }
