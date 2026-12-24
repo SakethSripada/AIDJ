@@ -13,24 +13,29 @@ public:
     AgentStatus (Source&, const PlannedMoves&);
 
     void frame (double seconds);
-    /** What the button does: takes over, gives back, or calls off giving back. */
+    /** Takes over, gives back, or calls off giving back. Nothing if no set is running. */
     void hand();
 
     void paint (juce::Graphics&) override;
     void resized() override;
     Hint hintAt (juce::Point<int>, juce::ModifierKeys) override;
 
-    static constexpr int idealWidth = 380 + 4 + 84;
+    static constexpr int idealWidth = 380 + 4 + 84 + 4 + 24;
 
 private:
+    enum class Does { nothing, start, resume, takeOver, giveBack, cancel };
+    Does does() const;
+    void openMenu();
+
     Source& source;
     const PlannedMoves& moves;
     AgentLine line;
     int held = 0;
     double changedAt = -10.0;
     Button takeOver { "Take Over", Icon::none, "Take Over", Button::Face::solid };
+    Button more { "More about the set", Icon::ellipsis };
     Button letGo { "Held controls", Icon::hand, "3 held", Button::Face::ghost };
 
-    juce::Rectangle<int> field() const          { return getLocalBounds().withTrimmedRight (takeOver.isVisible() ? 88 : 0); }
+    juce::Rectangle<int> field() const          { return getLocalBounds().withTrimmedRight ((takeOver.isVisible() ? 88 : 0) + (more.isVisible() ? 28 : 0)); }
 };
 }

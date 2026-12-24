@@ -8,57 +8,106 @@ using Who = AgentLine::Who;
 AgentStatus::AgentStatus (Source& s, const PlannedMoves& m) : source (s), moves (m)
 {
     setTitle ("Agent");
-    addAndMakeVisible (takeOver);
+    addChildComponent (takeOver);
+    addChildComponent (more);
     addChildComponent (letGo);
-    takeOver.onClick = [this] { hand(); };
+    more.setHint ("Pause or end the set");
+    more.onClick = [this] { openMenu(); };
+    takeOver.onClick = [this]
+    {
+        if (const auto now = does(); now == Does::start) source.startSet();
+        else if (now == Does::resume) source.pauseSet (false);
+        else hand();
+    };
     letGo.setIconSize (11.0f);
     letGo.setHint ("Controls that you hold against the plan. A click gives all of them back");
     letGo.onClick = [this] { source.letGoOfAll(); };
 }
 
+AgentStatus::Does AgentStatus::does() const
+{
+    using session::Mode;
+    const auto* state = moves.state();
+    if (state == nullptr) return Does::nothing;
+    switch (state->mode)
+    {
+        case Mode::idle:        return (state->plan != nullptr && ! state->plan->items.empty()) || source.hasMusic() ? Does::start : Does::nothing;
+        case Mode::paused:      return Does::resume;
+        case Mode::playing:     return Does::takeOver;
+        case Mode::handsOn:     return state->giveBackBeat >= 0.0 ? Does::cancel : Does::giveBack;
+    }
+    return Does::nothing;
+}
+
 void AgentStatus::hand()
 {
-    const auto* state = moves.state();
-    if (state == nullptr || state->mode != session::Mode::handsOn || state->giveBackBeat >= 0.0) source.takeOver();
-    else source.giveBack();
+    switch (does())
+    {
+        case Does::takeOver: case Does::cancel:     return source.takeOver();
+        case Does::giveBack:                        return source.giveBack();
+        case Does::start: case Does::resume: case Does::nothing: return;
+    }
+}
+
+void AgentStatus::openMenu()
+{
+    const bool isPaused = does() == Does::resume;
+    juce::PopupMenu menu;
+    menu.addItem (isPaused ? "Resume" : "Pause", [this, isPaused] { source.pauseSet (! isPaused); });
+    menu.addItem ("End Set", [this] { source.endSet(); });
+    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (more));
 }
 
 void AgentStatus::frame (double seconds)
 {
-    const auto* state = moves.state();
-    const bool isHandsOn = state != nullptr && state->mode == session::Mode::handsOn;
-    takeOver.setLabel (! isHandsOn ? "Take Over" : state->giveBackBeat >= 0.0 ? "Cancel" : "Give Back");
-    takeOver.setToggleState (isHandsOn && state->giveBackBeat < 0.0, juce::dontSendNotification);
-    const bool canHand = isHandsOn || (state != nullptr && (! state->agents.empty() || state->mode != session::Mode::idle));
-    if (takeOver.isVisible() != canHand)
+    struct Look { const char *label, *hint; };
+    const auto now = does();
+    const auto look = [now]() -> Look
+    {
+        switch (now)
+        {
+            case Does::start:       return { "Start Set", "Plays the plan. Without one, the autopilot chooses from your music" };
+            case Does::resume:      return { "Resume", "The set goes on where it stopped" };
+            case Does::giveBack:    return { "Give Back", "The plan goes on at the next phrase, and controls glide to where it wants them" };
+            case Does::cancel:      return { "Cancel", "You keep playing" };
+            case Does::takeOver: case Does::nothing: break;
+        }
+        return { "Take Over", "Everything stays as it sounds now, and the plan waits until you give back" };
+    }();
+    takeOver.setLabel (look.label);
+    takeOver.setHint (look.hint);
+    takeOver.setToggleState (now == Does::giveBack || now == Does::start, juce::dontSendNotification);
+
+    const bool canHand = now != Does::nothing, isRunning = canHand && now != Does::start;
+    if (takeOver.isVisible() != canHand || more.isVisible() != isRunning)
     {
         takeOver.setVisible (canHand);
+        more.setVisible (isRunning);
         resized();
         repaint();
     }
-    takeOver.setEnabled (canHand);
-    takeOver.setReasonWhenDisabled ("Nobody else is playing");
-    takeOver.setHint (isHandsOn ? "The plan goes on at the next phrase, and controls glide to where it wants them" : "Everything stays as it sounds now, and the plan waits until you give back");
 
-    if (const int now = countHeld (source.snapshot()); std::exchange (held, now) != now)
+    if (const int count = countHeld (source.snapshot()); std::exchange (held, count) != count)
     {
-        letGo.setVisible (held >= 3 && ! isHandsOn);
+        letGo.setVisible (held >= 3 && now == Does::takeOver);
         letGo.setLabel (juce::String (held) + " held");
         resized();
         repaint();
     }
 
     // The words change once a second at most, or they can't be read.
-    auto now = agentLine (moves, source.snapshot(), juce::Time::currentTimeMillis());
-    if (now == line || (now.who == line.who && seconds - changedAt < 1.0)) return;
-    line = std::move (now);
+    auto next = agentLine (moves, source.snapshot(), juce::Time::currentTimeMillis());
+    if (next == line || (next.who == line.who && seconds - changedAt < 1.0)) return;
+    line = std::move (next);
     changedAt = seconds;
     repaint();
 }
 
 void AgentStatus::resized()
 {
-    takeOver.setBounds (getLocalBounds().removeFromRight (84));
+    auto area = getLocalBounds();
+    if (more.isVisible()) { more.setBounds (area.removeFromRight (24)); area.removeFromRight (4); }
+    takeOver.setBounds (area.removeFromRight (84));
     letGo.setBounds (field().removeFromRight (72).reduced (2));
 }
 

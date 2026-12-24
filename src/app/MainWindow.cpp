@@ -1,5 +1,6 @@
 #include "MainWindow.h"
 #include "app/Notices.h"
+#include "app/TitleBar.h"
 #include "ui/demo/DemoSource.h"
 #include "ui/setup/ControllersPage.h"
 #include "ui/setup/DemoSetup.h"
@@ -111,6 +112,7 @@ MainWindow::MainWindow (Store& s, Program* p)
     juce::MenuBarModel::setMacMainMenu (this, &apple);
    #endif
     setVisible (true);
+    matchTitleBar (*this, ui::color::grouped);
     view().grabKeyboardFocus();
     startTimerHz (4);
 }

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "app/TitleBar.h"
 #include "ui/support/FrameClock.h"
 #include "ui/theme/Theme.h"
 
@@ -17,6 +18,7 @@ public:
         setUsingNativeTitleBar (true);
         centreAroundComponent (owner, getWidth(), getHeight());
         setVisible (true);
+        matchTitleBar (*this, ui::color::panel);
     }
 
     /** Later, because closing deletes this window. */

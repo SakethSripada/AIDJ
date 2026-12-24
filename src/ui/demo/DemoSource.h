@@ -63,6 +63,9 @@ public:
     void setLoop (int deck, double startBeat, double beats) override;
     void giveBackDeck (int deck) override;
 
+    void startSet() override;
+    void pauseSet (bool) override;
+    void endSet() override;
     void takeOver() override;
     void giveBack() override;
     void keepPlaying (int bars) override        { note ("keepPlaying " + std::to_string (bars)); }
@@ -75,6 +78,7 @@ public:
     void edit (const std::string& script, const std::string& label, std::function<void (std::string)>) override;
 
     int libraryVersion() const override         { return version; }
+    bool hasMusic() const override                              { return ! collection.empty(); }
     void search (const library::Query&, std::function<void (library::Matches)>) override;
     std::vector<library::Crate> crates() const override             { return shelves; }
     void createCrate (const library::Crate&, std::function<void (library::CrateId)>) override;

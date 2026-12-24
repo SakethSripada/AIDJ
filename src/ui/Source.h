@@ -68,6 +68,10 @@ public:
     virtual void giveBackDeck (int deck) = 0;
 
     // The set and its agents ---------------------------------------------------------------------------
+    /** Plays the plan, or what the autopilot chooses if there is none. */
+    virtual void startSet() = 0;
+    virtual void pauseSet (bool) = 0;
+    virtual void endSet() = 0;
     virtual void takeOver() = 0;
     virtual void giveBack() = 0;
     virtual void keepPlaying (int bars) = 0;
@@ -85,6 +89,7 @@ public:
 
     /** Goes up with every change of tracks or crates. */
     virtual int libraryVersion() const = 0;
+    virtual bool hasMusic() const = 0;
     virtual void search (const library::Query&, std::function<void (library::Matches)>) = 0;
     virtual std::vector<library::Crate> crates() const = 0;
     virtual void createCrate (const library::Crate&, std::function<void (library::CrateId)>) = 0;

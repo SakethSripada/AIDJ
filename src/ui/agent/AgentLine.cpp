@@ -73,15 +73,21 @@ AgentLine agentLine (const PlannedMoves& moves, const engine::Snapshot& now, std
     if (state->mode == session::Mode::handsOn)
         return { Who::person, "You are playing", state->giveBackBeat >= 0.0 ? name + " continues " + distanceText (state->giveBackBeat - now.beat) : agent != nullptr ? name + " is watching" : juce::String() };
 
-    const bool hasPlan = state->plan != nullptr && state->timeline != nullptr && ! state->plan->items.empty();
+    const bool hasPlan = state->plan != nullptr && state->timeline != nullptr && ! state->plan->items.empty() && ! state->timeline->places.empty();
     if (state->autopilotIsPlaying)
     {
         const auto silent = agent != nullptr ? (nowMs - agent->lastSeenAt) / 1000 : 0;
         return { Who::autopilot, "Autopilot", silent > 0 && agent->lastSeenAt > 0 ? name + " hasn't answered for " + juce::String (silent) + " s" : juce::String ("Carries on by itself") };
     }
 
+    if (hasPlan && state->mode == session::Mode::idle)
+    {
+        const auto count = countText ((int) state->plan->items.size(), "track", "tracks");
+        const int minutes = juce::jmax (1, (int) std::lround ((double) (state->timeline->end - state->timeline->places.front().start) / (60.0 * 44100.0)));
+        return { agent != nullptr ? Who::agent : Who::nobody, agent != nullptr ? name : juce::String ("No agent connected"), "The set is ready: " + count + ", " + countText (minutes, "minute", "minutes") };
+    }
     if (agent == nullptr && ! hasPlan) return { Who::nobody, "No agent connected", "Play by hand, or connect one" };
-    if (! hasPlan || state->mode == session::Mode::idle) return { Who::agent, name, "Ready. Nothing is planned yet" };
+    if (! hasPlan) return { Who::agent, name, "Ready. Nothing is planned yet" };
     if (state->mode == session::Mode::paused) return { Who::agent, name, "The set is paused" };
     return { agent == nullptr ? Who::autopilot : Who::agent, agent == nullptr ? juce::String ("Autopilot") : name, presentAction (moves, now.beat, now.bpm) };
 }

@@ -194,6 +194,24 @@ void DemoSource::giveBackDeck (int d)
 }
 
 //==============================================================================
+void DemoSource::startSet()
+{
+    note ("startSet");
+    editState().mode = session::Mode::playing;
+}
+
+void DemoSource::pauseSet (bool on)
+{
+    note (on ? "pauseSet" : "resumeSet");
+    editState().mode = on ? session::Mode::paused : session::Mode::playing;
+}
+
+void DemoSource::endSet()
+{
+    note ("endSet");
+    editState().mode = session::Mode::idle;
+}
+
 void DemoSource::takeOver()
 {
     note ("takeOver");

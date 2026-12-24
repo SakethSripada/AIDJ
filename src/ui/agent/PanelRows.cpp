@@ -58,6 +58,13 @@ std::vector<PanelRow> nextRows (const PlannedMoves& moves, const engine::Snapsho
             present.mix = m.mix;
         }
     if (state->mode == session::Mode::handsOn) present.title = "You are playing";
+    if (state->mode == session::Mode::paused) present.title = "Paused";
+    if (state->mode == session::Mode::idle && ! state->plan->items.empty())
+    {
+        present.title = "Ready to start";
+        present.detail.clear();
+        present.mix = 0;
+    }
     if (present.title.isEmpty())
         for (auto& m : state->timeline->mixes)
             if (m.startBeat <= now.beat && now.beat < m.endBeat) present.title = "Holding both tracks";

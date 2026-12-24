@@ -1,5 +1,6 @@
 #include "UiFixture.h"
 #include "ui/agent/AgentLine.h"
+#include "ui/agent/AgentStatus.h"
 #include "ui/agent/PanelRows.h"
 #include "ui/support/Format.h"
 #include <catch2/catch_approx.hpp>
@@ -7,6 +8,7 @@
 
 using namespace aidj;
 using namespace aidj::ui;
+using Fixture = test::UiFixture;
 
 namespace
 {
@@ -53,6 +55,38 @@ TEST_CASE ("The top bar says who plays")
     CHECK (Planned (DemoSource::Scene::takenOver).line().who == Who::person);
     CHECK (Planned (DemoSource::Scene::autopilot).line().who == Who::autopilot);
     CHECK (Planned (DemoSource::Scene::empty).line().who == Who::nobody);
+}
+
+TEST_CASE ("A set that hasn't begun can be started, paused and ended")
+{
+    DemoSource source (DemoSource::Scene::beforeMix);
+    source.setRunning (false);
+    source.endSet();
+    PlannedMoves moves;
+    AgentStatus status (source, moves);
+    status.setSize (AgentStatus::idealWidth, 24);
+    double now = 0;
+    const auto look = [&]
+    {
+        source.advance (1.0);
+        moves.update (source.state(), [&] (TrackId id) { return source.track (id); });
+        status.frame (now += 2.0);
+    };
+
+    look();
+    CHECK (agentLine (moves, source.snapshot(), 0).text.startsWith ("The set is ready: "));
+    CHECK (nextRows (moves, source.snapshot()).front().title == "Ready to start");
+    (void) source.takeCalls();
+    Fixture::click (*Fixture::named<juce::Button> (status, "Start Set"));
+    CHECK (source.takeCalls() == std::vector<std::string> { "startSet" });
+
+    look();
+    CHECK (Fixture::named<juce::Button> (status, "Take Over")->isVisible());
+    source.pauseSet (true);
+    look();
+    (void) source.takeCalls();
+    Fixture::click (*Fixture::named<juce::Button> (status, "Resume"));
+    CHECK (source.takeCalls() == std::vector<std::string> { "resumeSet" });
 }
 
 TEST_CASE ("Next begins with now and explains each mix once")

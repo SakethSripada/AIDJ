@@ -63,6 +63,10 @@ void LiveSource::advance (double)
     snapshots.add (engine.snapshot(), latency, engine.config().sampleRate);
     heard = snapshots.at ((double) devices::steadyNow() * 1.0e-9 + untilSeen, [this] (TrackId id) { return library.find (id); });
     current = session->state();
+
+    // A plan that hasn't begun waits at its first beat, while the clock of the engine goes on for whoever plays by hand.
+    if (current->mode == session::Mode::idle && ! current->plan->items.empty()
+        && std::none_of (heard.decks.begin(), heard.decks.end(), [] (auto& d) { return d.isPlaying; })) heard.beat = 0;
     for (int d = 0; d < engine::maxDecks; ++d) decks[(std::size_t) d] = booth.status (d);
 
     previewer.setVolume (heard.masterValues[(std::size_t) engine::MasterParam::headphoneGain]);
@@ -77,6 +81,9 @@ booth::Booth::LoadResult LiveSource::load (int deck, TrackId id, bool evenIfPlay
     return t == nullptr ? booth::Booth::LoadResult::notFound : booth.load (deck, t, evenIfPlaying);
 }
 
+void LiveSource::startSet()                     { act ([this] { return session->start (person); }); }
+void LiveSource::pauseSet (bool on)             { act ([this, on] { return session->pause (on, person); }); }
+void LiveSource::endSet()                       { act ([this] { return session->stop (person); }); }
 void LiveSource::takeOver()                     { acts.run ([this] { session->takeOver(); }); }
 void LiveSource::giveBack()                     { acts.run ([this] { session->giveBack(); }); }
 void LiveSource::keepPlaying (int bars)         { act ([this, bars] { return session->keepPlaying (bars, person); }); }
