@@ -18,7 +18,7 @@ ditto "$build/src/app/AIDJ_artefacts/Release/AIDJ.app" "$app"
 
 if [ -n "$models" ]; then
     mkdir -p "$app/Contents/Resources/Models"
-    cp "$models"/*.onnx "$app/Contents/Resources/Models/"
+    cp "$models"/* "$app/Contents/Resources/Models/"
 fi
 
 # From the inside out. Without an account at Apple this is all that can be signed, so a Mac that downloads the

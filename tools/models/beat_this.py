@@ -4,7 +4,7 @@ and weights): the small model with the seed 1.
 
     git clone https://github.com/CPJKU/beat_this
     git -C beat_this checkout b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c
-    curl -LO https://github.com/danigb/beat-this-rs/raw/1ae768e78f1ad83b0ed3886241dc29ffde853c40/models/beat_this_small.onnx
+    curl -LO https://raw.githubusercontent.com/danigb/beat-this-rs/1ae768e78f1ad83b0ed3886241dc29ffde853c40/models/beat_this_small.onnx
     pip install torch einops rotary-embedding-torch onnx onnxruntime
     python beat_this.py beat_this beat_this_small.onnx beat_this_small1.onnx
 

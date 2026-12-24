@@ -19,7 +19,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # They are the same until tools/models changes, and are kept until then.
+  models:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: kept
+        with:
+          path: models
+          key: models-${{ hashFiles('tools/models/*', 'src/analysis/models/ModelFiles.cpp') }}
+      - uses: actions/setup-python@v5
+        if: steps.kept.outputs.cache-hit != 'true'
+        with:
+          python-version: '3.13'
+      - name: Make the models
+        if: steps.kept.outputs.cache-hit != 'true'
+        run: |
+          pip install -r tools/models/requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+          tools/models/make.sh models
+      - uses: actions/upload-artifact@v4
+        with:
+          name: models
+          path: models
+          retention-days: 1
+
   build:
+    needs: models
     name: ${{ matrix.system }}
     runs-on: ${{ matrix.system }}
     timeout-minutes: 120
@@ -62,10 +89,14 @@ jobs:
         run: |
           xvfb-run -a ctest --test-dir build/tests/devices --output-on-failure --timeout 300
           xvfb-run -a ctest --test-dir build/tests/app --output-on-failure --timeout 300
+      - uses: actions/download-artifact@v4
+        with:
+          name: models
+          path: models
       - name: Pack for macOS
         if: runner.os == 'macOS'
         run: |
-          tools/mac/pack.sh build AIDJ.app
+          tools/mac/pack.sh build AIDJ.app models
           ditto -c -k --keepParent AIDJ.app AIDJ-mac.zip
       - name: Open it on the Mac
         if: runner.os == 'macOS'
@@ -78,11 +109,12 @@ jobs:
       - name: Pack for Windows
         if: runner.os == 'Windows'
         shell: pwsh
-        run: tools/windows/pack.ps1 build AIDJ-windows
+        run: tools/windows/pack.ps1 build AIDJ-windows models
       - name: Pack for Linux
         if: runner.os == 'Linux'
         run: |
           mv build/src/app/AIDJ_artefacts/Release AIDJ
+          cp -r models AIDJ/Models
           tar -czf AIDJ-linux.tar.gz AIDJ
       - uses: actions/upload-artifact@v4
         with:
@@ -109,6 +141,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
+          pattern: AIDJ-*
           merge-multiple: true
       - run: |
           gh release view "$NAME" > /dev/null 2>&1 || gh release create "$NAME" --draft --target "$GITHUB_SHA" --title "AIDJ $NAME" --notes "Built from $GITHUB_SHA."
