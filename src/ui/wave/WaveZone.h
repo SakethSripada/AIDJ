@@ -102,6 +102,11 @@ private:
     int gridDeck = -1;
     GridEdit* gridEdit = nullptr;
 
+    engine::Snapshot drawn;                         // what the last picture shows
+    const void* drawnState = nullptr;
+    double drawnAt = -1.0;
+    bool isStill() const;
+
     /** What a lane shows of its track besides where that is. */
     struct Showing
     {

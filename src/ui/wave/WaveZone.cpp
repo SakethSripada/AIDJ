@@ -132,6 +132,23 @@ void WaveZone::follow (int deck, double sinceLast)
     s.slide.step (sinceLast, 0.01);
 }
 
+/** Whether the last picture still holds. What changes without the music moving, such as gains, shows a little later. */
+bool WaveZone::isStill() const
+{
+    if (drag != Drag::none || gridEdit != nullptr || zoom.isMoving() || ahead.isMoving() || clock - drawnAt > 0.25) return false;
+    const auto& now = source.snapshot();
+    if (now.beat != drawn.beat || moves.state() != drawnState) return false;
+    for (const int d : decks)
+    {
+        const auto &is = now.decks[(std::size_t) d], &was = drawn.decks[(std::size_t) d];
+        const auto& s = showing[(std::size_t) d];
+        if (s.arrived.isMoving() || s.slide.isMoving()) return false;
+        if (is.track != was.track || is.sourceSeconds != was.sourceSeconds || is.isPlaying != was.isPlaying || is.isTaken != was.isTaken
+            || is.loopStart != was.loopStart || is.loopBeats != was.loopBeats) return false;
+    }
+    return true;
+}
+
 void WaveZone::frame (double seconds, double sinceLast)
 {
     clock = seconds;
@@ -147,6 +164,13 @@ void WaveZone::frame (double seconds, double sinceLast)
         source.scratch (dragDeck, (float) (-std::exchange (dragged, 0.0) * secondsPerPixel / juce::jmax (0.004, sinceLast)));
     }
 
+    const auto& now = source.snapshot();
+    const bool isEmpty = std::none_of (decks.begin(), decks.end(), [&] (int d) { return now.decks[(std::size_t) d].isLoaded; });
+    if (isEmpty && now.beat == drawn.beat && drawnAt >= 0.0) drawnAt = seconds;
+    if (isStill()) return;
+    drawn = now;
+    drawnState = moves.state();
+    drawnAt = seconds;
     repaint();
 }
 

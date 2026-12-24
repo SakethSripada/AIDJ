@@ -29,7 +29,13 @@ void AgentStatus::frame (double seconds)
     const bool isHandsOn = state != nullptr && state->mode == session::Mode::handsOn;
     takeOver.setLabel (! isHandsOn ? "Take Over" : state->giveBackBeat >= 0.0 ? "Cancel" : "Give Back");
     takeOver.setToggleState (isHandsOn && state->giveBackBeat < 0.0, juce::dontSendNotification);
-    const bool canHand = isHandsOn || (state != nullptr && (! state->agents.empty() || state->timeline != nullptr));
+    const bool canHand = isHandsOn || (state != nullptr && (! state->agents.empty() || state->mode != session::Mode::idle));
+    if (takeOver.isVisible() != canHand)
+    {
+        takeOver.setVisible (canHand);
+        resized();
+        repaint();
+    }
     takeOver.setEnabled (canHand);
     takeOver.setReasonWhenDisabled ("Nobody else is playing");
     takeOver.setHint (isHandsOn ? "The plan goes on at the next phrase, and controls glide to where it wants them" : "Everything stays as it sounds now, and the plan waits until you give back");

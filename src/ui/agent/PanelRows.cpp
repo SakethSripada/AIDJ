@@ -1,6 +1,7 @@
 #include "PanelRows.h"
 #include "ui/agent/AgentLine.h"
 #include "ui/support/Format.h"
+#include <set>
 #include <cmath>
 
 namespace aidj::ui
@@ -66,7 +67,7 @@ std::vector<PanelRow> nextRows (const PlannedMoves& moves, const engine::Snapsho
     if (present.title.isNotEmpty()) rows.push_back (present);
 
     std::vector<const PlannedMove*> group;
-    int explained = 0;
+    std::set<int> explained;
     const auto finish = [&]
     {
         if (group.empty()) return;
@@ -80,9 +81,8 @@ std::vector<PanelRow> nextRows (const PlannedMoves& moves, const engine::Snapsho
         // The reason of a mix stands at its first step only.
         if (const auto* item = state->plan->item (row.item); row.mix == 0 && item != nullptr && group.front()->kind == PlannedMove::Kind::start)
             if (const auto* into = state->plan->mixInto (item->id)) row.mix = into->id;
-        if (const auto* mix = state->plan->mix (row.mix); mix != nullptr && explained != row.mix)
+        if (const auto* mix = state->plan->mix (row.mix); mix != nullptr && explained.insert (row.mix).second)
         {
-            explained = row.mix;
             row.detail = describe (*mix) + (mix->why.empty() ? juce::String() : ". " + juce::String (mix->why));
             row.isAutomatic = mix->author == "autopilot";
         }

@@ -1,3 +1,4 @@
+#include "PendingMessages.h"
 #include "UiFixture.h"
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
@@ -124,6 +125,7 @@ TEST_CASE ("A deck that is heard is replaced only on purpose")
     REQUIRE (replace != nullptr);
     CHECK (replace->isShowing() == f.view->isShowing());
     replace->onClick();
+    test::handlePendingMessages();
     f.frame();
     CHECK (f.source.deck (0).track->id == 9);
 }

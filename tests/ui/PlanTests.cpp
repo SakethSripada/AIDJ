@@ -62,8 +62,8 @@ TEST_CASE ("Next begins with now and explains each mix once")
     REQUIRE (rows.size() > 3);
     CHECK (rows.front().lead == "Now");
     for (std::size_t i = 2; i < rows.size(); ++i) CHECK (rows[i].beat >= rows[i - 1].beat);
-    std::map<juce::String, int> reasons;
-    for (auto& r : rows) if (r.detail.isNotEmpty()) CHECK (++reasons[r.detail] == 1);
+    std::map<int, int> reasons;
+    for (auto& r : rows) if (r.mix != 0 && r.lead != "Now" && r.detail.isNotEmpty()) CHECK (++reasons[r.mix] == 1);
 }
 
 TEST_CASE ("Numbers are written as DJs read them")

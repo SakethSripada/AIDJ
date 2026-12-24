@@ -29,6 +29,7 @@ private:
     struct Heard { engine::Snapshot snapshot; double at = 0; };
     std::array<Heard, capacity> ring;
     std::size_t count = 0;                      // of all that were added
+    engine::Snapshot first;
     double origin = 0;                          // when frame 0 would have been heard
 
     const Heard& last (std::size_t back) const  { return ring[(count - 1 - back) % capacity]; }

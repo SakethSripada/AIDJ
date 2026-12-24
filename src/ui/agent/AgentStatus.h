@@ -31,6 +31,6 @@ private:
     Button takeOver { "Take Over", Icon::none, "Take Over", Button::Face::solid };
     Button letGo { "Held controls", Icon::hand, "3 held", Button::Face::ghost };
 
-    juce::Rectangle<int> field() const          { return getLocalBounds().withTrimmedRight (88); }
+    juce::Rectangle<int> field() const          { return getLocalBounds().withTrimmedRight (takeOver.isVisible() ? 88 : 0); }
 };
 }

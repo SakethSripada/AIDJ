@@ -185,6 +185,7 @@ TEST_CASE ("The beat grid is edited on the deck")
         Fixture::drag (f.view->waves(), { 700, 40 }, { 720, 40 });
         CHECK (panel.edit()->grid().secondsAt (0.0) > before.secondsAt (0.0));
         CHECK (f.source.takeCalls().empty());
+        f.frame();
         press ("Undo the last step");
         CHECK (panel.edit()->grid() == before);
     }

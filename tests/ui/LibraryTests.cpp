@@ -127,7 +127,7 @@ TEST_CASE ("Crates are dragged into folders, and never into themselves")
     Fixture f (DemoSource::Scene::byHand);
     auto& tree = f.view->library().crates();
     library::Crate folder, crate;
-    for (auto& c : f.source.crates()) if (c.kind == library::Crate::Kind::folder && folder.id == 0) folder = c;
+    for (auto& c : f.source.crates()) if (c.kind == library::Crate::Kind::folder) folder = c;
     for (auto& c : f.source.crates()) if (c.kind == library::Crate::Kind::crate && c.parent != folder.id) crate = c;
     REQUIRE (folder.id != 0);
     REQUIRE (crate.id != 0);

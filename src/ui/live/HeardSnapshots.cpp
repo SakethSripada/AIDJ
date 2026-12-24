@@ -6,6 +6,7 @@ namespace aidj::ui
 {
 void HeardSnapshots::add (const engine::Snapshot& s, double latency, double sampleRate)
 {
+    if (count == 0) first = s;                      // where the controls stand before anything is heard
     if (s.hostTimeNs == 0) return;
     if (count > 0 && s.hostTimeNs == last (0).snapshot.hostTimeNs && s.frame == last (0).snapshot.frame) return;
     if (count > 0 && s.frame < last (0).snapshot.frame) count = 0;
@@ -22,7 +23,7 @@ void HeardSnapshots::add (const engine::Snapshot& s, double latency, double samp
 
 engine::Snapshot HeardSnapshots::at (double seconds, const Tracks& tracks) const
 {
-    if (count == 0) return {};
+    if (count == 0) return first;
 
     const std::size_t kept = std::min (count, capacity);
     std::size_t back = 0;

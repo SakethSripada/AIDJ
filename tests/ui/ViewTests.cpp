@@ -180,5 +180,5 @@ TEST_CASE ("A still window paints nothing")
     for (int i = 0; i < 5; ++i) f.frame();
     test::PaintMarks marks (*f.view);
     f.frame (1.0 / 60.0);
-    CHECK (marks.isEmpty());
+    for (auto& r : marks.take()) FAIL_CHECK (r.toString());
 }
