@@ -95,7 +95,8 @@ Result<std::string> with (const std::string& text, const std::string& name, cons
         // Settings that a person added to our entry stay.
         auto& mine = file[serversKey][name];
         if (! mine.is_object()) mine = Json::object();
-        for (auto& [key, value] : toJson (*entry).items()) mine[key] = value;
+        const auto wanted = toJson (*entry);            // must outlive the loop
+        for (auto& [key, value] : wanted.items()) mine[key] = value;
     }
     else if (file.contains (serversKey)) file.at (serversKey).erase (name);
 
