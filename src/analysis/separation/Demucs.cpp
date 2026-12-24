@@ -46,6 +46,7 @@ public:
             for (auto& channel : stem.channels)
                 for (std::size_t n = 0; n < total; ++n) channel[n] /= weights[n];
 
+        if (progress && ! progress (1)) return stopped;
         return Ok {};
     }
 
