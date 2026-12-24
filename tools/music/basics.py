@@ -86,12 +86,12 @@ def in_blocks(x, size, before, after, change):
     for index, channel in enumerate(channels):
         padded = np.concatenate([np.zeros(before, np.float32), channel, np.zeros(after + hop, np.float32)])
         for start in range(0, count, hop):
-            block = padded[start:start + size]
+            block = padded[start : start + size]
             if not block.any():
                 continue
             length = min(hop, count - start)
             made = np.fft.irfft(change(np.fft.rfft(block, size), index), size)
-            out[index, start:start + length] = made[before:before + length]
+            out[index, start : start + length] = made[before : before + length]
     return out.reshape(x.shape)
 
 

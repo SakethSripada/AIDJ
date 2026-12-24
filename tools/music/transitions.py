@@ -64,5 +64,5 @@ def roll(song, bus, kit, drum, bar, bars, level=0.6, late_steps=32):
     while beat < end - 1e-6:
         done = (beat - bar * 4) / (bars * 4)
         step = 1.0 if done < 0.5 else 0.5 if done < 0.75 else 0.25 if done < 0.875 or late_steps < 32 else 0.125
-        bus.put(beat, kit.next(drum), level * (0.3 + 0.7 * done ** 1.3))
+        bus.put(beat, kit.next(drum), level * (0.3 + 0.7 * done**1.3))
         beat += step

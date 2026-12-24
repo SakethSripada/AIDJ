@@ -8,30 +8,31 @@ import numpy as np
 from basics import RATE, bell, fade_edges, frames, hertz, noise, random_for, times
 
 TABLE = 2048
-LEVELS = 20                                     # how many positions of the filter a note is made from
+LEVELS = 20  # how many positions of the filter a note is made from
 
 
 @dataclass(frozen=True)
 class Patch:
     """A subtractive voice: unison oscillators, a low-pass filter with a decay, and an envelope."""
-    shape: str = "saw"                          # saw, square, triangle, organ, hollow, reed
+
+    shape: str = "saw"  # saw, square, triangle, organ, hollow, reed
     voices: int = 1
-    detune: float = 0.0                         # cents from the middle to the outermost voice
-    width: float = 0.0                          # 0 to 1, how far the voices are spread
+    detune: float = 0.0  # cents from the middle to the outermost voice
+    width: float = 0.0  # 0 to 1, how far the voices are spread
     cutoff: float = 2000.0
-    sweep: float = 0.0                          # octaves that the filter starts above the cutoff
+    sweep: float = 0.0  # octaves that the filter starts above the cutoff
     sweep_time: float = 0.15
     resonance: float = 0.8
-    tracking: float = 0.4                       # how much of the pitch the filter follows
+    tracking: float = 0.4  # how much of the pitch the filter follows
     attack: float = 0.003
     decay: float = 0.3
     sustain: float = 0.7
     release: float = 0.08
-    sub: float = 0.0                            # a sine an octave below
+    sub: float = 0.0  # a sine an octave below
     breath: float = 0.0
     drive: float = 0.0
-    vibrato: float = 0.0                        # cents
-    glide_from: float = 0.0                     # semitones, over the first 60 ms
+    vibrato: float = 0.0  # cents
+    glide_from: float = 0.0  # semitones, over the first 60 ms
 
     def but(self, **changes):
         return replace(self, **changes)
@@ -48,7 +49,7 @@ def harmonics_of(shape, count):
     if shape == "hollow":
         return np.abs(np.sin(np.pi * k * 0.28)) / k
     if shape == "reed":
-        return (0.35 + np.exp(-((k - 5.0) / 3.0) ** 2)) / k ** 0.9
+        return (0.35 + np.exp(-(((k - 5.0) / 3.0) ** 2))) / k**0.9
     if shape == "organ":
         bars = np.zeros(count)
         for harmonic, level in ((1, 1.0), (2, 0.8), (3, 0.55), (4, 0.3), (6, 0.18), (8, 0.12)):
@@ -86,9 +87,9 @@ def play(patch, midi, seconds, velocity=0.8, seed=0):
     corner = cutoff * 2.0 ** (np.linspace(0, most, LEVELS))[:, None]
     ratio = f[None, :] / corner
     q = max(0.55, patch.resonance)
-    response = 1.0 / np.sqrt((1 - ratio ** 2) ** 2 + (ratio / q) ** 2) / np.sqrt(1 + ratio ** 4)
+    response = 1.0 / np.sqrt((1 - ratio**2) ** 2 + (ratio / q) ** 2) / np.sqrt(1 + ratio**4)
     spectrum = np.zeros((LEVELS, TABLE // 2 + 1), dtype=np.complex128)
-    spectrum[:, 1:count + 1] = -0.5j * TABLE * harmonics_of(patch.shape, count) * response
+    spectrum[:, 1 : count + 1] = -0.5j * TABLE * harmonics_of(patch.shape, count) * response
     tables = np.fft.irfft(spectrum, TABLE, axis=1)
     tables = np.concatenate([tables, tables[:, :1]], axis=1).astype(np.float32)
     row = octaves / most * (LEVELS - 1)
@@ -127,16 +128,17 @@ def play(patch, midi, seconds, velocity=0.8, seed=0):
 @dataclass(frozen=True)
 class Struck:
     """Something hit or plucked: each partial has its own level and dies away on its own."""
+
     partials: int = 24
-    slope: float = 1.2                          # how fast the levels fall with the number of the partial
-    decay: float = 1.6                          # seconds for the first partial of middle C
-    damping: float = 0.35                       # how much sooner higher partials die
-    stiffness: float = 0.0004                   # stretches the partials, as in a piano
-    position: float = 0.13                      # where it is hit; takes out some partials
+    slope: float = 1.2  # how fast the levels fall with the number of the partial
+    decay: float = 1.6  # seconds for the first partial of middle C
+    damping: float = 0.35  # how much sooner higher partials die
+    stiffness: float = 0.0004  # stretches the partials, as in a piano
+    position: float = 0.13  # where it is hit; takes out some partials
     knock: float = 0.1
     release: float = 0.12
     spread: float = 0.3
-    ratios: tuple = ()                          # partials of a bell or a bar in place of harmonics
+    ratios: tuple = ()  # partials of a bell or a bar in place of harmonics
 
 
 def strike(sound, midi, seconds, velocity=0.8, seed=0):
@@ -187,7 +189,16 @@ def tine(midi, seconds, velocity=0.8, seed=0, bark=1.0):
 PIANO = Struck()
 PLUCK = Struck(partials=30, slope=0.9, decay=0.7, damping=0.25, position=0.2, knock=0.04, stiffness=0.00005)
 MUTED = Struck(partials=18, slope=1.1, decay=0.16, damping=0.3, position=0.12, knock=0.15, stiffness=0.0001)
-FINGER_BASS = Struck(partials=22, slope=1.15, decay=0.8, damping=0.3, position=0.17, knock=0.05,
-                     stiffness=0.00008, spread=0.0, release=0.05)
+FINGER_BASS = Struck(
+    partials=22,
+    slope=1.15,
+    decay=0.8,
+    damping=0.3,
+    position=0.17,
+    knock=0.05,
+    stiffness=0.00008,
+    spread=0.0,
+    release=0.05,
+)
 MARIMBA = Struck(slope=1.6, decay=0.35, damping=1.5, knock=0.12, ratios=(1.0, 3.93, 9.6))
 GLASS = Struck(slope=1.0, decay=1.4, damping=0.4, knock=0.02, ratios=(1.0, 2.76, 5.4, 8.93, 13.3))

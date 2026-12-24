@@ -23,12 +23,12 @@ def moving_filter(x, response, size=2048):
         moments = (index * hop - size / 2) / RATE
         spectra = np.fft.rfft(blocks, axis=2) * response(f, moments).astype(np.float32)
         blocks = np.fft.irfft(spectra, size, axis=2).astype(np.float32) * window
-        for lane in range(4):                   # every fourth block doesn't overlap, so it can be added at once
+        for lane in range(4):  # every fourth block doesn't overlap, so it can be added at once
             some = blocks[:, lane::4]
             if some.shape[1]:
                 a = (start + lane) * hop
-                out[:, a:a + some.shape[1] * size] += some.reshape(x.shape[0], -1)
-    return out[:, size:size + count] / np.float32(1.5)
+                out[:, a : a + some.shape[1] * size] += some.reshape(x.shape[0], -1)
+    return out[:, size : size + count] / np.float32(1.5)
 
 
 def opening(points, low=False, resonance=2.0):
@@ -41,7 +41,7 @@ def opening(points, low=False, resonance=2.0):
         ratio = np.maximum(f, 1.0)[None, :] / corner
         if low:
             ratio = 1 / ratio
-        shape = 1 / np.sqrt(1 + ratio ** 6)
+        shape = 1 / np.sqrt(1 + ratio**6)
         return shape * (1 + (resonance - 1) * np.exp(-0.5 * (np.log2(ratio) / 0.18) ** 2))
 
     return response
@@ -66,10 +66,10 @@ def reverb(x, seconds=1.8, before=0.018, dark=0.35, low_cut=220.0, seed="room"):
         band = filtered(white, lambda f: bell(f, center, 1.0, 40) / 100)
         impulse += band * np.exp(-6.9 * t / life) * (1000 / center) ** 0.25
     impulse *= np.minimum(1, t / 0.012)
-    for _ in range(14):                         # the first echoes, from the walls
+    for _ in range(14):  # the first echoes, from the walls
         at = frames(random.uniform(0.004, 0.06))
         impulse[random.integers(2), at] += random.choice([-1, 1]) * 5.0 * np.exp(-at / RATE / 0.04)
-    impulse /= np.sqrt(np.sum(impulse ** 2, axis=1, keepdims=True))
+    impulse /= np.sqrt(np.sum(impulse**2, axis=1, keepdims=True))
     impulse = np.pad(impulse, ((0, 0), (frames(before), 0)))
     return convolved(filtered(x, lambda f: high_pass(f, low_cut) * low_pass(f, 9500)), impulse)
 
@@ -116,7 +116,7 @@ def ducking(count, moments, depth=0.8, seconds=0.3, curve=1.6, attack=0.004):
         start = frames(moment) - lead
         a, b = max(start, 0), min(start + dip.size, count)
         if b > a:
-            level[a:b] = np.minimum(level[a:b], dip[a - start:b - start])
+            level[a:b] = np.minimum(level[a:b], dip[a - start : b - start])
     return level
 
 

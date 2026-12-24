@@ -17,8 +17,10 @@ def make(name, folder):
     began = time.time()
     song = songbook.SONGS[name]()
     assert song.name == name, (song.name, name)
-    place = Path(folder) / name
-    place.mkdir(parents=True, exist_ok=True)
+    # Made beside the old one and then moved, so that nobody reads half a file.
+    final, place = Path(folder) / name, Path(folder) / f".{name}"
+    final.mkdir(parents=True, exist_ok=True)
+    place.mkdir(exist_ok=True)
     mix = np.zeros_like(next(iter(song.stems.values())))
     for stem, sound in song.stems.items():
         # The mix is the sum of the rounded stems, so it is exact in the files too.
@@ -26,8 +28,14 @@ def make(name, folder):
     write_wav(place / "mix.wav", mix)
     facts = describe(song, mix)
     (place / "truth.json").write_text(json.dumps(facts, indent=1) + "\n")
-    print(f"{name}: {facts['seconds']:.0f} s, {facts['loudness']['drop']:.1f} LUFS in the drop, "
-          f"peak {facts['loudness']['truePeak']:.2f} dBTP, {song.mastering}, made in {time.time() - began:.0f} s", flush=True)
+    for file in place.iterdir():
+        file.replace(final / file.name)
+    place.rmdir()
+    print(
+        f"{name}: {facts['seconds']:.0f} s, {facts['loudness']['drop']:.1f} LUFS in the drop, "
+        f"peak {facts['loudness']['truePeak']:.2f} dBTP, {song.mastering}, made in {time.time() - began:.0f} s",
+        flush=True,
+    )
 
 
 if __name__ == "__main__":

@@ -2,8 +2,7 @@
 
 import numpy as np
 
-from basics import (bell, fade_edges, filtered, frames, high_pass, low_pass, noise, normalized, random_for,
-                    stereo, times)
+from basics import bell, fade_edges, filtered, frames, high_pass, low_pass, noise, normalized, random_for, stereo, times
 
 
 def swept_sine(t, low, high, fall, start=0.0):
@@ -59,7 +58,7 @@ def metal(random, count, brightness):
 def hat(random, length=0.035, bright=1.0, air=0.5):
     count = frames(length * 7)
     t = times(count)
-    shape = lambda f: high_pass(f, 7000 * bright, 3) * low_pass(f, 12500, 2)
+    shape = lambda f: high_pass(f, 7000 * bright, 3) * low_pass(f, 11500, 2)
     ring = noise(random, count, shape) * air + filtered(metal(random, count, bright), shape) * (1 - air) * 1.6
     side = noise(random, count, shape) * 0.12
     level = np.exp(-t / length)
@@ -99,7 +98,9 @@ def shaker(random, length=0.045, tone=7800.0, pan=0.25):
 
 def rim(random, tune=1720.0, pan=-0.2):
     t = times(frames(0.12))
-    x = np.sin(2 * np.pi * tune * t) * np.exp(-t / 0.011) + 0.7 * np.sin(2 * np.pi * tune * 0.29 * t) * np.exp(-t / 0.016)
+    x = np.sin(2 * np.pi * tune * t) * np.exp(-t / 0.011) + 0.7 * np.sin(2 * np.pi * tune * 0.29 * t) * np.exp(
+        -t / 0.016
+    )
     x += 0.4 * noise(random, t.size, lambda f: high_pass(f, 1500)) * np.exp(-t / 0.002)
     return stereo(normalized(fade_edges(np.tanh(1.5 * x))), pan)
 

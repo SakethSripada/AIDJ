@@ -35,8 +35,8 @@ class Grid:
         beat is off by about `hand` seconds, and `push` gives (bar, relative tempo) for whole sections."""
         random = random_for("drummer", seed)
         count = bars * 4 + 9
-        slow = smooth(random.standard_normal(count + 64), 49)[32:32 + count]
-        medium = smooth(random.standard_normal(count + 64), 13)[32:32 + count]
+        slow = smooth(random.standard_normal(count + 64), 49)[32 : 32 + count]
+        medium = smooth(random.standard_normal(count + 64), 13)[32 : 32 + count]
         tempo = 1 + wander * (slow / slow.std() * 0.8 + medium / medium.std() * 0.35)
         if push:
             tempo *= np.interp(np.arange(count) / 4, *zip(*push))

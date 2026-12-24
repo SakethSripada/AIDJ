@@ -7,11 +7,27 @@ import numpy as np
 from basics import pitch_class
 
 QUALITIES = {
-    "": (0, 4, 7), "m": (0, 3, 7), "7": (0, 4, 7, 10), "m7": (0, 3, 7, 10), "maj7": (0, 4, 7, 11),
-    "9": (0, 4, 7, 10, 14), "m9": (0, 3, 7, 10, 14), "maj9": (0, 4, 7, 11, 14), "add9": (0, 4, 7, 14),
-    "madd9": (0, 3, 7, 14), "sus2": (0, 2, 7), "sus4": (0, 5, 7), "7sus4": (0, 5, 7, 10), "6": (0, 4, 7, 9),
-    "m6": (0, 3, 7, 9), "m11": (0, 3, 7, 10, 14, 17), "5": (0, 7), "dim": (0, 3, 6), "m7b5": (0, 3, 6, 10),
-    "13": (0, 4, 10, 14, 21), "7b9": (0, 4, 7, 10, 13),
+    "": (0, 4, 7),
+    "m": (0, 3, 7),
+    "7": (0, 4, 7, 10),
+    "m7": (0, 3, 7, 10),
+    "maj7": (0, 4, 7, 11),
+    "9": (0, 4, 7, 10, 14),
+    "m9": (0, 3, 7, 10, 14),
+    "maj9": (0, 4, 7, 11, 14),
+    "add9": (0, 4, 7, 14),
+    "madd9": (0, 3, 7, 14),
+    "sus2": (0, 2, 7),
+    "sus4": (0, 5, 7),
+    "7sus4": (0, 5, 7, 10),
+    "6": (0, 4, 7, 9),
+    "m6": (0, 3, 7, 9),
+    "m11": (0, 3, 7, 10, 14, 17),
+    "5": (0, 7),
+    "dim": (0, 3, 6),
+    "m7b5": (0, 3, 6, 10),
+    "13": (0, 4, 10, 14, 21),
+    "7b9": (0, 4, 7, 10, 13),
 }
 CAMELOT_MINOR = {8: 1, 3: 2, 10: 3, 5: 4, 0: 5, 7: 6, 2: 7, 9: 8, 4: 9, 11: 10, 6: 11, 1: 12}
 
@@ -61,7 +77,7 @@ def voicing(chord, center=62, previous=None, notes=4):
         if previous:
             cost = 0.35 * cost + np.mean([min(abs(p - q) for q in previous) for p in pitches])
         if pitches[0] < 52 and pitches[1] - pitches[0] < 3:
-            cost += 4                           # seconds in the low register are mud
+            cost += 4  # seconds in the low register are mud
         if cost < least:
             best, least = pitches, cost
     return best

@@ -7,8 +7,8 @@ import numpy as np
 
 import master
 import synth
-from basics import RATE, frames, gain, midi_of, random_for, stereo
-from effects import curve, ducking
+from basics import RATE, filtered, frames, gain, midi_of, random_for, stereo
+from effects import curve, ducking, opening
 from harmony import camelot, progression, voicing
 from voice import ALTO, sing
 
@@ -17,10 +17,10 @@ STEMS = ("drums", "bass", "melody", "vocals")
 
 @dataclass
 class Section:
-    kind: str                                   # as aidj::Section::Kind
+    kind: str  # as aidj::Section::Kind
     bars: int
     energy: float
-    name: str = ""                              # what this script calls it, if the kind isn't enough
+    name: str = ""  # what this script calls it, if the kind isn't enough
     bar: int = field(default=0, init=False)
 
 
@@ -36,7 +36,7 @@ class Bus:
         start = frames(float(self.song.grid.seconds(beat)) + late - lead)
         a, b = max(start, 0), min(start + sound.shape[1], self.song.length)
         if b > a:
-            self.sound[:, a:b] += sound[:, a - start:b - start] * np.float32(level)
+            self.sound[:, a:b] += sound[:, a - start : b - start] * np.float32(level)
 
     def notes(self, instrument, notes, level=1.0, humanize=0.0):
         """notes is [(beat, midi, beats, velocity)]; instrument is a Patch, a Struck or a function."""
@@ -56,6 +56,11 @@ class Bus:
         self.sound = self.sound + np.float32(level) * effect(self.sound, *arguments, **options)
         return self
 
+    def tone(self):
+        """The equalizer that a voice gets in a studio, before its effects."""
+        self.sound = filtered(self.sound, master.balance(self.sound, 0.85, 10, 12, master.VOICE))
+        return self
+
     def ride(self, points):
         """A gain over (bar, decibels)."""
         self.sound *= curve(self.song.length, [(float(self.song.grid.seconds(b * 4)), gain(d)) for b, d in points])
@@ -72,7 +77,7 @@ class Bus:
         songs a mix that can be read, whatever the instruments give."""
         blocks = np.sort(master.block_loudness(self.sound, step=0.2))[::-1]
         power = 10 ** (blocks[blocks > blocks[0] - 25] / 10)
-        now = 10 * np.log10(np.mean(power[:max(1, len(power) // 3)]))
+        now = 10 * np.log10(np.mean(power[: max(1, len(power) // 3)]))
         self.song.stems[stem] += self.sound * np.float32(gain(loudness - now))
         return self
 
@@ -101,6 +106,19 @@ class Song:
 
     def starts(self, *names):
         return [s.bar for s in self.sections if s.name in names or s.kind in names]
+
+    def ends(self, *names, every=8):
+        """The last bar of every phrase in these sections, where fills go."""
+        return [
+            b + every - 1
+            for s in self.sections
+            if s.name in names or s.kind in names
+            for b in range(s.bar, s.bar + s.bars - every + 1, every)
+        ]
+
+    def sweep(self, points, **options):
+        """A filter for Bus.through (moving_filter, ...) that goes through (bar, hertz)."""
+        return opening([(float(self.grid.seconds(bar * 4)), corner) for bar, corner in points], **options)
 
     def section(self, name):
         return next(s for s in self.sections if s.name == name)
@@ -179,11 +197,22 @@ class Song:
                     late = 0.0 if solid else random.normal(0, human)
                     if not solid:
                         force *= random.uniform(0.9, 1.0)
-                    bus.put(beat, kit.next(name), trim * force ** 1.4, late)
+                    bus.put(beat, kit.next(name), trim * force**1.4, late)
                     if solid and force > 0.45:
                         self.kicks.append(float(self.grid.seconds(beat)))
                     if name in ("snare", "clap") and force > 0.65:
                         self.snares.append(float(self.grid.seconds(beat)) + late)
+
+    def beat(self, bus, kit, bars, ends=(), four="9...9...9...9...", fills=("9...9...9..9....",)):
+        """A kick in every bar, and one of the fills in turn at the end of each phrase."""
+        ends = set(ends)
+        self.drums(bus, kit, {"kick": four}, [b for b in bars if b not in ends])
+        for index, bar in enumerate(sorted(ends & set(bars))):
+            self.drums(bus, kit, {"kick": fills[index % len(fills)]}, [bar])
+
+    def crashes(self, bus, kit, *names, level=0.2):
+        for bar in self.starts(*names):
+            bus.put(bar * 4, kit.next("crash"), level)
 
     def melody(self, text, bars, transpose=0, velocity=0.8, shape=(1.0, 0.86, 0.93, 0.84)):
         """'a4:1.5 c5:.5 -:2' at each of these bars, as notes. The beat of a note gives its accent."""
@@ -251,7 +280,7 @@ class Song:
 
     # The end
 
-    def finish(self, loud="drop", loudness=-8.5, amount=0.6):
+    def finish(self, loud="drop", loudness=-8.5, amount=0.75):
         s = max((s for s in self.sections if s.name == loud or s.kind == loud), key=lambda s: s.energy)
         part = slice(*(frames(float(self.grid.seconds(b * 4))) for b in (s.bar, s.bar + s.bars)))
         tail = curve(self.length, [(0, 1), (self.length / RATE - 1.5, 1), (self.length / RATE - 0.05, 0)])
