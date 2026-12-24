@@ -1,5 +1,5 @@
 # Everything but main.cpp is a library, so that tests can use it.
-aidj_module(aidj_app_parts JUCE LINK aidj_ui aidj_devices aidj_session aidj_control aidj_mcp aidj_midi_ports aidj_analysis PRIVATE_LINK nlohmann_json::nlohmann_json)
+aidj_module(aidj_app_parts JUCE LINK aidj_ui aidj_devices aidj_control_session aidj_mcp aidj_midi_ports aidj_analysis PRIVATE_LINK nlohmann_json::nlohmann_json)
 target_compile_definitions(aidj_app_parts PRIVATE AIDJ_APP_VERSION="${PROJECT_VERSION}")
 
 juce_add_gui_app(AIDJ
