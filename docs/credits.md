@@ -20,6 +20,7 @@
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime) | Running the models that find beats and separate stems | MIT |
 | [Beat This!](https://github.com/CPJKU/beat_this) | The model that finds beats, by Francesco Foscarin, Jan Schlüter and Gerhard Widmer, with the weights from [beat-this-rs](https://github.com/danigb/beat-this-rs) | MIT |
 | [MusicalKeyCNN](https://github.com/a1ex90/MusicalKeyCNN) | The model that finds keys, by Alexander Sommer | MIT |
+| [MusicalKeyCNN](https://github.com/a1ex90/MusicalKeyCNN) | The model that finds keys, by Alexander Sommer | MIT |
 | [Spleeter](https://github.com/deezer/spleeter) | The models that separate stems, by Deezer | MIT |
 | [Demucs](https://github.com/adefossez/demucs) | Cleaner stems for whoever converts its weights. They don't come with AIDJ, as their license isn't clear | Code MIT |
 | [PicoSHA2](https://github.com/okdshin/PicoSHA2) | Checking downloaded models | MIT |

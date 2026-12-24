@@ -1,4 +1,5 @@
 #include "BeatModel.h"
+#include "analysis/models/ModelFiles.h"
 #include <algorithm>
 #include <cmath>
 
@@ -7,7 +8,7 @@ namespace aidj::analysis
 Result<BeatModel> BeatModel::load (const std::string& folder)
 {
     // One thread, as several tracks are analyzed side by side.
-    auto network = Network::load (folder + "/" + fileName, { .threads = 1 });
+    auto network = Network::load (pathOf (folder, fileName), { .threads = 1 });
     if (! network) return network.error();
     return BeatModel (std::move (*network));
 }

@@ -16,6 +16,7 @@ struct CommonLine
     std::vector<HeardBeat> beats;
     double share = 0;                           // how many of the beats of the line were heard, 0 to 1
     double agreement = 0;                       // how many of the beats that were heard are on it or halfway between
+    double tightness = 0;                       // how many of those around it are really near. Hands drift past it
 };
 
 CommonLine findCommonLine (std::span<const HeardBeat> heard);

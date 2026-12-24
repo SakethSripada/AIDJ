@@ -76,7 +76,7 @@ std::vector<HeardBeat> numberBeats (std::span<const HeardBeat> heard)
 
 CommonLine findCommonLine (std::span<const HeardBeat> heard)
 {
-    constexpr double near = 0.03, around = 0.012, binWidth = 0.005;
+    constexpr double near = 0.03, widest = 0.012, binWidth = 0.005;
     CommonLine best;
     const double usual = usualPeriod (heard);
     if (usual <= 0 || heard.size() < 32) return best;
@@ -85,7 +85,7 @@ CommonLine findCommonLine (std::span<const HeardBeat> heard)
     const double step = near / 2 * usual / length;
     double most = 0;
 
-    for (double period = usual * (1 - around); period <= usual * (1 + around); period += step)
+    for (double period = usual * (1 - widest); period <= usual * (1 + widest); period += step)
     {
         const auto bins = (std::size_t) std::ceil (period / binWidth), width = (std::size_t) std::lround (near / binWidth);
         std::vector<double> phases (bins);
@@ -99,6 +99,8 @@ CommonLine findCommonLine (std::span<const HeardBeat> heard)
         }
     }
 
+    double around = 0, close = 0;
+
     // One beat for each number: the one that is closest.
     for (auto& b : heard)
     {
@@ -106,12 +108,15 @@ CommonLine findCommonLine (std::span<const HeardBeat> heard)
         if (std::abs (place - std::round (place)) * best.line.period / 2 < 1.5 * near) best.agreement += 1.0 / (double) heard.size();
 
         const double number = std::round (place / 2), away = std::abs (b.seconds - best.line.at (number));
+        around += away < 3 * near;
+        close += away < near;
         if (away > 1.5 * near) continue;
         const HeardBeat numbered { number, b.seconds, b.weight };
         if (best.beats.empty() || best.beats.back().number < number) best.beats.push_back (numbered);
         else if (away < std::abs (best.beats.back().seconds - best.line.at (number))) best.beats.back() = numbered;
     }
 
+    best.tightness = close / std::max (around, 1.0);
     best.share = (double) best.beats.size() * best.line.period / (length + best.line.period);
     return best;
 }

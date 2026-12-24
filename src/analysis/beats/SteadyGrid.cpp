@@ -77,17 +77,17 @@ BeatLine combNear (const std::vector<float>& attacks, const BeatLine& line, doub
 }
 
 /** Blocks in which the attacks are clear but elsewhere mean that the tempo isn't constant. */
-bool holdsEverywhere (const std::vector<float>& curve, const BeatLine& line, double firstBeat, int count, const SteadyOptions& options)
+bool holdsEverywhere (const std::vector<float>& curve, const BeatLine& line, double firstBeat, int count, int blockBeats, double tolerance)
 {
     constexpr double clear = 5, reach = 0.045, slip = 0.03;
     int blocks = 0, bad = 0;
     bool runs = false, wasBad = false, allLate = true, allEarly = true;
     double farthest = 0;
 
-    for (int from = 0; from < std::max (count - options.blockBeats / 2, 1); from += options.blockBeats)
+    for (int from = 0; from < std::max (count - blockBeats / 2, 1); from += blockBeats)
     {
-        const auto fold = foldAt (curve, line, firstBeat + from, std::min (options.blockBeats, count - from), reach);
-        const bool isClear = fold.clarity > clear, isBad = isClear && std::abs (fold.offset) > options.tolerance;
+        const auto fold = foldAt (curve, line, firstBeat + from, std::min (blockBeats, count - from), reach);
+        const bool isClear = fold.clarity > clear, isBad = isClear && std::abs (fold.offset) > tolerance;
         blocks += isClear;
         bad += isBad;
         runs = runs || (isBad && wasBad);
@@ -101,6 +101,7 @@ bool holdsEverywhere (const std::vector<float>& curve, const BeatLine& line, dou
     const bool drifts = runs && bad > 2 && (allLate || allEarly) && farthest < slip;
     return bad <= 0.2 * blocks && ! drifts;
 }
+
 /** The attacks one by one, and the line through them. */
 SteadyGrid measured (const OnsetCurve& curve, BeatLine line, double firstBeat, double lastBeat)
 {
@@ -224,7 +225,10 @@ std::optional<SteadyGrid> fitSteadyGrid (const OnsetCurve& curve, std::span<cons
     const int count = (int) std::lround (lastBeat - firstBeat) + 1;
     line = combNear (softened (curve), line, firstBeat, count, options.lag);
     auto grid = measured (curve, line, firstBeat, lastBeat);
-    if (! holdsEverywhere (curve.all, grid.line, firstBeat, count, options)) return {};
+    if (! holdsEverywhere (curve.all, grid.line, firstBeat, count, options.blockBeats, options.tolerance)) return {};
+    // Where hands slow down and speed up again within a block, the attacks of the whole block are a blur.
+    constexpr double byHand = 0.01;
+    if (! holdsEverywhere (curve.all, grid.line, firstBeat, count, options.blockBeats / 4, byHand)) return {};
     return grid;
 }
 

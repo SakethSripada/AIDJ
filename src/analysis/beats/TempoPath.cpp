@@ -116,25 +116,13 @@ public:
             const double trust = std::clamp (beats[i].weight, 0.05, 1.0) * std::clamp (heights[i] / usual, 0.1f, 1.0f);
             attacks.push_back ({ beats[i].number, isAttack ? peaks[i].seconds : beats[i].seconds - lag, trust });
         }
+
+        // Lines cut the corners where a tempo bends. What they leave there is found the same way and added
+        // (Tukey's twicing), on top of a second for each beat, as lines of beats have to go up.
+        for (auto& a : attacks) corners.push_back ({ a.number, a.number + a.seconds - near (attacks, a.number), a.weight });
     }
 
-    double at (double beat) const
-    {
-        constexpr double reach = 4;
-        const auto isBefore = [] (const HeardBeat& a, double number) { return a.number < number; };
-        auto from = std::lower_bound (attacks.begin(), attacks.end(), beat - reach, isBefore);
-        auto to = std::lower_bound (from, attacks.end(), beat + reach + 0.5, isBefore);
-
-        // At the ends and in gaps, what is nearest.
-        while (to - from < 5 && (from != attacks.begin() || to != attacks.end()))
-        {
-            if (from != attacks.begin()) --from;
-            if (to != attacks.end()) ++to;
-        }
-
-        const std::span<const HeardBeat> near (from, to);
-        return fitLine (near, fitLine (near), 0.02, 0.01).at (beat);
-    }
+    double at (double beat) const                       { return near (attacks, beat) + near (corners, beat) - beat; }
 
     /** How far single attacks are from where at() puts them, typically. */
     double jitter() const
@@ -150,7 +138,26 @@ public:
     double clarity() const                              { return height; }
 
 private:
-    std::vector<HeardBeat> attacks;
+    /** At a beat, the line through what was heard in the bar before it and the bar after it. */
+    static double near (const std::vector<HeardBeat>& attacks, double beat)
+    {
+        constexpr double reach = 4;
+        const auto isBefore = [] (const HeardBeat& a, double number) { return a.number < number; };
+        auto from = std::lower_bound (attacks.begin(), attacks.end(), beat - reach, isBefore);
+        auto to = std::lower_bound (from, attacks.end(), beat + reach + 0.5, isBefore);
+
+        // At the ends and in gaps, what is nearest.
+        while (to - from < 5 && (from != attacks.begin() || to != attacks.end()))
+        {
+            if (from != attacks.begin()) --from;
+            if (to != attacks.end()) ++to;
+        }
+
+        const std::span<const HeardBeat> around (from, to);
+        return fitLine (around, fitLine (around), 0.02, 0.01).at (beat);
+    }
+
+    std::vector<HeardBeat> attacks, corners;
     double height = 0;
 };
 
@@ -305,11 +312,11 @@ std::optional<TempoPath> findTempoPath (const OnsetCurve& curve, std::span<const
 
     // Counting from beat to beat fails where many are missing or added. If one line has nearly all of them,
     // that doesn't matter.
-    constexpr double nearlyAll = 0.8, most = 0.55;
+    constexpr double nearlyAll = 0.8, most = 0.55, tight = 0.7;
     const auto common = findCommonLine (heard);
     const auto commonGrid = [&]() -> std::optional<SteadyGrid>
     {
-        return common.beats.size() < 32 ? std::nullopt : fitSteadyGrid (curve, common.beats, { .lag = lag });
+        return common.beats.size() < 32 || common.tightness < tight ? std::nullopt : fitSteadyGrid (curve, common.beats, { .lag = lag });
     };
 
     if (common.share > nearlyAll || common.agreement > nearlyAll) if (const auto grid = commonGrid()) return steadyPath (curve, *grid);

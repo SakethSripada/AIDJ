@@ -24,6 +24,8 @@ constexpr std::array files {
     ModelFile { ModelSet::beats, "beat_this_small1.onnx", 10401034, "1ce1b5e278609480ac21cc3e90ae8e44b45304026a6b8d989d047b8bf97710b0", beatThis, "MIT", beatThisSource, true },
     ModelFile { ModelSet::key, "keynet.onnx", 1852740, "c06941270ff95b597dd70a0d45d1fa8855de075b6b1df06fd94bb41492718cd1", "MusicalKeyCNN by Alexander Sommer", "MIT",
                 "https://github.com/a1ex90/MusicalKeyCNN", true },
+    ModelFile { ModelSet::key, "keynet.onnx", 1852740, "c06941270ff95b597dd70a0d45d1fa8855de075b6b1df06fd94bb41492718cd1", "MusicalKeyCNN by Alexander Sommer", "MIT",
+                "https://github.com/a1ex90/MusicalKeyCNN", true },
     ModelFile { ModelSet::spleeter, "spleeter-drums.onnx", spleeterBytes, "c671e3655ca70584c9536bd2e7d306ed693e6fd70190b8ebb6bbdc55f36bf258", spleeter, "MIT", spleeterSource, true },
     ModelFile { ModelSet::spleeter, "spleeter-bass.onnx", spleeterBytes, "b6f1bc3a560862f354dd6985e6ab0afe54a2159ee6836475c77b679355b04e6c", spleeter, "MIT", spleeterSource, true },
     ModelFile { ModelSet::spleeter, "spleeter-melody.onnx", spleeterBytes, "34f401ae7e2cdd802e93f6300d688a9b7463ef5a9ed28d19b34568670b88d1c6", spleeter, "MIT", spleeterSource, true },

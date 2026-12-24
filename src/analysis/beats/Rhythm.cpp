@@ -81,17 +81,18 @@ double countingFromSnares (const OnsetCurve& curve, const BeatGrid& grid, double
 
     constexpr double near = 0.01;
     const auto fast = isFast ? grid : grid.scaled (2);
-    std::array<double, 4> snares {};
+    std::array<double, 4> attacks {}, bass {};
     forEachBeat (fast, 0, from, to, [&] (std::size_t i, double seconds)
     {
         const auto peak = OnsetCurve::peakNear (curve.all, seconds, near);
-        snares[i % 4] += peak.height * (1.0f - bassNear (curve, peak.seconds));
+        attacks[i % 4] += peak.height;
+        bass[i % 4] += bassNear (curve, peak.seconds);
     });
 
-    // Of the two pairs of beats, the one with more snare, and whether both of its beats have it.
-    const auto pair = snares[0] + snares[2] > snares[1] + snares[3] ? 0u : 1u;
-    const double quieter = std::min (snares[pair], snares[pair + 2]), louder = std::max (snares[pair], snares[pair + 2]);
-    const bool countsFast = quieter > 0.6 * louder;
+    // Every other beat of the fast count is louder. If those are snares, the kicks are on the others. If there
+    // are kicks among them, they are all the beats there are, with hats between.
+    const auto loud = attacks[0] + attacks[2] > attacks[1] + attacks[3] ? 0u : 1u, soft = 1 - loud;
+    const bool countsFast = std::max (bass[loud], bass[loud + 2]) < std::max (bass[soft], bass[soft + 2]);
     return countsFast == isFast ? 1 : countsFast ? 2 : 0.5;
 }
 }

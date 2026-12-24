@@ -1,4 +1,5 @@
 #include "KeyModel.h"
+#include "analysis/models/ModelFiles.h"
 #include <algorithm>
 #include <cmath>
 
@@ -6,7 +7,7 @@ namespace aidj::analysis
 {
 Result<KeyModel> KeyModel::load (const std::string& folder)
 {
-    auto network = Network::load (folder + "/" + fileName, { .threads = 1 });
+    auto network = Network::load (pathOf (folder, fileName), { .threads = 1 });
     if (! network) return network.error();
     return KeyModel (std::move (*network));
 }
