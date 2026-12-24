@@ -151,7 +151,10 @@ TEST_CASE ("two agents and a person edit at random, and no change is lost")
     // And a person can take all of it back, to the plan before anybody touched it.
     room.play (0.5);
     int steps = 0;
-    while (room->undo ({}) && ++steps < 1000 && ! areSame (*room->state()->plan, start)) {}
+    std::string refusal;
+    while (++steps < 1000 && ! areSame (*room->state()->plan, start))
+        if (const auto done = room->undo ({}); ! done) { refusal = done.error().message; break; }
+    INFO (steps << " steps, " << refusal);
     CHECK (areSame (*room->state()->plan, start));
     CHECK (room.longestSilence < 0.3);
 }

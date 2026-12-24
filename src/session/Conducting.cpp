@@ -230,11 +230,17 @@ Status Session::Impl::skipToNext (const Actor& by, std::string_view style)
     const auto phrase = control::phraseFrom (*track, bar);
     mix.atBar = phrase && *phrase - bar <= 16 && *phrase + 4 <= end ? *phrase : std::ceil (bar);
 
+    if (const auto* wanted = style.empty() ? nullptr : plan::findStyle (style))
+    {
+        mix.style = wanted->name;
+        mix.bars = wanted->usualBars;
+        mix.switchBar = std::round (wanted->usualBars * wanted->switchAt);
+    }
+
     const double bars = std::clamp (std::min (mix.bars, 16.0), 0.0, std::max (0.0, end - mix.atBar));
     mix.switchBar = mix.bars > 0 ? std::round (mix.switchBar * bars / mix.bars) : 0;
     mix.bars = bars;
     mix.author = by.name;
-    if (! style.empty()) mix.style = plan::findStyle (style)->name;
 
     // Loops and jumps that would come before the mix only hold it up.
     std::erase_if (item.loops, [&] (auto& l) { return l.bar >= bar; });

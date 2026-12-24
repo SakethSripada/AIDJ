@@ -53,11 +53,17 @@ Stage::Stage (engine::Engine& e, Setup s) : engine (e), setup (std::move (s)), s
 Frame Stage::now() const                { return frozenAt ? *frozenAt : engine.snapshot().frame; }
 void Stage::freeze()                    { if (! frozenAt) frozenAt = now(); }
 double Stage::beatAt (Frame f) const    { return sent.empty() ? 0 : sent.back().plan->tempo.beatAt ((double) f); }
-Frame Stage::soonest() const            { return validFrom (lead); }
+/** The room goes on while the plan is frozen, and a plan that is launched begins in the room. */
+Frame Stage::soonest() const            { return roomFrom (lead); }
 
 Frame Stage::validFrom (double leadSeconds) const
 {
     return roundedUp ((double) (now() + engine.guard()) + leadSeconds * engine.config().sampleRate);
+}
+
+Frame Stage::roomFrom (double leadSeconds) const
+{
+    return roundedUp ((double) (engine.snapshot().frame + engine.guard()) + leadSeconds * engine.config().sampleRate);
 }
 
 Frame Stage::fence() const              { return running ? std::max (anchor + quantum, validFrom (std::max (fenceDistance, lead + 0.5))) : 0; }
@@ -129,7 +135,7 @@ Result<plan::Compiled> Stage::launch (const plan::SetPlan& plan, Frame at, std::
     options.decks = engine.config().decks;
     options.sample = setup.sample;
     options.asset = setup.asset;
-    options.start = std::max (at / quantum * quantum, validFrom (0));
+    options.start = std::max (at / quantum * quantum, roomFrom (0));
     options.validFrom = options.start;
 
     if (continuation && ! plan.items.empty())
@@ -166,7 +172,7 @@ Result<plan::Compiled> Stage::launch (const plan::SetPlan& plan, Frame at, std::
     auto compiled = plan::compile (plan, steady, options);
     if (! compiled) return compiled;
 
-    if (! isInTime (compiled->plan->validFrom) && lead < longestLead)
+    if (engine.snapshot().frame + engine.guard() > compiled->plan->validFrom && lead < longestLead)
     {
         lead *= 2;
         if (continuation) return Error { "the moment to go on has passed" };

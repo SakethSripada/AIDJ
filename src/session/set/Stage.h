@@ -91,6 +91,7 @@ private:
 
     Result<plan::Compiled> compile (const plan::SetPlan&, double leadSeconds) const;
     Frame validFrom (double leadSeconds) const;
+    Frame roomFrom (double leadSeconds) const;
     bool isInTime (Frame) const;
     void send (plan::Compiled&);
 };

@@ -41,7 +41,7 @@ public:
     Result<Others> since (int revision, const std::string& reader) const;
 
 private:
-    static constexpr std::size_t most = 400;
+    static constexpr std::size_t most = 1200;             // taking back adds entries, too
 
     std::deque<Entry> entries;
     int first = 0;
