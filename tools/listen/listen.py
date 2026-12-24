@@ -134,7 +134,9 @@ def main():
         print("no picture: matplotlib isn't installed", file=sys.stderr)
         return
     path = options.picture or options.mix.with_suffix(".png")
-    picture.draw(path, options.mix.name, sound, options.start, bars, loudness, lows, width, found)
+    picture.draw(
+        path, "/".join(options.mix.resolve().parts[-2:]), sound, options.start, bars, loudness, lows, width, found
+    )
     print(f"picture: {path}", file=sys.stderr)
 
 

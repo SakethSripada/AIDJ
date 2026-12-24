@@ -140,7 +140,7 @@ def far_shore():
         ],
         remark="Mixes well with melodic_gm_123.",
     )
-    song.harmony("Cm9 | Cm9 | Abmaj7 | Abmaj7 | Ebadd9 | Ebadd9 | Bb | G7")
+    song.harmony("Cm9 | Cm9 | Abmaj7 | Abmaj7 | Fm9 | Fm9 | G7sus4 | G7")
     kit = deep_kit(song.name)
     beats, ends = song.where("intro", "verse", "drop", "outro"), song.ends("verse", "drop")
     drums = song.bus()

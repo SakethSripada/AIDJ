@@ -62,9 +62,11 @@ def agreement(found, true):
     """The F-measure, and how early or late the matching beats are in the middle, in milliseconds."""
     if not len(found) or not len(true):
         return 0.0, 0.0
-    off = found - true[np.abs(found[:, None] - true[None]).argmin(axis=1)]
+    nearest = np.abs(found[:, None] - true[None]).argmin(axis=1)
+    off = found - true[nearest]
     hits = np.abs(off) <= CLOSE
-    return 2 * hits.sum() / (len(found) + len(true)), 1000 * float(np.median(off[hits])) if hits.any() else 0.0
+    met = len(np.unique(nearest[hits]))  # two answers for one beat count once
+    return 2 * met / (len(found) + len(true)), 1000 * float(np.median(off[hits])) if met else 0.0
 
 
 def meter(path):

@@ -157,12 +157,15 @@ def strike(sound, midi, seconds, velocity=0.8, seed=0):
         if sound.position and not sound.ratios:
             level *= abs(np.sin(np.pi * number * sound.position)) + 0.05
         life = sound.decay * (261.6 / base) ** 0.35 / (1 + sound.damping * (number - 1))
-        # Two strings a fraction of a hertz apart give the slow beating that a single sine lacks.
+        # Strings a fraction of a hertz apart give the slow beating that a single sine lacks. One of them is
+        # heard on both sides, or left and right would drift into opposite phase.
         turn = random.random() * 2 * np.pi
         fall = np.exp(-t * (3.0 / life)) * 0.75 + np.exp(-t * (0.9 / life)) * 0.25
         apart = 0.15 + 0.0004 * f
-        for side, offset in enumerate((-apart, apart)):
-            out[side] += (level * fall * np.sin(2 * np.pi * (f + offset) * t + turn)).astype(np.float32)
+        string = lambda offset: (level * fall * np.sin(2 * np.pi * (f + offset) * t + turn)).astype(np.float32)
+        out += 0.7 * string(0.0)
+        out[0] += 0.4 * string(-apart)
+        out[1] += 0.4 * string(apart)
     if sound.knock:
         thump = noise(random, total, lambda f: bell(f, 900, 3.5, 0)) * np.exp(-t / 0.006)
         out += np.float32(sound.knock * 6) * thump
