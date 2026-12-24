@@ -25,6 +25,8 @@ struct Action
     int item = 0;
 };
 
+std::string barsText (double bars)      { return printBars (bars) + (bars == 1.0 ? " bar" : " bars"); }
+
 /** The item that will be playing at the fence, and what is known about it. */
 struct Playing
 {
@@ -131,8 +133,8 @@ Result<Action> moveLane (const Playing& p, Arguments& a, std::string_view lane, 
     const auto& info = *plan::findLaneInfo (wanted->param);
     const auto name = std::string (plan::printedLaneName (wanted->param));
     return Action { { p.ref() + "." + plan::print (merged) },
-                    name + " to " + plan::print (plan::Curve { wanted->curve.first, {} }, info) + (over > 0 ? " over " + printBars (over) + " bars" : "")
-                        + (backAfter ? " for " + printBars (*backAfter) + " bars" : ""), *bar, p.item.id };
+                    name + " to " + plan::print (plan::Curve { wanted->curve.first, {} }, info) + (over > 0 ? " over " + barsText (over) : "")
+                        + (backAfter ? " for " + barsText (*backAfter) : ""), *bar, p.item.id };
 }
 
 Result<Action> loop (const Playing& p, Arguments& a)
@@ -148,7 +150,7 @@ Result<Action> loop (const Playing& p, Arguments& a)
 
     const auto count = std::to_string (*rounds);
     return Action { { p.ref() + ".loop(" + plan::printBar (*bar) + ", len=" + printBars (*bars) + ", times=" + count + ")" },
-                    "loop of " + printBars (*bars) + " bars, " + count + " times; exit(" + p.ref() + ") ends it earlier", *bar, p.item.id };
+                    "loop of " + barsText (*bars) + ", " + count + " times; exit(" + p.ref() + ") ends it earlier", *bar, p.item.id };
 }
 
 Result<Action> exitLoop (const Playing& p)
@@ -312,7 +314,7 @@ ToolReply liveTool (const Call& c)
     // The fence moves on while the edit is made, so there is a beat to spare.
     const auto fenceBeat = c.host.fence().beat + 1;
     const auto& timeline = *c.state->timeline;
-    std::vector<std::string> problems, lines, texts;
+    std::vector<std::string> problems, lines, texts, names;
     double firstBeat = 1.0e18;
 
     // Several moves of one lane build on each other.
@@ -350,6 +352,7 @@ ToolReply liveTool (const Call& c)
         const auto beat = beatOf (timeline, item->id, action->bar).value_or (fenceBeat);
         firstBeat = std::min (firstBeat, beat);
         texts.push_back (action->text + ", from bar " + plan::printBar (action->bar) + " of " + *ref + ", in " + durationText (secondsUntil (c.host, timeline, beat)));
+        names.push_back (action->text.substr (0, action->text.find (';')));
         lines.insert (lines.end(), action->lines.begin(), action->lines.end());
 
         if (const auto soFar = edit ({ plan, c.host.tracks(), action->lines.front(), c.by.name, "" })) plan = soFar->plan;
@@ -359,7 +362,8 @@ ToolReply liveTool (const Call& c)
 
     EditRequest request;
     request.script = joined (lines, "\n");
-    request.label = "Live: " + oneLine (script, 60);
+    request.label = oneLine (joined (names, ", "), 90);
+    if (! request.label.empty() && request.label[0] >= 'a' && request.label[0] <= 'z') request.label[0] = (char) (request.label[0] - 'a' + 'A');
     request.why = oneLine (c.text ("why"), 300);
     request.by = c.by;
     const auto result = c.host.edit (request);

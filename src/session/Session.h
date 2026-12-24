@@ -87,6 +87,7 @@ struct State
     std::vector<Proposal> proposals;
     std::vector<AgentInfo> agents;
     std::vector<Request> requests;
+    std::vector<LogEntry> sayings;              // the last few things that agents told the person
     std::vector<Job> jobs;
     std::map<int, critic::Report> reports;      // by mix, as far as they have been listened to
     std::string goal, notes, houseRules;        // notes: from one agent for the next; houseRules: the person's

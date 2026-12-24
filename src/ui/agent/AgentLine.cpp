@@ -89,6 +89,11 @@ AgentLine agentLine (const PlannedMoves& moves, const engine::Snapshot& now, std
     if (agent == nullptr && ! hasPlan) return { Who::nobody, "No agent connected", "Play by hand, or connect one" };
     if (! hasPlan) return { Who::agent, name, "Ready. Nothing is planned yet" };
     if (state->mode == session::Mode::paused) return { Who::agent, name, "The set is paused" };
+    // What it has just told the person comes before what can be seen anyway.
+    if (! state->sayings.empty())
+        if (const auto& last = state->sayings.back(); nowMs - last.at < 12000)
+            return { Who::agent, juce::String::fromUTF8 (last.who.c_str()), juce::String::fromUTF8 (last.text.c_str()) };
+
     const bool agentPlays = agent != nullptr && (agent->hasBooth || agent->permission >= session::Permission::perform);
     return { agentPlays ? Who::agent : Who::autopilot, agentPlays ? name : juce::String ("Autopilot"), presentAction (moves, now.beat, now.bpm) };
 }

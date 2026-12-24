@@ -96,11 +96,6 @@ void WaveZone::paintSections (PixelCanvas& canvas, const WaveLane::Part& part, c
     if (! analysis.grid.isValid()) return;
     const int line = lineWidth (scale), flag = lineWidth (scale, 13.0f);
 
-    std::vector<double> starts;
-    if (const auto state = source.state(); state != nullptr && state->timeline != nullptr)
-        for (auto& p : state->timeline->places)
-            if (p.track == part.track->id && p.startBeat >= source.snapshot().beat) starts.push_back (p.trackBeatAt (p.startBeat));
-
     for (auto& section : analysis.sections)
     {
         const auto at = analysis.grid.secondsAt (section.bar * 4.0);
@@ -108,8 +103,9 @@ void WaveZone::paintSections (PixelCanvas& canvas, const WaveLane::Part& part, c
         const auto name = juce::String (std::string (nameOf (section.kind)));
         const int left = pixelOf (s, a, at), width = (int) std::ceil ((textWidth (name, TextStyle::small) + 8.0f) * scale);
         canvas.fill ({ left, area.getY(), line, area.getHeight() }, color::outlineHover);
-        // Where the track is about to begin, the plan says so in the same spot.
-        if (std::any_of (starts.begin(), starts.end(), [&] (double b) { return std::abs (b - section.bar * 4.0) < 0.5; })) continue;
+        // Where the plan writes in the same spot, that counts more.
+        const auto beat = s.beatAt (at);
+        if (std::any_of (moves.all().begin(), moves.all().end(), [&] (auto& m) { return m.item == s.item && m.isPoint() && m.startBeat >= source.snapshot().beat && std::abs (m.startBeat - beat) < 0.5; })) continue;
 
         const bool hasCue = std::any_of (part.track->cues.begin(), part.track->cues.end(), [at] (auto& c) { return c.slot >= 0 && std::abs (c.seconds - at) < 0.1; });
         const int from = hasCue ? left + flag : left + line, top = flagTop (s, area, a, left, scale);

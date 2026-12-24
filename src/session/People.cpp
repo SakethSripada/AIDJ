@@ -108,7 +108,11 @@ Status Session::leaveBooth (std::uint64_t connection)
 void Session::say (const Actor& by, std::string text)
 {
     const Impl::Change change (*impl);
+    auto& said = impl->now.sayings;
+    said.push_back ({ 0, impl->clock(), LogEntry::Kind::said, by.name, text });
+    if (said.size() > 20) said.erase (said.begin());
     impl->log (LogEntry::Kind::said, by.name, std::move (text));
+    impl->touch();
 }
 
 int Session::addRequest (std::string text)

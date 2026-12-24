@@ -124,7 +124,7 @@ std::vector<PanelRow> queueRows (const PlannedMoves& moves, const engine::Snapsh
         row.tone = p.startBeat <= now.beat ? PanelRow::Tone::now : PanelRow::Tone::normal;
         row.title = track != nullptr ? juce::String (track->title) : juce::String ("Unknown track");
         row.detail = track != nullptr ? juce::String (track->artist) : juce::String();
-        if (track != nullptr && track->analysis != nullptr && track->analysis->key) row.detail += ", " + juce::String (track->analysis->key->camelot()) + ", " + juce::String (track->analysis->grid.bpm(), 1);
+        if (track != nullptr && track->analysis != nullptr && track->analysis->key) row.detail += (row.detail.isEmpty() ? "" : ", ") + juce::String (track->analysis->key->camelot()) + ", " + juce::String (track->analysis->grid.bpm(), 1);
         row.isAutomatic = item != nullptr && item->isAutomatic;
         row.beat = p.startBeat;
         row.item = p.id;
@@ -156,6 +156,15 @@ std::vector<PanelRow> logRows (const session::State* state, std::int64_t nowMs)
         row.title = juce::String (r.text);
         row.detail = r.answer.empty() ? juce::String ("You asked. No answer yet") : juce::String (r.answer);
         found.push_back ({ r.at > 0 ? r.at : nowMs, std::move (row) });
+    }
+
+    for (auto& s : state->sayings)
+    {
+        PanelRow row;
+        row.lead = agoText (nowMs - s.at);
+        row.title = juce::String::fromUTF8 (s.text.c_str());
+        row.detail = juce::String::fromUTF8 (s.who.c_str());
+        found.push_back ({ s.at, std::move (row) });
     }
 
     std::stable_sort (found.begin(), found.end(), [] (auto& a, auto& b) { return a.first > b.first; });
