@@ -111,6 +111,7 @@ void Player::receivePlan()
     if (arrivingPlan.load (std::memory_order_relaxed) == nullptr) return;
 
     const ParcelRef parcel (bin, arrivingPlan.exchange (nullptr, std::memory_order_acquire));
+    if (! parcel) return;                               // taken back in between, for a newer one
     const auto revision = parcel.plan()->revision;
 
     if (! plans.accept (parcel, time.now()))
@@ -197,6 +198,27 @@ void Player::alignSetTo (int deck)
     if (std::none_of (decks.begin(), decks.end(), [] (const auto& d) { return d->isPlaying(); })) time.setBeat (motion.setBeatInPhase());
 }
 
+void Player::apply (const AlignSet& c)
+{
+    if (c.deck >= decks.size() || ! decks[c.deck]->isTaken()) return;
+    const auto& motion = decks[c.deck]->handMotion();
+    const auto* const plan = plans.currentRef().plan();
+    const bool planIsHeard = plan != nullptr && (time.now() < (double) plan->plannedUntil
+                                                 || std::any_of (decks.begin(), decks.end(), [] (const auto& d) { return ! d->isTaken() && d->isPlaying(); }));
+    if (! motion.hasGrid() || planIsHeard) return;
+
+    // The shortest way that also brings the bars together. After a plan the clock must not go back into it.
+    const double before = time.beatAhead (0), way = motion.setBeatHere() - before;
+    time.setTempo (motion.setTempoHere(), 0);
+    time.setBeat (before + way - 4 * std::floor (way / 4 + (plan != nullptr ? 0.0 : 0.5)));
+    for (auto& deck : decks) deck->setBeatsMoved (time.beatAhead (0) - before);
+}
+
+void Player::apply (const CopyDeck& c)
+{
+    if (c.deck < decks.size() && c.from < decks.size() && c.deck != c.from) decks[c.deck]->playLike (*decks[c.from]);
+}
+
 void Player::execute (const Command& command, SamplePlayer* sampler)
 {
     std::visit ([&] (const auto& c)
@@ -208,6 +230,7 @@ void Player::execute (const Command& command, SamplePlayer* sampler)
         else if constexpr (std::is_same_v<C, SetTempo>)         time.setTempo (c.bpm, (double) c.glideSeconds);
         else if constexpr (std::is_same_v<C, ReleaseTempo>)     time.release (1.0);
         else if constexpr (std::is_same_v<C, Pause>)            paused = c.on;
+        else if constexpr (std::is_same_v<C, AlignSet> || std::is_same_v<C, CopyDeck>) apply (c);
         else if constexpr (std::is_same_v<C, PlaySample>)
         {
             if (sampler == nullptr || c.slot >= samples.size() || ! samples[c.slot] || samples[c.slot]->media.asset == nullptr) return;
@@ -227,6 +250,7 @@ void Player::execute (const Command& command, SamplePlayer* sampler)
         }
     }, command.what);
 
+    if (command.sequence != 0) lastCommand = command.sequence;
     report (Event::Kind::commandApplied, command.sequence);
 }
 
@@ -310,6 +334,7 @@ void Player::describe (Snapshot& s) const noexcept
     s.beat = time.beatAhead (0);
     s.bpm = time.bpm();
     s.isPaused = paused;
+    s.lastCommand = lastCommand;
     s.tempoIsTaken = time.isTaken();
 
     if (const auto* const plan = plans.newest())

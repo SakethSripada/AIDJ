@@ -22,7 +22,12 @@ struct TakeDeck     { std::uint8_t deck; };
 struct ReturnDeck   { std::uint8_t deck; float fadeSeconds; };
 
 struct Play         { std::uint8_t deck; };
-struct Stop         { std::uint8_t deck; float brakeSeconds; };         // 0: at once, with a fade of 3 ms
+struct Stop
+{
+    std::uint8_t deck;
+    float brakeSeconds;                         // 0: at once, with a fade of 3 ms
+    float spinRate = 0;                         // other than 0: thrown to this speed first, such as -4 for a spinback
+};
 
 /** Moves the playhead, playing or not. */
 struct Jump
@@ -47,7 +52,8 @@ struct SetLoop      { std::uint8_t deck; double startBeat, beats; bool on; };
 /** Plays on silently underneath. Switching it off goes to where the track would have been. */
 struct SetSlip      { std::uint8_t deck; bool on; };
 
-/** The platter is held or turned: the playhead moves at this rate, also backward, until the release. */
+/** The platter is held or turned: the playhead moves at this rate, also backward, until the release. It
+    can't be turned further than a tenth of a second beyond the ends of the track. */
 struct Scratch      { std::uint8_t deck; float rate; };
 struct EndScratch   { std::uint8_t deck; };
 
@@ -58,13 +64,20 @@ struct ReleaseTempo {};
 struct PlaySample   { std::uint8_t slot; float gain; bool loops, inSync; };
 struct StopSample   { std::uint8_t slot; };
 
+/** The beats and the tempo of the set become those of a taken deck. Everything goes on as it was; a deck whose
+    beats no longer fall on those of the set isn't locked to it any more. Only while nothing of a plan is heard. */
+struct AlignSet     { std::uint8_t deck; };
+/** Instant doubles: a deck with the same track goes on where another one is in this very quantum, with its loop,
+    tempo and sync. */
+struct CopyDeck     { std::uint8_t deck, from; };
+
 /** Holds the set: the clock stops and all sound fades within 20 ms. */
 struct Pause        { bool on; };
 
 struct Command
 {
     using What = std::variant<SetParam, ReleaseParam, TakeDeck, ReturnDeck, Play, Stop, Jump, JumpBy, SetSync, SetRate, Nudge, Bend,
-                              SetKeyLock, SetLoop, SetSlip, Scratch, EndScratch, SetTempo, ReleaseTempo, PlaySample, StopSample, Pause>;
+                              SetKeyLock, SetLoop, SetSlip, Scratch, EndScratch, SetTempo, ReleaseTempo, PlaySample, StopSample, Pause, AlignSet, CopyDeck>;
 
     What what;
     Frame at = asSoonAsPossible;

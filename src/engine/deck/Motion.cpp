@@ -10,6 +10,9 @@ constexpr double nudgeSpeed = 0.08;
 constexpr double bendGlideSeconds = 0.05, rateGlideSeconds = 0.01, scratchGlideSeconds = 0.004, spinUpSeconds = 0.1;
 constexpr double shortestLoopFrames = 150;
 
+/** The silence at both ends of a record that a hand can turn it into. */
+constexpr double leadSeconds = 0.1;
+
 double wrap (double value, double size)                 { return value - size * std::floor (value / size + 0.5); }
 }
 
@@ -108,8 +111,16 @@ void Motion::advance() noexcept
         offset += moved;
     }
 
+    const double before = position;
     position = next.source;
     round += next.rounds;
+
+    if (currentMode == Mode::scratching && ! activeLoop.isOn)
+    {
+        const double lead = leadSeconds * sampleRate;
+        position = std::clamp (position, std::min (-lead, before), std::max (length + lead, before));
+    }
+
     speed.advance (quantum);
     bending.advance (quantum);
 
@@ -222,14 +233,14 @@ void Motion::beginPlaying (double beat)
     else if (followsTempo())    moveToBeat (beat);
 }
 
-Motion::Effect Motion::stop (double brakeSeconds)
+Motion::Effect Motion::stop (double brakeSeconds, double spinRate)
 {
     wasPlaying = false;
     if (currentMode == Mode::stopped || currentMode == Mode::scratching) return Effect::none;
 
     if (brakeSeconds > 0)
     {
-        speed.jumpTo (rate());
+        speed.jumpTo (spinRate != 0 ? std::clamp (spinRate, -8.0, 8.0) : rate());
         speed.glideTo (0, brakeSeconds * sampleRate);
         currentMode = Mode::braking;
         return Effect::none;
@@ -255,6 +266,9 @@ Motion::Effect Motion::jump (double toBeat, double keepPhaseOf, double meantAtBe
         constexpr double longestDelay = 2;
         if (sinceThen < 0 || sinceThen > longestDelay) sinceThen -= keepPhaseOf * std::floor (sinceThen / keepPhaseOf);
         landing += wrap (meantAtBeat - toBeat, keepPhaseOf) + sinceThen;
+
+        // A loop of less than a beat has a phase of its own. What the others play to is that of the set.
+        if (activeLoop.isOn && locksPhase()) landing = beatInPhase (landing);
     }
 
     if (framesAt (landing) >= length) return Effect::none;

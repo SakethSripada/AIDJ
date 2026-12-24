@@ -65,6 +65,8 @@ private:
     void applyWhenDue (const Command&, SamplePlayer*);
     void playPlannedHits (SamplePlayer&);
     void alignSetTo (int deck);
+    void apply (const AlignSet&);
+    void apply (const CopyDeck&);
 
     template <typename DeckCommand>
     void onDeck (const DeckCommand& c)                  { if (c.deck < decks.size()) decks[c.deck]->apply (c); }
@@ -94,6 +96,7 @@ private:
     Frame shortestNotice = 0, spareNotice = 0;
     std::array<Command, waitingPlaces> waiting;
     int numWaiting = 0;
+    std::uint32_t lastCommand = 0;
     bool paused = false, hasStarted = false;
 };
 }

@@ -48,8 +48,11 @@ public:
     /** Whether it follows the set belongs to the deck, not to the track. */
     void takeSettingsFrom (const Motion& other)         { follow = other.follow; lock = other.lock; }
 
+    /** From now on by an equal grid that somebody else keeps. */
+    void useGrid (const BeatGrid& g)                    { grid = &g; }
+
     Effect play();
-    Effect stop (double brakeSeconds);
+    Effect stop (double brakeSeconds, double spinRate = 0);
     Effect jump (double toBeat, double keepPhaseOf, double meantAtBeat);
     Effect jumpBy (double beats);
     Effect setSync (bool follow, bool lock, double ratio);
@@ -69,6 +72,9 @@ public:
 
     /** The beat of the set that would be in phase with where this is. */
     double setBeatInPhase() const                       { return (beat() - offset) / ratio; }
+    /** The beat and the tempo of the set that would go with where this is and how fast it plays. */
+    double setBeatHere() const                          { return beat() / ratio; }
+    double setTempoHere() const                         { return playingRate() * grid->bpmAt (beat()) / ratio; }
     /** The next place of the tape where it jumps. */
     Frame nextSeam() const                              { return pieceAt ((Frame) std::floor (tapeAt (0))).end; }
 
@@ -79,6 +85,7 @@ public:
     double phaseOffset() const                          { return offset; }
     Mode mode() const                                   { return currentMode; }
     bool isMoving() const                               { return currentMode != Mode::stopped; }
+    bool hasGrid() const                                { return grid != nullptr && grid->isValid(); }
     bool followsTempo() const                           { return follow && grid->isValid(); }
     bool locksPhase() const                             { return followsTempo() && lock; }
     bool hasEnded() const                               { return ended; }

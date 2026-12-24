@@ -116,6 +116,6 @@ void SetTime::release (double glideSeconds)
 
 void SetTime::setBeat (double b)
 {
-    if (mode == Mode::free) beat = b;
+    if (mode == Mode::free || mode == Mode::held) beat = b;
 }
 }

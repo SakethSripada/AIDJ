@@ -65,6 +65,22 @@ void Deck::setBeatsMoved (double by)
     if (slip) shadow.setBeatsMoved (by);
 }
 
+Motion Deck::motionOf (const Strand& strand) const
+{
+    const auto& course = strand.plannedCourse();
+    const auto& beats = course.segment().grid;
+    const double tape = course.tapeAt (0), way = course.tapeAt (quantum) - tape;
+    const double setBeats = tools.time.beatAhead (quantum) - tools.time.beatAhead (0);
+    const auto here = (Frame) std::floor (tape);
+    const double source = tape + (double) course.pieceAt (here).offset;
+    const double beatLength = 60 * tools.sampleRate / beats.bpmAt (beats.beatAt (source / tools.sampleRate));
+    const auto loop = course.loopAt (here);
+
+    Motion result (tools.time, beats, tools.sampleRate, strand.sound().asset->frames());
+    result.takeOver (source, tape, setBeats > 0 ? way / beatLength / setBeats : 1, way / quantum, loop.length, loop.sourceEnd);
+    return result;
+}
+
 void Deck::take()
 {
     if (taken) return;
@@ -96,16 +112,8 @@ void Deck::take()
     gain = segment.gain;
     keyLock = segment.pitch == Pitch::keyLocked;
 
-    const double tape = course.tapeAt (0), way = course.tapeAt (quantum) - tape;
-    const double setBeats = tools.time.beatAhead (quantum) - tools.time.beatAhead (0);
-    const auto here = (Frame) std::floor (tape);
-    const auto piece = course.pieceAt (here);
-    const double source = tape + (double) piece.offset;
-    const double beatLength = 60 * tools.sampleRate / grid->bpmAt (grid->beatAt (source / tools.sampleRate));
-    const auto loop = course.loopAt (here);
-
-    motion = Motion (tools.time, *grid, tools.sampleRate, sound.asset->frames());
-    motion.takeOver (source, tape, setBeats > 0 ? way / beatLength / setBeats : 1, way / quantum, loop.length, loop.sourceEnd);
+    motion = motionOf (*strand);
+    const auto piece = course.pieceAt ((Frame) std::floor (course.tapeAt (0)));
 
     // It has read ahead, and if the plan jumps in there, it would still be heard.
     if (piece.end != motion.nextSeam() && strand->hasRead ((double) std::min (piece.end, motion.nextSeam()) - 220))
@@ -197,20 +205,42 @@ void Deck::replace (const ParcelRef& parcel)
     }
 }
 
+void Deck::playLike (const Deck& other)
+{
+    const auto* const strand = other.mainStrand();
+    if (! taken || sound.asset == nullptr || (! other.taken && strand == nullptr)) return;
+
+    const auto before = motion;
+    motion = other.taken ? other.motion : other.motionOf (*strand);
+    motion.useGrid (*grid);
+    motion.endScratch();
+    motion.bend (0);
+    slip = false;
+    perform (Motion::Effect::moved, before);
+}
+
 void Deck::apply (const Play&)
 {
     if (! taken) return;
     const auto before = motion;
 
-    if (slip && ! motion.isMoving() && shadow.isMoving())   returnToShadow (before);
-    else                                                    perform (motion.play(), before);
+    if (slip && ! motion.isMoving() && shadow.isMoving())
+    {
+        returnToShadow (before);
+        return;
+    }
+
+    const auto effect = motion.play();
+    // Slip that was switched on while the deck stood begins now.
+    if (slip && ! before.isMoving() && motion.isMoving()) shadow = motion;
+    perform (effect, before);
 }
 
 void Deck::apply (const Stop& c)
 {
     if (! taken) return;
     const auto before = motion;
-    perform (motion.stop (c.brakeSeconds), before);
+    perform (motion.stop ((double) c.brakeSeconds, (double) c.spinRate), before);
 }
 
 void Deck::apply (const Jump& c)

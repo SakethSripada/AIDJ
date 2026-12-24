@@ -22,6 +22,8 @@ public:
 
     void load (ParcelRef);
     void replace (const ParcelRef&);
+    /** Goes on where another deck is, which has the same track. */
+    void playLike (const Deck&);
 
     void apply (const TakeDeck&)                        { take(); }
     void apply (const ReturnDeck&);
@@ -57,6 +59,8 @@ private:
     static constexpr std::size_t numStrands = 6;
 
     void take();
+    /** How a segment of the plan moves right now, as hands would do it. */
+    Motion motionOf (const Strand&) const;
     void followPlan();
     void findSegments (const ParcelRef& plan, double from, double until);
     void startSegment (const ParcelRef& plan, const Segment&, double heardFrom);

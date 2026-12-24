@@ -31,6 +31,7 @@ struct Snapshot
     Frame frame = 0;                            // that will be rendered next
     std::uint64_t hostTimeNs = 0;               // when the device asked for the block that ends there
     std::uint64_t planRevision = 0;
+    std::uint32_t lastCommand = 0;              // the last one that was applied and has a sequence other than 0
     double beat = 0, bpm = 120;
     bool isPaused = false, tempoIsTaken = false;
     Frame plannedUntil = 0;
