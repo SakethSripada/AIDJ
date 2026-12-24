@@ -262,3 +262,25 @@ TEST_CASE ("Sound that isn't in memory yet fades out and is reported once", "[en
     CHECK (levelOf (stage.left (0), 102000, stage.left (0).size()) < -100);
     CHECK (loudestClick (stage.left (0), 200, stage.left (0).size()).level < -60);
 }
+
+TEST_CASE ("Sound that was replaced stays so, for what plays, what comes, and the next plan", "[engine][plan]")
+{
+    const auto old = sineAt (300, 0.5, 2000000), better = sineAt (300, 0.25, 2000000);
+    const auto plan = planOf ({ { .deck = 0, .asset = old, .endBeat = 6, .pitch = Pitch::keyLocked, .id = 5 }, { .deck = 1, .asset = old, .startBeat = 6, .endBeat = 40, .id = 5 } });
+    Stage stage;
+    stage.player.publish (plan);
+    stage.run (64 * 1000);
+    stage.player.replaceAsset (5, better);
+    stage.run (64 * 1500);
+
+    const auto levelAt = [&] (int deck, std::size_t quantumIndex) { return levelOf (stage.left (deck), quantumIndex * 64, quantumIndex * 64 + 6400); };
+    CHECK (levelAt (0, 800) == Approx (-9.03).margin (0.2));
+    CHECK (levelAt (0, 1200) == Approx (-15.05).margin (0.2));
+    CHECK (levelAt (1, 2300) == Approx (-15.05).margin (0.2));
+
+    // The compiler may not have heard of it yet.
+    stage.player.publish (revised (*plan, 2, stage.player.position() + stage.player.guard()));
+    stage.run (64 * 1000);
+    CHECK (levelAt (1, 3300) == Approx (-15.05).margin (0.2));
+    CHECK (loudestClick (stage.left (0), 200, 64 * 2000).level < -60);
+}

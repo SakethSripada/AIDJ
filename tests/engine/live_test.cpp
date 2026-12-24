@@ -105,6 +105,19 @@ TEST_CASE ("A jump that keeps the phase lands in time however late it comes", "[
     }
 }
 
+TEST_CASE ("Two cues pressed at almost the same time both land in time", "[engine][live]")
+{
+    Stage stage;
+    playLocked (stage, clicksAt (0, beat120, 2000000));
+    stage.run (64 * 1000);
+    const double heard = stage.state (0).beat;
+    stage.send (Jump { 0, 32, 1, heard });
+    stage.send (Jump { 0, 16, 1, heard });
+    stage.run (64);
+    CHECK (std::abs (stage.state (0).beat - 16) < 1.01);
+    CHECK (toBeat (stage.state (0).beat - (double) stage.player.position() / beat120) == Approx (0).margin (1.0e-6));
+}
+
 TEST_CASE ("Jumping to a cue sounds with full level within two milliseconds, also with key lock", "[engine][live]")
 {
     for (const bool keyLock : { false, true })
