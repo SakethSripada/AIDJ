@@ -34,6 +34,7 @@ double usualPeriod (std::span<const HeardBeat> heard)
 template <class Iterator>
 void countFrom (Iterator beat, Iterator end, double usual, int direction, std::vector<HeardBeat>& result)
 {
+    constexpr double mostChange = 1.45;                 // of the tempo in a track; more is a run of false beats
     double period = usual, last = beat->seconds, number = 0;
 
     for (++beat; beat != end; ++beat)
@@ -47,7 +48,7 @@ void countFrom (Iterator beat, Iterator end, double usual, int direction, std::v
         result.push_back ({ direction * number, beat->seconds, beat->weight });
 
         if (const double found = gap / steps; steps <= 2 && found > 0.7 * period && found < 1.4 * period)
-            period = 0.8 * period + 0.2 * found;
+            period = std::clamp (0.8 * period + 0.2 * found, usual / mostChange, usual * mostChange);
     }
 }
 }
