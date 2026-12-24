@@ -185,7 +185,7 @@ const Json& toolDefinitions()
 const Json* findTool (std::string_view name)
 {
     const auto& all = toolDefinitions();
-    const auto found = std::find_if (all.begin(), all.end(), [&] (const Json& t) { return t["name"] == name; });
+    const auto found = std::find_if (all.begin(), all.end(), [&] (const Json& t) { return t["name"].get_ref<const std::string&> () == name; });
     return found == all.end() ? nullptr : &*found;
 }
 
