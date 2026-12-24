@@ -95,8 +95,10 @@ TEST_CASE ("two agents and a person edit at random, and no change is lost")
     const auto start = *room->state()->plan;
     REQUIRE (room->start ({}));
 
-    struct Editor { Actor who; int edits = 0, undone = 0; std::string failure; };
-    std::vector<Editor> editors { { { "you", Permission::full, true, 0 } }, { { "claude", Permission::perform, false, 1 } }, { { "gemini", Permission::perform, false, 2 } } };
+    struct Editor { Actor who; int edits = 0, undone = 0; std::string failure {}; };
+    std::vector<Editor> editors (3);
+    editors[1].who = { "claude", Permission::perform, false, 1 };
+    editors[2].who = { "gemini", Permission::perform, false, 2 };
     std::atomic<bool> isOver { false };
     std::vector<std::thread> threads;
 

@@ -109,11 +109,8 @@ void Room::open (int tracks)
             if (match.track->analysis != nullptr) continue;
             const auto id = match.track->id;
             const double bpm = tempoOf ((int) id);
-            auto track = *match.track;
-            track.seconds = trackBars * 240 / bpm;
-            if (const auto done = library.update (track); ! done) throw std::runtime_error (done.error().message);
-
             auto a = std::make_shared<TrackAnalysis>();
+            a->seconds = trackBars * 240 / bpm;             // the library takes the length from here
             a->grid = BeatGrid::steady (0, bpm);
             a->gridConfidence = 1;
             for (int bar = 0; bar < trackBars; bar += 8) a->phrases.push_back (bar);

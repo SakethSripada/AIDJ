@@ -19,7 +19,13 @@ TEST_CASE ("a plan survives being written down")
     plan.items[1].skips = { { 16, 24 } };
     plan.mixes[0].tempo = plan::Curve { 122, { { 0, 8, 125, plan::Curve::Shape::smooth } } };
     plan.mixes[1].intended = { "bass gap" };
-    plan.layers = { plan::Layer { 90, plan.items[0].id, 12, 5 } };
+    plan::Layer layer;
+    layer.id = 90;
+    layer.over = plan.items[0].id;
+    layer.atBar = 12;
+    layer.track = 5;
+    layer.lanes = { { "vocals", { 0, { { 0, 4, 1, plan::Curve::Shape::glide } } }, false } };
+    plan.layers = { layer };
     plan.hits = { plan::Hit { 91, plan.items[0].id, 4, "impact", -3, true, "you" } };
     const auto text = toJson (plan).dump();
     const auto back = planFromJson (nlohmann::json::parse (text));
