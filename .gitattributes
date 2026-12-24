@@ -5,3 +5,7 @@
 *.wav binary
 *.flac binary
 *.mp3 binary
+*.m4a binary
+*.aac binary
+*.ogg binary
+*.opus binary
