@@ -1,0 +1,21 @@
+include(Catch)
+
+# aidj_tests(name LINK libraries...): the test program of one module, from every file in its folder.
+function(aidj_tests name)
+    cmake_parse_arguments(arg "" "" "LINK" ${ARGN})
+    file(GLOB_RECURSE sources CONFIGURE_DEPENDS *.h *.cpp)
+    list(FILTER sources EXCLUDE REGEX "/bench/")
+    add_executable(${name} ${sources} ${PROJECT_SOURCE_DIR}/tests/Allocations.cpp)
+    target_link_libraries(${name} PRIVATE ${arg_LINK} Catch2::Catch2WithMain)
+    target_include_directories(${name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/tests)
+    catch_discover_tests(${name} DISCOVERY_TIMEOUT 60)
+endfunction()
+
+file(GLOB folders CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} */CMakeLists.txt)
+foreach(folder ${folders})
+    get_filename_component(folder ${folder} DIRECTORY)
+    if(AIDJ_CORE_ONLY AND folder MATCHES "^(ui|app|midi|devices)$")
+        continue()
+    endif()
+    add_subdirectory(${folder})
+endforeach()
