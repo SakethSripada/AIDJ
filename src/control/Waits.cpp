@@ -39,6 +39,14 @@ Result<WaitFor> WaitFor::parse (std::string_view text, const session::State& sta
             continue;
         }
 
+        if (const auto id = (int) refNumber (word, 'x'); id != 0)
+        {
+            const auto* mix = state.plan != nullptr ? state.plan->mix (id) : nullptr;
+            if (mix == nullptr) return Error { "until: there is no mix " + foreign (word, 20) + " in the plan" };
+            w.places.push_back ({ mix->from, mix->atBar });
+            continue;
+        }
+
         if (const auto colon = word.find (':'); colon != std::string_view::npos)
         {
             const auto id = (int) refNumber (word.substr (0, colon), 'i');
@@ -51,7 +59,7 @@ Result<WaitFor> WaitFor::parse (std::string_view text, const session::State& sta
             continue;
         }
 
-        return Error { "until: " + foreign (word, 30) + " isn't something to wait for. There are mix, item, runway<300, human, request, problem, proposal, job and a place such as i8:65" };
+        return Error { "until: " + foreign (word, 30) + " isn't something to wait for. There are mix, item, runway<300, human, request, problem, proposal, job, a mix such as x7 and a place such as i8:65" };
     }
 
     return w;

@@ -118,8 +118,9 @@ TEST_CASE_METHOD (Stage, "while a person plays by hand the real session takes pr
 
     room->giveBack();
     REQUIRE (room.playUntil ([&] { return room->state()->mode == session::Mode::playing; }, 60));
+    const auto back = room->state()->revision;          // going on is a change of the plan, too
     call ("edit", { { "script", item (2) + ".gain = -3" }, { "label", "quieter still" } });
-    CHECK (room->state()->revision == revision + 1);
+    CHECK (room->state()->revision == back + 1);
 }
 
 TEST_CASE_METHOD (Stage, "mixes of the real session are heard and suggested")

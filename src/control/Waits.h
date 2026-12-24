@@ -6,7 +6,7 @@
 
 namespace aidj::control
 {
-/** What an agent wants to be woken for: "runway<300, human, i8:65". */
+/** What an agent wants to be woken for: "runway<300, human, x7, i8:65". */
 class WaitFor
 {
 public:

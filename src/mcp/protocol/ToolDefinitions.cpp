@@ -141,7 +141,7 @@ Json makeDefinitions()
         tool ("wait", Kind::reads, Loading::always,
               "Sleep until something needs you, then get the events since the last call. Use it instead of asking status again and again. "
               "Returns at once if something already happened.",
-              { { "until", text ("Any of: mix, item, runway<300, human, request, problem, proposal, job, i8:65. Default 'runway<300, human, request, problem'") },
+              { { "until", text ("Any of: mix, item, runway<300, human, request, problem, proposal, job, x7, i8:65. Default 'runway<300, human, request, problem'") },
                 { "seconds", wholeNumber (1, 3000, "Longest wait. Default 50; as long as your client allows is cheapest") },
                 { "since", wholeNumber (0, maxRevision, "Number of the last event you saw, e42 as 42") } }),
 
