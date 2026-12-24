@@ -156,16 +156,26 @@ Result<std::vector<Session::Suggestion>> Session::Impl::suggest (int from, Track
     std::stable_sort (all.begin(), all.end(), [] (auto& a, auto& b) { return a.second.score > b.second.score; });
     if ((int) all.size() > count) all.resize ((std::size_t) count);
 
+    // A track that comes next already stays the item it is, or it would be there twice.
+    const auto* next = request.plan.after (from);
     std::vector<Suggestion> result;
     const auto number = [] (double x) { return dsp::printNumber (x, 2); };
     for (auto& [id, s] : all)
     {
-        auto script = "mix(" + refOf ('i', from) + ", " + refOf ('t', id) + ", at=" + number (s.mix.atBar + 1) + ", in=" + number (s.mix.inBar + 1) + ", len=" + number (s.mix.bars)
+        const bool isNext = next != nullptr && next->track == id;
+        const auto target = isNext ? refOf ('i', next->id) : refOf ('t', id);
+        auto script = "mix(" + refOf ('i', from) + ", " + target + ", at=" + number (s.mix.atBar + 1) + ", in=" + number (s.mix.inBar + 1) + ", len=" + number (s.mix.bars)
                       + ", switch=" + number (s.mix.switchBar + 1) + (s.mix.style.empty() ? "" : ", style='" + s.mix.style + "'");
         script += ")";
 
         // What concerns the whole track is said when it is added, and mix() then finds it there.
-        if (s.semitones != 0 || s.tempoRatio != 1)
+        const auto beats = [&] { return std::string (s.tempoRatio == 1 ? "normal" : s.tempoRatio < 1 ? "half" : "double"); };
+        if (isNext)
+        {
+            if (s.semitones != next->semitones)     script += "; " + target + ".key = " + std::to_string (s.semitones);
+            if (s.tempoRatio != next->tempoRatio)   script += "; " + target + ".beats = " + beats();
+        }
+        else if (s.semitones != 0 || s.tempoRatio != 1)
             script = "add(" + refOf ('t', id) + ", after=" + refOf ('i', from) + (s.semitones != 0 ? ", key=" + std::to_string (s.semitones) : "")
                      + (s.tempoRatio == 1 ? "" : s.tempoRatio < 1 ? ", beats=half" : ", beats=double") + "); " + script;
         result.push_back ({ std::move (script), trackName (*library, id) + ": " + s.reason, (float) s.score });

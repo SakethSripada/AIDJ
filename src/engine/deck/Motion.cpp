@@ -164,6 +164,13 @@ double Motion::beatInPhase (double beat) const
     return beat - wrap (beat - inPhase, step);
 }
 
+/** A loop that is heard is not left for what comes before it. */
+double Motion::stayingInside (double beat) const
+{
+    const double before = activeLoop.startBeat - beat;
+    return activeLoop.isOn && activeLoop.isInside && before > 0 ? beat + activeLoop.beats * std::ceil (before / activeLoop.beats) : beat;
+}
+
 /** Loops of less than a beat lose the beats of the set. Going on over their end as often as it takes leads back. */
 double Motion::nextInPhase (double beat) const
 {
@@ -239,7 +246,7 @@ void Motion::beginPlaying (double beat)
     currentMode = Mode::playing;
     speed.jumpTo (ownRate);
 
-    if (locksPhase())           moveToBeat (beatInPhase (beat));
+    if (locksPhase())           moveToBeat (stayingInside (beatInPhase (beat)));
     else if (followsTempo())    moveToBeat (beat);
 }
 
@@ -338,12 +345,9 @@ Motion::Effect Motion::setSync (bool wantsFollow, bool wantsLock, double wantedR
     startSynced (now);
     if (! lock) return Effect::none;
 
-    double inPhase = beatInPhase (now);
+    const double inPhase = beatInPhase (now);
     if (std::abs (inPhase - now) < 1.0e-4) { startSynced (inPhase); return Effect::none; }
-
-    // A loop that is heard is not left for what comes before it.
-    if (activeLoop.isOn && activeLoop.isInside && inPhase < activeLoop.startBeat) inPhase += activeLoop.beats;
-    moveToBeat (inPhase);
+    moveToBeat (stayingInside (inPhase));
     return Effect::moved;
 }
 
@@ -431,7 +435,7 @@ Motion::Effect Motion::endScratch()
         return Effect::none;
     }
 
-    moveToBeat (beatInPhase (now));
+    moveToBeat (stayingInside (beatInPhase (now)));
     return Effect::moved;
 }
 

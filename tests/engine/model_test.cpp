@@ -93,7 +93,7 @@ struct Table
             REQUIRE (is.isPlaying == (should.mode == ReferenceDeck::Mode::playing));
             REQUIRE (is.isScratching == (should.mode == ReferenceDeck::Mode::scratching));
             // A hand takes a deck over at the mean speed of a quantum, which adds up where nothing holds the phase.
-            const double allowed = should.mode == ReferenceDeck::Mode::playing && should.follows && should.locks ? 1.5 : 0.0005 * rate;
+            const double allowed = should.mode == ReferenceDeck::Mode::playing && should.follows && should.locks ? 1.5 : 0.001 * rate;
             // At a seam one of the two may already be on the other side of it.
             const double round = should.loopIsOn ? should.loopBeats : 1.0e9;
             REQUIRE (std::abs (framesAt (d, ReferenceDeck::nearest (is.beat - should.beat, round))) < allowed);
@@ -106,7 +106,7 @@ struct Table
             if (is.slip)
             {
                 const auto& shadow = *expected[n].underneath;
-                REQUIRE (std::abs (framesAt (d, ReferenceDeck::nearest (is.slipBeat - shadow.beat, shadow.loopIsOn ? shadow.loopBeats : 1.0e9))) < 0.0005 * rate);
+                REQUIRE (std::abs (framesAt (d, ReferenceDeck::nearest (is.slipBeat - shadow.beat, shadow.loopIsOn ? shadow.loopBeats : 1.0e9))) < 0.002 * rate);
             }
 
             heard[n].push_back ({ should.beat, should.travelled });

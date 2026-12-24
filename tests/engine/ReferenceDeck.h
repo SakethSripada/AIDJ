@@ -85,7 +85,9 @@ public:
         p.playsAfterScratch = false;
         if (p.mode == Mode::stopped || p.mode == Mode::scratching) return;
         if (brakeSeconds == 0) { p.mode = Mode::stopped; return; }
-        p.speed.to (rateOf (p, clock), 0);
+        // From the speed of the moment, with what a nudge adds to it.
+        const double nudged = p.mode != Mode::playing || p.nudgeLeft == 0 ? 0 : std::copysign (0.08, p.nudgeLeft);
+        p.speed.to (rateOf (p, clock) + nudged * (p.follows ? clock.perFrame() * p.ratio / beatsPerFrame() : 1), 0);
         p.speed.to (0, brakeSeconds);
         p.mode = Mode::braking;
     }
@@ -96,6 +98,7 @@ public:
         auto& p = now;
         double landing = toBeat;
         if (keepPhaseOf > 0 && p.mode == Mode::playing) landing += nearest (meantAtBeat - toBeat, keepPhaseOf) + sinceThen;
+        if (keepPhaseOf > 0 && p.mode == Mode::playing && p.loopIsOn && p.follows && p.locks) landing = inPhase (p, landing, clock);
         if (landing >= lastBeat) return;
 
         if (p.loopIsOn)
@@ -238,7 +241,12 @@ private:
         p.mode = plays ? Mode::playing : Mode::stopped;
         p.speed.to (p.ownRate, 0);
         if (! plays) p.beat = std::clamp (p.beat, 0.0, lastBeat);
-        if (plays && p.follows && p.locks) land (p, inPhase (p, p.beat, clock));
+        if (! plays || ! p.follows || ! p.locks) return;
+
+        // Not to before a loop that is heard.
+        double landing = inPhase (p, p.beat, clock);
+        if (p.loopIsOn && p.isInLoop) while (landing < p.loopStart) landing += p.loopBeats;
+        land (p, landing);
     }
 
     void step (Playhead& p, const ReferenceClock& clock) const

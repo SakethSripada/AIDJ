@@ -108,6 +108,7 @@ private:
     void moveToBeat (double beat);
     void startSynced (double beat);
     void beginPlaying (double beat);
+    double stayingInside (double beat) const;
     double beatInPhase (double beat) const;             // the closest that falls on the beats of the set
     double nextInPhase (double beat) const;             // not before this one, and the same without a lock
 

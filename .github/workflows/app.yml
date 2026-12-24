@@ -80,3 +80,21 @@ jobs:
             AIDJ-linux.tar.gz
           retention-days: 14
           if-no-files-found: error
+
+  # The files of the latest build, where only the owners of the repository see them until they are published.
+  draft:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NAME: ${{ github.ref_type == 'tag' && github.ref_name || 'preview' }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - run: |
+          gh release view "$NAME" > /dev/null 2>&1 || gh release create "$NAME" --draft --target "$GITHUB_SHA" --title "AIDJ $NAME" --notes "Built from $GITHUB_SHA."
+          gh release upload "$NAME" AIDJ-* --clobber
