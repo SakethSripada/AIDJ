@@ -32,7 +32,7 @@ jobs:
           max-size: 500M
       - name: Install Ninja
         if: runner.os != 'Windows'
-        run: ${{ runner.os == 'macOS' && 'brew install ninja' || 'sudo apt-get update && sudo apt-get install -y ninja-build' }}
+        run: ${{ runner.os == 'macOS' && 'brew install ninja' || 'sudo apt-get update && sudo apt-get install -y ninja-build libavformat-dev' }}
       - name: Set up MSVC
         if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@v1
