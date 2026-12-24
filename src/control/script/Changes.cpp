@@ -125,7 +125,7 @@ void compare (Collector out, const Layer& a, const Layer& b)
     auto same = b;
     same.author = a.author;
     same.why = a.why;
-    out.field ("layer", a == same, std::min (a.atBar, b.atBar), layerText (b, nullptr).substr (out.object.size() + 1));
+    out.field ("layer", a == same, std::min (a.atBar, b.atBar), refOf ('t', b.track) + " " + layerDetails (b));
 }
 
 void compare (Collector out, const Hit& a, const Hit& b)

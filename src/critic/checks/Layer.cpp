@@ -58,7 +58,7 @@ std::string layerAdvice (const Evidence& e, const Finding& f)
     if (f.id == "bass clash")       return "take only some of its stems, such as stems='vocals', or " + name + ".low = -24";
     const auto* layer = s.plan.layer (s.mix.to);
     const bool isVoice = layer != nullptr && layer->stems == maskOf (Stem::vocals);
-    if (f.id == "mud" && isVoice)   return gain (3) + ", or make room with a dip of 4 dB in " + below + ".mid while it sings";
+    if (f.id == "mud" && isVoice)   return "make room with a dip of 4 dB in " + below + ".mid while it sings";
     if (f.id == "mud")              return name + ".mid = -8, or fewer of its stems";
     if (f.id == "balance")          return gain (f.value < 0 ? -3 - f.value : -f.value);
     if (f.id == "clipping")         return gain (-3) + ", or " + below + ".gain lower";

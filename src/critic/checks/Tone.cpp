@@ -97,8 +97,9 @@ Judgment mud (const Evidence& e)
 
     const auto crowd = reachedFor (bars, 4);
     const auto* style = plan::findStyle (e.scene.mix.style);
+    // A layer is there to be heard together with what is below it.
     const bool isFullOnPurpose = style != nullptr && style->name == "double drop";
-    auto j = judged ("mud", Aspect::level, crowd.value, isFullOnPurpose ? Limits { 0.8, 0.95 } : Limits { 0.6, 0.8 });
+    auto j = judged ("mud", Aspect::level, crowd.value, isFullOnPurpose || e.scene.isLayer() ? Limits { 0.8, 0.95 } : Limits { 0.6, 0.8 });
     if (j.finding.level == Finding::Level::fine)
     {
         j.finding.text = crowd.value < 0.05 ? "the tracks leave each other room" : dsp::printNumber (crowd.value * 100, 0) + "% crowded";

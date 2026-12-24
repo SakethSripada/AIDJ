@@ -20,5 +20,6 @@ std::string titleOf (const Track*);
 
 std::string loopText (const plan::Loop&);
 std::string layerText (const plan::Layer&, const Track*);
+std::string layerDetails (const plan::Layer&);          // "over i7@33 in=1 len=16 ..."
 std::string hitText (const plan::Hit&);
 }

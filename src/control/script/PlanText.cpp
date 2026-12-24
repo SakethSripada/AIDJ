@@ -56,7 +56,12 @@ std::string itemDetails (const Item& i, const Track* track)
 
 std::string layerText (const Layer& l, const Track* track)
 {
-    auto text = refOf ('l', l.id) + " " + refOf ('t', l.track) + " " + titleOf (track) + " over " + refOf ('i', l.over) + "@" + printBar (l.atBar)
+    return refOf ('l', l.id) + " " + refOf ('t', l.track) + " " + titleOf (track) + " " + layerDetails (l);
+}
+
+std::string layerDetails (const Layer& l)
+{
+    auto text = "over " + refOf ('i', l.over) + "@" + printBar (l.atBar)
                   + " in=" + printBar (l.inBar) + " len=" + printBars (l.bars) + " stems='" + printStems (l.stems) + "'"
                   + keyText (l.semitones) + gainText (l.gainDb) + ratioText (l.tempoRatio);
     for (auto& loop : l.loops) text += " loop " + loopText (loop);

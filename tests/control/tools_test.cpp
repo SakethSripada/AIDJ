@@ -403,6 +403,7 @@ TEST_CASE_METHOD (Booth, "a layer can be heard before it is played")
     const auto id = host.state()->plan->layers.back().id;
     const auto ref = "l" + std::to_string (id);
     INFO (made);
+    CHECK_THAT (made, ! ContainsSubstring ("not in the library"));
     CHECK_THAT (ok ("audition", { { "what", ref } }), ContainsSubstring (ref + " t5 over i7@33") && ContainsSubstring ("too quiet"));
     CHECK_THAT (ok ("audition", { { "what", ref }, { "scripts", { ref + ".gain = 0" } } }), ContainsSubstring ("best: A"));
     CHECK_THAT (fails ("audition", { { "what", "l999" } }), ContainsSubstring ("there is no"));
