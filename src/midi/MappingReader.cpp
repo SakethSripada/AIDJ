@@ -5,6 +5,7 @@
 #include <initializer_list>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
+#include <utility>
 
 namespace aidj::midi
 {

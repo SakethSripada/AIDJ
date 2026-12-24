@@ -1,9 +1,13 @@
 #pragma once
 
 #include "midi/Controllers.h"
-#include <juce_audio_devices/juce_audio_devices.h>
 #include <atomic>
 #include <condition_variable>
+#include <functional>
+#include <juce_audio_devices/juce_audio_devices.h>
+#include <map>
+#include <memory>
+#include <mutex>
 #include <thread>
 
 /** Connects Controllers with the MIDI ports of the computer: opens every one of them, also those that are plugged in

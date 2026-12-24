@@ -6,6 +6,7 @@
 #include "Wheel.h"
 #include <array>
 #include <functional>
+#include <map>
 #include <memory>
 
 /** One device that is plugged in, with its mapping: turns its messages into what the desk does, and the state of the

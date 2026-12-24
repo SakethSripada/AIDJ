@@ -1,6 +1,7 @@
 #include "Outbox.h"
 #include <algorithm>
 #include <tuple>
+#include <utility>
 
 namespace aidj::midi
 {

@@ -5,6 +5,7 @@
 #include <cmath>
 #include <deque>
 #include <map>
+#include <memory>
 #include <sstream>
 
 /** A desk that writes down what it is asked for and plays along simply: values keep, decks turn as they are told. */

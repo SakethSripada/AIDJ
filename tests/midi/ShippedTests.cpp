@@ -1,6 +1,9 @@
 #include "Fakes.h"
 #include "midi/BuiltIn.h"
 #include "midi/Mappings.h"
+#include <algorithm>
+#include <cmath>
+#include <map>
 #include <set>
 
 using namespace aidj;

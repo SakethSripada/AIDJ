@@ -2,6 +2,7 @@
 #include "midi/BuiltIn.h"
 #include "midi/Mappings.h"
 #include <algorithm>
+#include <cmath>
 
 using namespace aidj;
 using namespace aidj::midi;

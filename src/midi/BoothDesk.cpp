@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <utility>
 
 namespace aidj::midi
 {
@@ -25,9 +26,11 @@ void BoothDesk::refresh() const
 {
     using namespace std::chrono;
     const auto now = duration_cast<microseconds> (steady_clock::now().time_since_epoch()).count();
-    if (takenAt >= 0 && now - takenAt < 1000) return;
+    const auto position = engine.position();
+    if (takenAt >= 0 && now - takenAt < 1000 && position == rendered) return;
     latest = engine.snapshot();
     takenAt = now;
+    rendered = position;
 }
 
 DeckView BoothDesk::deck (int d) const

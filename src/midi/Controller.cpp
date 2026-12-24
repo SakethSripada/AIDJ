@@ -2,6 +2,7 @@
 #include "Taper.h"
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 namespace aidj::midi
 {

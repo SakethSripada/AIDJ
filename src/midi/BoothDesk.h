@@ -53,7 +53,7 @@ public:
     float masterLevel() const override;
 
 private:
-    /** What the engine did last, at most a millisecond old. Holds the lock as long as `look` takes. */
+    /** What the engine did last, one block old at most. Holds the lock as long as `look` takes. */
     template <class Look>
     auto from (Look&& look) const
     {
@@ -70,6 +70,7 @@ private:
     // Lamps ask for hundreds of values at a time, and each would copy the whole picture.
     mutable std::mutex mutex;
     mutable engine::Snapshot latest;
-    mutable std::int64_t takenAt = -1;
+    mutable std::int64_t takenAt = -1;          // microseconds
+    mutable Frame rendered = -1;
 };
 }

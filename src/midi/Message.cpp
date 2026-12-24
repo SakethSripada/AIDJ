@@ -1,4 +1,5 @@
 #include "Message.h"
+#include <algorithm>
 #include <charconv>
 
 namespace aidj::midi

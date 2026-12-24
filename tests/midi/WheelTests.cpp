@@ -1,5 +1,7 @@
 #include "Fakes.h"
+#include <algorithm>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include <cmath>
 
 using namespace aidj;
 using namespace aidj::midi;

@@ -4,6 +4,7 @@
 #include "Learner.h"
 #include "Mappings.h"
 #include <map>
+#include <memory>
 #include <mutex>
 #include <span>
 #include <string>

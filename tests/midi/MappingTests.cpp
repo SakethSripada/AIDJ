@@ -1,6 +1,7 @@
 #include "Fakes.h"
 #include "midi/Mappings.h"
 #include <catch2/matchers/catch_matchers_string.hpp>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 
