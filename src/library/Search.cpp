@@ -122,7 +122,7 @@ std::vector<std::uint32_t> Library::Impl::filtered (std::vector<std::uint32_t> p
         }
 
         std::vector<bool> isIn (entries.size());
-        for (const auto id : cratesNamed (condition.texts[0])) for (const auto place : placesIn (id, now, depth)) isIn[place] = true;
+        for (const auto id : cratesNamed (condition.texts[0].text)) for (const auto place : placesIn (id, now, depth)) isIn[place] = true;
         std::erase_if (places, [&] (auto place) { return isIn[place] == condition.isExcluded; });
     }
 
@@ -140,8 +140,8 @@ Matches Library::search (const Query& query) const
     const auto& entries = impl->catalog.entries();
 
     for (auto& c : filter.conditions)
-        if (c.kind == Condition::Kind::crate && impl->cratesNamed (c.texts[0]).empty())
-            result.notices.push_back ("There is no crate named " + quoteText (c.texts[0]));
+        if (c.kind == Condition::Kind::crate && impl->cratesNamed (c.texts[0].text).empty())
+            result.notices.push_back ("There is no crate named " + quoteText (c.texts[0].text));
 
     std::vector<std::uint32_t> places;
     if (query.crate) places = impl->placesIn (*query.crate, now);

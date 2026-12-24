@@ -1,6 +1,7 @@
 #include "LibraryTestTools.h"
 #include <cstdio>
 #include <cstdlib>
+#include <ctime>
 #include <random>
 
 /** Times what has to be fast with a large library. Not part of the tests, because it depends on the machine. */
@@ -10,12 +11,13 @@ using namespace aidj::library::tests;
 
 namespace
 {
+/** Of the processor, so that other programs don't count. With several threads it is the sum of them. */
 template <class Work>
 double milliseconds (int times, const Work& work)
 {
-    const auto start = std::chrono::steady_clock::now();
+    const auto start = std::clock();
     for (int i = 0; i < times; ++i) work();
-    return std::chrono::duration<double, std::milli> (std::chrono::steady_clock::now() - start).count() / times;
+    return 1000.0 * (double) (std::clock() - start) / CLOCKS_PER_SEC / times;
 }
 
 std::string words (std::mt19937& random, int count)

@@ -9,12 +9,25 @@ namespace aidj::library
 enum class Number : std::uint8_t { bpm, energy, year, rating, plays, seconds, daysSinceAdded, daysSincePlayed, addedAt, playedAt };
 enum class Trait : std::uint8_t { played, stems, vocals, analyzed, missing, locked };
 
+/** Text to look for, folded. */
+struct Wanted
+{
+    explicit Wanted (std::string foldedText);
+    bool isIn (std::string_view) const;
+
+    std::string text;
+
+private:
+    /** The place of its rarest letter. Looking for that instead of the first one is several times faster. */
+    std::size_t anchor = 0;
+};
+
 struct Condition
 {
     enum class Kind : std::uint8_t { words, field, number, closeTempo, sameKey, matchingKey, trait, crate } kind = Kind::words;
     bool isExcluded = false;
 
-    std::vector<std::string> texts;             // folded; any of them is enough
+    std::vector<Wanted> texts;                  // any of them is enough
     Field field = Field::title;
     Number number = Number::bpm;
     double low = -std::numeric_limits<double>::infinity(), high = std::numeric_limits<double>::infinity();

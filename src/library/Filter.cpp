@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstring>
 
 namespace aidj::library
 {
@@ -234,13 +235,13 @@ bool readLimits (Condition& c, std::string_view comparison, std::string_view tex
     return true;
 }
 
-std::vector<std::string> alternatives (std::string_view text)
+std::vector<Wanted> alternatives (std::string_view text)
 {
-    std::vector<std::string> result;
+    std::vector<Wanted> result;
     while (! text.empty())
     {
         const auto end = std::min (text.find ('|'), text.size());
-        if (end > 0) result.push_back (folded (text.substr (0, end)));
+        if (end > 0) result.emplace_back (folded (text.substr (0, end)));
         text.remove_prefix (std::min (end + 1, text.size()));
     }
     return result;
@@ -298,7 +299,7 @@ Reading read (const Token& token, Condition& c)
     if (token.name == "crate" || token.name == "playlist")
     {
         c.kind = Condition::Kind::crate;
-        c.texts = { small };
+        c.texts = { Wanted (small) };
         return Reading::understood;
     }
 
@@ -355,7 +356,7 @@ bool holds (const Entry& e, const Condition& c, std::int64_t now)
 {
     const auto containsOneOf = [&] (std::string_view text)
     {
-        return std::any_of (c.texts.begin(), c.texts.end(), [&] (auto& wanted) { return text.find (wanted) != std::string_view::npos; });
+        return std::any_of (c.texts.begin(), c.texts.end(), [&] (auto& wanted) { return wanted.isIn (text); });
     };
 
     switch (c.kind)
@@ -371,6 +372,28 @@ bool holds (const Entry& e, const Condition& c, std::int64_t now)
     }
     return true;
 }
+}
+
+Wanted::Wanted (std::string foldedText) : text (std::move (foldedText))
+{
+    constexpr std::string_view commonFirst = " eaionrstlduhcmpgbyfvkwxzjq";
+    std::size_t bestRank = 0;
+    for (std::size_t i = 0; i < text.size(); ++i)
+        if (const auto rank = std::min (commonFirst.find (text[i]), commonFirst.size()); rank > bestRank) { bestRank = rank; anchor = i; }
+}
+
+bool Wanted::isIn (std::string_view place) const
+{
+    if (text.empty()) return true;
+
+    for (auto at = anchor; at < place.size(); ++at)
+    {
+        const auto* found = (const char*) std::memchr (place.data() + at, text[anchor], place.size() - at);
+        if (found == nullptr) return false;
+        at = (std::size_t) (found - place.data());
+        if (place.substr (at - anchor, text.size()) == text) return true;
+    }
+    return false;
 }
 
 Filter parseFilter (std::string_view text)
@@ -396,8 +419,8 @@ Filter parseFilter (std::string_view text)
                 : "There is no filter " + quoteText (token.name) + ", so " + quoteText (token.text) + " was searched for as a word");
         }
 
-        c.texts = { folded (token.text) };
-        if (! c.texts[0].empty()) filter.conditions.push_back (std::move (c));
+        c.texts = { Wanted (folded (token.text)) };
+        if (! c.texts[0].text.empty()) filter.conditions.push_back (std::move (c));
     }
 
     // Comparing numbers is quicker than looking through text, and usually leaves fewer tracks to look through.
