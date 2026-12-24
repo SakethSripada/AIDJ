@@ -1,0 +1,39 @@
+{
+  "name": "Korg nanoKONTROL2",
+  "ports": ["nanoKONTROL2"],
+  "source": "Mixxx Korg nanoKONTROL 2.midi.xml (GPL-2.0-or-later), commit d7148f6: see the authors there. Only the numbers of the messages were taken.",
+  "tested": "Written from documentation and not tried on the device.",
+  "notes": [
+    "Strips 1 to 4 are the decks: fader, filter, and headphones, sync and play on S, M and R. Strips 5 to 8 are the same decks: low, high, and cue, a loop of 4 beats and load.",
+    "The arrows for tracks change the list, those for rewinding move in it, and PLAY opens it.",
+    "The lamps only follow if LED Mode is set to External in the Korg Kontrol Editor."
+  ],
+  "messagesPerSecond": 500,
+  "controls": [
+    {
+      "for": [
+        { "deck": "1", "a": "0", "z": "4" },
+        { "deck": "2", "a": "1", "z": "5" },
+        { "deck": "3", "a": "2", "z": "6" },
+        { "deck": "4", "a": "3", "z": "7" }
+      ],
+      "controls": [
+        { "midi": "B0 0{a}", "do": "fader" },
+        { "midi": "B0 1{a}", "do": "filter" },
+        { "midi": "B0 0{z}", "do": "low" },
+        { "midi": "B0 1{z}", "do": "high" },
+        { "midi": "B0 2{a}", "do": "headphones", "as": "button", "lamp": true },
+        { "midi": "B0 3{a}", "do": "sync", "as": "button", "lamp": true },
+        { "midi": "B0 4{a}", "do": "play", "as": "button", "lamp": true },
+        { "midi": "B0 2{z}", "do": "cue", "as": "button", "lamp": true },
+        { "midi": "B0 3{z}", "do": "loop 4", "as": "button", "lamp": true },
+        { "midi": "B0 4{z}", "do": "load", "as": "button", "lamp": { "shows": "loaded" } }
+      ]
+    },
+    { "midi": "B0 2B", "do": "browse -1", "as": "button" },
+    { "midi": "B0 2C", "do": "browse 1", "as": "button" },
+    { "midi": "B0 3A", "do": "browseLists -1", "as": "button" },
+    { "midi": "B0 3B", "do": "browseLists 1", "as": "button" },
+    { "midi": "B0 29", "do": "open", "as": "button" }
+  ]
+}

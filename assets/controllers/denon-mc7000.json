@@ -1,0 +1,92 @@
+{
+  "name": "Denon DJ MC7000",
+  "ports": ["MC7000"],
+  "source": "Mixxx Denon-MC7000.midi.xml and Denon-MC7000-scripts.js (GPL-2.0-or-later), commit d7148f6: by OsZ, JL. Only the numbers of the messages were taken.",
+  "tested": "Written from documentation and not tried on the device.",
+  "notes": [
+    "The device changes between decks 1 and 3, and 2 and 4, by itself.",
+    "The effect sections are echo, reverb and flanger of deck 1 and of deck 2.",
+    "CUE LOOP mode: beat jumps. PITCH mode: stems. The slicers, FLIP and the needle search strip do nothing."
+  ],
+  "start": ["F0 00 20 7F 03 01 F7"],
+  "ticksPerTurn": 894,
+  "lamps": { "on": 127, "off": 1, "dark": 1 },
+  "colors": { "000055": 2, "0000AA": 3, "0000FF": 4, "005500": 5, "005555": 6, "0055AA": 7, "0055FF": 8, "00AA00": 9, "00AA55": 10, "00AAAA": 11, "00AAFF": 12, "00FF00": 13, "00FF55": 14, "00FFAA": 15, "00FFFF": 16, "550000": 17, "550055": 18, "5500AA": 19, "5500FF": 20, "555500": 21, "555555": 22, "5555AA": 23, "5555FF": 24, "55AA00": 25, "55AA55": 26, "55AAAA": 27, "55AAFF": 28, "55FF00": 29, "55FF55": 30, "55FFAA": 31, "55FFFF": 32, "AA0000": 33, "AA0055": 34, "AA00AA": 35, "AA00FF": 36, "AA5500": 37, "AA5555": 38, "AA55AA": 39, "AA55FF": 40, "AAAA00": 41, "AAAA55": 42, "AAAAAA": 43, "AAAAFF": 44, "AAFF00": 45, "AAFF55": 46, "AAFFAA": 47, "AAFFFF": 48, "FF0000": 49, "FF0055": 50, "FF00AA": 51, "FF00FF": 52, "FF5500": 53, "FF5555": 54, "FF55AA": 55, "FF55FF": 56, "FFAA00": 57, "FFAA55": 58, "FFAAAA": 59, "FFAAFF": 60, "FFFF00": 61, "FFFF55": 62, "FFFFAA": 63, "FFFFFF": 64 },
+  "modes": ["cues", "rolls", "loops", "samples", "jumps", "stems"],
+  "controls": [
+    {
+      "for": [
+        { "deck": "1", "n": "90", "b": "B0", "p": "94", "load": "02" },
+        { "deck": "2", "n": "91", "b": "B1", "p": "95", "load": "03" },
+        { "deck": "3", "n": "92", "b": "B2", "p": "96", "load": "04" },
+        { "deck": "4", "n": "93", "b": "B3", "p": "97", "load": "05" }
+      ],
+      "controls": [
+        { "midi": "{n} 32", "do": "shift" },
+        { "midi": "{n} 00", "shiftMidi": "{n} 04", "do": "play", "shift": "brake", "lamp": true },
+        { "midi": "{n} 01", "shiftMidi": "{n} 05", "do": "cue", "shift": "toStart", "lamp": true },
+        { "midi": "{n} 02", "do": "sync", "shift": "syncOnce", "lamp": true },
+        { "midi": "{n} 06", "do": "wheelTouch" },
+        { "midi": "{b} 06", "do": "wheel", "as": "twosComplement" },
+        { "midi": "{n} 07", "do": "vinyl", "lamp": true },
+        { "midi": "{b} 09", "low": "{b} 77", "do": "tempo" },
+        { "midi": "{b} 1C", "do": "fader" },
+        { "midi": "{b} 16", "do": "trim" },
+        { "midi": "{b} 17", "do": "high" },
+        { "midi": "{b} 18", "do": "mid" },
+        { "midi": "{b} 19", "do": "low" },
+        { "midi": "{b} 1A", "do": "filter" },
+        { "midi": "{b} 26", "do": "keyUp", "as": "twosComplement" },
+        { "midi": "{n} 0D", "do": "keyLock", "lamp": true },
+        { "midi": "{n} 29", "do": "keySync", "lamp": true },
+        { "midi": "{n} 2A", "do": "keyReset" },
+        { "midi": "{n} 0F", "do": "slip", "lamp": true },
+        { "midi": "{n} 10", "do": "spinback", "lamp": true },
+        { "midi": "{n} 11", "do": "reverse", "lamp": true },
+        { "midi": "{n} 0B", "do": "bendUp" },
+        { "midi": "{n} 0C", "do": "bendDown" },
+        { "midi": "{n} 2B", "do": "tempoRange" },
+        { "midi": "{n} 2C", "do": "tempoRange" },
+        { "midi": "{n} 1B", "do": "headphones", "shift": "headphonesOnly", "lamp": true },
+        { "midi": "{p} 32", "do": "loop", "lamp": true },
+        { "midi": "{p} 33", "do": "reloop", "lamp": true },
+        { "midi": "{p} 34", "do": "loopHalve" },
+        { "midi": "{p} 35", "do": "loopDouble" },
+        { "midi": "{p} 38", "do": "loopIn", "lamp": true },
+        { "midi": "{p} 39", "do": "loopOut", "lamp": true },
+        { "midi": "{p} 47", "do": "quantize" },
+        { "midi": "9F {load}", "do": "load", "shift": "giveBack" },
+        { "midi": "{p} 00", "do": "mode cues", "lamp": true },
+        { "midi": "{p} 07", "do": "mode rolls", "lamp": true },
+        { "midi": "{p} 0D", "do": "mode loops", "lamp": true },
+        { "midi": "{p} 0B", "do": "mode samples", "lamp": true },
+        { "midi": "{p} 03", "do": "mode jumps", "lamp": true },
+        { "midi": "{p} 0F", "do": "mode stems", "lamp": true },
+        { "midi": "{p} 14..1B", "shiftMidi": "{p} 1C..23", "do": "hotCue 1..8", "shift": "clearHotCue 1..8", "mode": "cues", "lamp": { "off": 1, "colored": true } },
+        { "midi": "{p} 14..1B", "shiftMidi": "{p} 1C..23", "do": ["roll 1/8", "roll 1/4", "roll 1/2", "roll 1", "roll 2", "roll 4", "roll 8", "roll 16"], "mode": "rolls", "lamp": { "on": 32, "off": 6 } },
+        { "midi": "{p} 14..1B", "shiftMidi": "{p} 1C..23", "do": ["loop 1/4", "loop 1/2", "loop 1", "loop 2", "loop 4", "loop 8", "loop 16", "loop 32"], "mode": "loops", "lamp": { "on": 61, "off": 21 } },
+        { "midi": "{p} 14..1B", "shiftMidi": "{p} 1C..23", "do": "sample 1..8", "mode": "samples", "lamp": { "on": 9, "off": 18 } },
+        { "midi": "{p} 14..1B", "shiftMidi": "{p} 1C..23", "do": ["jumpBack 1", "jumpForward 1", "jumpBack 2", "jumpForward 2", "jumpBack 4", "jumpForward 4", "jumpBack 8", "jumpForward 8"], "shift": ["jumpBack 16", "jumpForward 16", "jumpBack 32", "jumpForward 32", "jumpBack 64", "jumpForward 64", "jumpBack 128", "jumpForward 128"], "mode": "jumps", "lamp": { "on": 25, "off": 26 } },
+        { "midi": "{p} 14..1B", "shiftMidi": "{p} 1C..23", "do": ["muteStem drums", "muteStem bass", "muteStem melody", "muteStem vocals", "soloStem drums", "soloStem bass", "soloStem melody", "soloStem vocals"], "mode": "stems", "lamp": { "on": 13, "off": 5 } },
+        { "lamp": { "midi": "{b} 1F", "shows": "level", "from": 0, "to": 117 } }
+      ]
+    },
+    {
+      "for": [{ "deck": "1", "n": "98", "b": "B8" }, { "deck": "2", "n": "99", "b": "B9" }],
+      "controls": [
+        { "midi": "{n} 00", "do": "toggle echo", "amount": 0.5, "lamp": true },
+        { "midi": "{b} 00", "do": "echo" },
+        { "midi": "{n} 01", "do": "toggle reverb", "amount": 0.5, "lamp": true },
+        { "midi": "{b} 01", "do": "reverb" },
+        { "midi": "{n} 02", "do": "toggle flanger", "amount": 0.5, "lamp": true },
+        { "midi": "{b} 02", "do": "flanger" }
+      ]
+    },
+    { "midi": "BF 08", "do": "crossfader" },
+    { "midi": "BF 00", "do": "browse", "shift": "browseLists", "as": "twosComplement" },
+    { "midi": "BF 01", "do": "browse 10", "as": "twosComplement" },
+    { "midi": "9F 1F", "do": "open" },
+    { "midi": "9F 07", "do": "browseLists 1" },
+    { "midi": "9F 06", "do": "browseLists -1" }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "Generic",
+  "source": "The usual notes of drum pads, and the controller for volume in the MIDI standard.",
+  "tested": "For devices that nothing is known about.",
+  "notes": [
+    "Pads on channel 10 play the hot cues of both sides, and the volume of channels 1 to 4 the faders of the decks. Everything else can be learned."
+  ],
+  "controls": [
+    { "midi": "99 24..2B", "do": "hotCue 1..8", "deck": "left", "lamp": true },
+    { "midi": "99 2C..33", "do": "hotCue 1..8", "deck": "right", "lamp": true },
+    { "midi": "B0 07", "do": "fader", "deck": "1" },
+    { "midi": "B1 07", "do": "fader", "deck": "2" },
+    { "midi": "B2 07", "do": "fader", "deck": "3" },
+    { "midi": "B3 07", "do": "fader", "deck": "4" }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "name": "Hercules DJControl Inpulse 300",
+  "ports": ["DJControl Inpulse 300"],
+  "source": "Mixxx Hercules_DJControl_Inpulse_300.midi.xml and Hercules-DJControl-Inpulse-300-script.js (GPL-2.0-or-later), commit d7148f6: by DJ Phatso. Only the numbers of the messages were taken.",
+  "tested": "Written from documentation and not tried on the device.",
+  "notes": [
+    "TONEPLAY mode: the pads mute the stems. FX mode: the pads choose the effect that the FX button and knob are for.",
+    "The slicers do nothing, and neither do the lamps that guide beginners."
+  ],
+  "start": ["B0 7F 7F"],
+  "stop": ["B0 7F 00"],
+  "ticksPerTurn": 248,
+  "controls": [
+    {
+      "for": [
+        { "deck": "left", "n": "91", "m": "94", "b": "B1", "s": "B4", "p": "96" },
+        { "deck": "right", "n": "92", "m": "95", "b": "B2", "s": "B5", "p": "97" }
+      ],
+      "controls": [
+        { "midi": "{n} 04", "do": "shift" },
+        { "midi": "{n} 07", "shiftMidi": "{m} 07", "do": "play", "shift": "brake", "lamp": true },
+        { "midi": "{n} 06", "shiftMidi": "{m} 06", "do": "cue", "shift": "toStart", "lamp": true },
+        { "midi": "{n} 05", "shiftMidi": "{m} 05", "do": "sync", "shift": "syncOnce", "lamp": true },
+        { "midi": "{n} 0C", "do": "headphones", "shift": "headphonesOnly", "lamp": true },
+        { "midi": "{n} 0D", "shiftMidi": "{m} 0D", "do": "load", "shift": "giveBack", "lamp": { "shows": "loaded" } },
+        { "midi": "{n} 01", "do": "slip", "lamp": true },
+        { "midi": "{n} 02", "shiftMidi": "{m} 02", "do": "quantize", "shift": "keyLock", "lamp": true },
+        { "midi": "{n} 03", "shiftMidi": "{m} 03", "do": "vinyl", "shift": "tempoRange", "lamp": true },
+        { "midi": "{n} 08", "shiftMidi": "{m} 08", "do": "wheelTouch" },
+        { "midi": "{b} 0A", "shiftMidi": "{s} 0A", "do": "wheel", "as": "twosComplement" },
+        { "midi": "{b} 09", "shiftMidi": "{s} 09", "do": "wheelRim", "as": "twosComplement" },
+        { "midi": "{b} 08", "low": "{b} 28", "do": "tempo", "invert": true },
+        { "midi": "{b} 00", "do": "fader" },
+        { "midi": "{b} 05", "do": "trim" },
+        { "midi": "{b} 04", "do": "high" },
+        { "midi": "{b} 03", "do": "mid" },
+        { "midi": "{b} 02", "do": "low" },
+        { "midi": "{b} 01", "do": "filter" },
+        { "midi": "{n} 09", "shiftMidi": "{m} 09", "do": "loopIn", "shift": "loopHalve", "lamp": true },
+        { "midi": "{n} 0A", "shiftMidi": "{m} 0A", "do": "loopOut", "shift": "loopDouble", "lamp": true },
+        { "midi": "{n} 00", "shiftMidi": "{m} 00", "do": "effectOn", "shift": "nextEffect", "lamp": true },
+        { "midi": "{b} 07", "do": "effectAmount" },
+        { "midi": "{p} 00..07", "shiftMidi": "{p} 08..0F", "do": "hotCue 1..8", "shift": "clearHotCue 1..8", "lamp": true },
+        { "midi": "{p} 10..17", "do": ["roll 1/8", "roll 1/4", "roll 1/2", "roll 1", "roll 2", "roll 4", "roll 8", "roll 16"], "lamp": true },
+        { "midi": "{p} 30..37", "shiftMidi": "{p} 38..3F", "do": "sample 1..8", "lamp": true },
+        { "midi": "{p} 40..47", "do": ["muteStem drums", "muteStem bass", "muteStem melody", "muteStem vocals", "soloStem drums", "soloStem bass", "soloStem melody", "soloStem vocals"], "lamp": true },
+        { "midi": "{p} 70..77", "shiftMidi": "{p} 78..7F", "do": ["jumpBack 1", "jumpForward 1", "jumpBack 2", "jumpForward 2", "jumpBack 4", "jumpForward 4", "jumpBack 8", "jumpForward 8"], "shift": ["jumpBack 16", "jumpForward 16", "jumpBack 32", "jumpForward 32", "jumpBack 64", "jumpForward 64", "jumpBack 128", "jumpForward 128"], "lamp": true },
+        { "midi": "{p} 50..57", "shiftMidi": "{p} 58..5F", "do": ["effect echo", "effect reverb", "effect flanger", "effect phaser", "effect gate", "effect crush", "effect roll", "effect noise"], "lamp": true },
+        { "lamp": { "midi": "{b} 40", "shows": "level", "from": 0, "to": 127 } }
+      ]
+    },
+    { "midi": "B0 00", "do": "crossfader" },
+    { "midi": "B0 01", "do": "browse", "as": "twosComplement" },
+    { "midi": "B3 01", "do": "browseLists", "as": "twosComplement" },
+    { "midi": "90 00", "shiftMidi": "93 00", "do": "open" },
+    { "lamp": { "midi": "B0 40", "shows": "masterLevel", "from": 0, "to": 127 } },
+    { "lamp": { "midi": "B0 41", "shows": "masterLevel", "from": 0, "to": 127 } }
+  ]
+}

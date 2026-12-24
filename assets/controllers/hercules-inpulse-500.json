@@ -1,0 +1,67 @@
+{
+  "name": "Hercules DJControl Inpulse 500",
+  "ports": ["DJControl Inpulse 500"],
+  "source": "Mixxx Hercules_DJControl_Inpulse_500.midi.xml and Hercules-DJControl-Inpulse-500-script.js (GPL-2.0-or-later), commit d7148f6: by DJ Phatso. Only the numbers of the messages were taken.",
+  "tested": "Written from documentation and not tried on the device.",
+  "notes": [
+    "The buttons FX1 to FX4 choose which decks the two sides are for, as in Mixxx.",
+    "TONEPLAY mode: the pads mute the stems. FX mode: the pads choose an effect, and the last one switches it.",
+    "The slicer and the crossfader switches do nothing."
+  ],
+  "start": ["B0 7F 7F"],
+  "stop": ["B0 7F 00"],
+  "ticksPerTurn": 720,
+  "colors": { "FF0000": 96, "FFFF00": 124, "00FF00": 28, "00FFFF": 31, "0000FF": 3, "FF00FF": 66, "FF88FF": 99, "FFFFFF": 127, "000088": 2, "008800": 16, "008888": 18, "880000": 64, "882200": 76, "888800": 80, "888888": 82, "88FF00": 92, "FF8800": 116 },
+  "controls": [
+    {
+      "for": [
+        { "deck": "left", "n": "91", "m": "94", "b": "B1", "s": "B4", "p": "96" },
+        { "deck": "right", "n": "92", "m": "95", "b": "B2", "s": "B5", "p": "97" }
+      ],
+      "controls": [
+        { "midi": "{n} 04", "do": "shift" },
+        { "midi": "{n} 07", "shiftMidi": "{m} 07", "do": "play", "shift": "brake", "lamp": true },
+        { "midi": "{n} 06", "shiftMidi": "{m} 06", "do": "cue", "shift": "toStart", "lamp": true },
+        { "midi": "{n} 05", "shiftMidi": "{m} 05", "do": "sync", "shift": "keySync", "lamp": true },
+        { "midi": "{n} 0C", "do": "headphones", "shift": "headphonesOnly", "lamp": true },
+        { "midi": "{n} 0D", "shiftMidi": "{m} 0D", "do": "load", "shift": "giveBack", "lamp": { "shows": "loaded" } },
+        { "midi": "{n} 01", "do": "slip", "lamp": true },
+        { "midi": "{n} 02", "shiftMidi": "{m} 02", "do": "quantize", "shift": "keyLock", "lamp": true },
+        { "midi": "{n} 03", "shiftMidi": "{m} 03", "do": "vinyl", "shift": "tempoRange", "lamp": true },
+        { "midi": "{n} 08", "shiftMidi": "{m} 08", "do": "wheelTouch" },
+        { "midi": "{b} 0A", "shiftMidi": "{s} 0A", "do": "wheel", "as": "twosComplement" },
+        { "midi": "{b} 09", "shiftMidi": "{s} 09", "do": "wheelRim", "as": "twosComplement" },
+        { "midi": "{b} 08", "low": "{b} 28", "shiftMidi": "{s} 08", "shiftLow": "{s} 28", "do": "tempo", "invert": true },
+        { "midi": "{b} 00", "low": "{b} 20", "shiftMidi": "{s} 00", "shiftLow": "{s} 20", "do": "fader" },
+        { "midi": "{b} 05", "low": "{b} 25", "do": "trim" },
+        { "midi": "{b} 04", "low": "{b} 24", "do": "high" },
+        { "midi": "{b} 03", "low": "{b} 23", "do": "mid" },
+        { "midi": "{b} 02", "low": "{b} 22", "do": "low" },
+        { "midi": "{b} 01", "do": "filter" },
+        { "midi": "{n} 09", "shiftMidi": "{m} 09", "do": "loopIn", "shift": "loopHalve", "lamp": true },
+        { "midi": "{n} 0A", "shiftMidi": "{m} 0A", "do": "loopOut", "shift": "loopDouble", "lamp": true },
+        { "midi": "{b} 0E", "do": "loopDouble", "as": "twosComplement" },
+        { "midi": "{n} 2C", "shiftMidi": "{m} 2C", "do": "loop", "shift": "reloop" },
+        { "midi": "{p} 00..07", "shiftMidi": "{p} 08..0F", "do": "hotCue 1..8", "shift": "clearHotCue 1..8", "lamp": { "colored": true } },
+        { "midi": "{p} 10..17", "shiftMidi": "{p} 18..1F", "do": ["loop 1/8", "loop 1/4", "loop 1/2", "loop 1", "loop 2", "loop 4", "loop 8", "loop 16"], "shift": ["loop 1/16", "loop 1/32", "loop 32", "loop 64", "loop 32", "loop 64", "loop 128", "loop 256"], "lamp": { "on": 124, "off": 32 } },
+        { "midi": "{p} 50..57", "do": ["roll 1/8", "roll 1/4", "roll 1/2", "roll 1", "roll 2", "roll 4", "roll 8", "roll 16"], "lamp": { "on": 31, "off": 18 } },
+        { "midi": "{p} 30..37", "shiftMidi": "{p} 38..3F", "do": "sample 1..8", "lamp": true },
+        { "midi": "{p} 40..47", "do": ["muteStem drums", "muteStem bass", "muteStem melody", "muteStem vocals", "soloStem drums", "soloStem bass", "soloStem melody", "soloStem vocals"], "lamp": true },
+        { "midi": "{p} 70..77", "shiftMidi": "{p} 78..7F", "do": ["jumpBack 1", "jumpForward 1", "jumpBack 2", "jumpForward 2", "jumpBack 4", "jumpForward 4", "jumpBack 8", "jumpForward 8"], "shift": ["jumpBack 16", "jumpForward 16", "jumpBack 32", "jumpForward 32", "jumpBack 64", "jumpForward 64", "jumpBack 128", "jumpForward 128"], "lamp": true },
+        { "midi": "{p} 60..66", "shiftMidi": "{p} 68..6E", "do": ["effect echo", "effect reverb", "effect flanger", "effect phaser", "effect gate", "effect crush", "effect roll"], "lamp": true },
+        { "midi": "{p} 67", "shiftMidi": "{p} 6F", "do": "effectOn", "lamp": true },
+        { "lamp": { "midi": "{b} 40", "shows": "level", "from": 0, "to": 127 } }
+      ]
+    },
+    { "midi": "B0 00", "do": "crossfader" },
+    { "midi": "B0 01", "do": "browse", "as": "twosComplement" },
+    { "midi": "B3 01", "do": "browseLists", "as": "twosComplement" },
+    { "midi": "90 00", "shiftMidi": "93 00", "do": "open" },
+    { "lamp": { "midi": "B0 40", "shows": "masterLevel", "from": 0, "to": 127 } },
+    { "lamp": { "midi": "B0 41", "shows": "masterLevel", "from": 0, "to": 127 } },
+    { "midi": "90 14", "do": "deck 1", "lamp": true },
+    { "midi": "90 15", "do": "deck 2", "lamp": true },
+    { "midi": "90 16", "do": "deck 3", "lamp": true },
+    { "midi": "90 17", "do": "deck 4", "lamp": true }
+  ]
+}

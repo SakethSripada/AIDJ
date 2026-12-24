@@ -1,0 +1,71 @@
+{
+  "name": "Pioneer DDJ-SB3",
+  "ports": ["DDJ-SB3"],
+  "source": "Mixxx Pioneer-DDJ-SB3.midi.xml and Pioneer-DDJ-SB3-scripts.js (GPL-2.0-or-later), commit d7148f6: by Dancephy.com. Only the numbers of the messages were taken.",
+  "tested": "Written from documentation and not tried on the device.",
+  "notes": [
+    "The device changes between decks 1 and 3, and 2 and 4, by itself.",
+    "The effect sections are for decks 1 and 2.",
+    "FX FADE, PAD SCRATCH, SLICER and TRANS do nothing."
+  ],
+  "start": ["F0 00 20 7F 03 01 F7"],
+  "ticksPerTurn": 720,
+  "controls": [
+    {
+      "for": [
+        { "deck": "1", "n": "90", "b": "B0", "p": "97", "load": "46", "filter": "17", "filterLow": "37" },
+        { "deck": "2", "n": "91", "b": "B1", "p": "98", "load": "47", "filter": "18", "filterLow": "38" },
+        { "deck": "3", "n": "92", "b": "B2", "p": "99", "load": "48", "filter": "19", "filterLow": "39" },
+        { "deck": "4", "n": "93", "b": "B3", "p": "9A", "load": "49", "filter": "1A", "filterLow": "3A" }
+      ],
+      "controls": [
+        { "midi": "{n} 3F", "do": "shift" },
+        { "midi": "{n} 0B", "shiftMidi": "{n} 47", "do": "play", "shift": "reverse", "lamp": true },
+        { "midi": "{n} 0C", "shiftMidi": "{n} 48", "do": "cue", "shift": "toStart", "lamp": true },
+        { "midi": "{n} 58", "shiftMidi": "{n} 5C", "do": "sync", "shift": "quantize", "lamp": true },
+        { "midi": "{n} 36", "shiftMidi": "{n} 67", "do": "wheelTouch" },
+        { "midi": "{b} 22", "do": "wheel", "as": "offset64" },
+        { "midi": "{b} 23", "do": "wheelRim", "as": "offset64" },
+        { "midi": "{b} 1F", "do": "wheelSearch", "as": "offset64" },
+        { "midi": "{b} 21", "shiftMidi": "{b} 26", "do": "wheelRim", "as": "offset64" },
+        { "midi": "{n} 17", "do": "vinyl", "lamp": true },
+        { "midi": "{n} 40", "do": "slip", "lamp": true },
+        { "midi": "{n} 1A", "shiftMidi": "{n} 60", "do": "keyLock", "shift": "tempoRange", "lamp": true },
+        { "midi": "{b} 00", "low": "{b} 20", "shiftMidi": "{b} 05", "shiftLow": "{b} 25", "do": "tempo" },
+        { "midi": "{b} 13", "low": "{b} 33", "do": "fader" },
+        { "midi": "{b} 04", "low": "{b} 24", "do": "trim" },
+        { "midi": "{b} 07", "low": "{b} 27", "do": "high" },
+        { "midi": "{b} 0B", "low": "{b} 2B", "do": "mid" },
+        { "midi": "{b} 0F", "low": "{b} 2F", "do": "low" },
+        { "midi": "B6 {filter}", "low": "B6 {filterLow}", "do": "filter" },
+        { "midi": "{n} 54", "shiftMidi": "{n} 68", "do": "headphones", "shift": "headphonesOnly", "lamp": true },
+        { "midi": "{n} 14", "shiftMidi": "{n} 50", "do": "loop", "shift": "reloop", "lamp": true },
+        { "midi": "{n} 12", "do": "loopHalve" },
+        { "midi": "{n} 61", "do": "loopIn" },
+        { "midi": "{n} 13", "do": "loopDouble" },
+        { "midi": "{n} 62", "do": "loopOut" },
+        { "midi": "96 {load}", "do": "load", "shift": "giveBack" },
+        { "midi": "{p} 00..07", "shiftMidi": "{p} 08..0F", "do": "hotCue 1..8", "shift": "clearHotCue 1..8", "lamp": true },
+        { "midi": "{p} 30..37", "shiftMidi": "{p} 38..3F", "do": "sample 1..8", "lamp": true },
+        { "midi": "{p} 40..47", "shiftMidi": "{p} 48..4F", "do": ["jumpBack 1", "jumpForward 1", "jumpBack 2", "jumpForward 2", "jumpBack 4", "jumpForward 4", "jumpBack 8", "jumpForward 8"], "shift": ["jumpBack 16", "jumpForward 16", "jumpBack 32", "jumpForward 32", "jumpBack 64", "jumpForward 64", "jumpBack 128", "jumpForward 128"], "lamp": true },
+        { "midi": "{p} 50..57", "shiftMidi": "{p} 58..5F", "do": ["roll 1/8", "roll 1/4", "roll 1/2", "roll 1", "roll 2", "roll 4", "roll 8", "roll 16"], "lamp": true },
+        { "lamp": { "midi": "{b} 02", "shows": "level", "from": 0, "to": 127 } }
+      ]
+    },
+    {
+      "for": [{ "deck": "1", "n": "94", "b": "B4" }, { "deck": "2", "n": "95", "b": "B5" }],
+      "controls": [
+        { "midi": "{n} 47", "shiftMidi": "{n} 63", "do": "effectOn", "lamp": true },
+        { "midi": "{n} 48", "shiftMidi": "{n} 64", "do": "previousEffect", "shift": "effectShorter" },
+        { "midi": "{n} 49", "shiftMidi": "{n} 65", "do": "nextEffect", "shift": "effectLonger" },
+        { "midi": "{b} 06", "low": "{b} 26", "do": "effectAmount" }
+      ]
+    },
+    { "midi": "B6 1F", "low": "B6 3F", "do": "crossfader" },
+    { "midi": "B6 08", "low": "B6 28", "do": "gain" },
+    { "midi": "B6 0D", "low": "B6 2D", "do": "headphoneGain" },
+    { "midi": "B6 40", "do": "browse", "shift": "browseLists", "as": "twosComplement" },
+    { "midi": "B6 64", "do": "browseLists", "as": "twosComplement" },
+    { "midi": "96 41", "shiftMidi": "96 42", "do": "open" }
+  ]
+}
