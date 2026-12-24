@@ -9,20 +9,30 @@ namespace
 constexpr std::int64_t night = 8 * 3600;
 constexpr int longestNight = 400;                   // tracks
 
-/** "Artist - Title" without "(Extended Mix)" and the like, or nothing if there is no title. */
-std::string songOf (const Track& t)
-{
-    if (t.title.empty()) return {};
-    const auto bracket = t.title.find_first_of ("([", 1);
-    return dsp::lowerCase (t.artist) + '\n' + dsp::lowerCase (dsp::trimmed (std::string_view (t.title).substr (0, bracket)));
-}
-
 template <class Map, class Name>
 int agoIn (const Map& map, const Name& name, int total)
 {
     const auto found = map.find (name);
     return found == map.end() ? 0 : total - found->second + 1;
 }
+}
+
+std::string songOf (const Track& t)
+{
+    auto title = dsp::lowerCase (t.title);
+    title = std::string (dsp::trimmed (std::string_view (title).substr (0, title.find_first_of ("([", 1))));
+
+    // Files without tags are called by their names, such as song-instrumental.
+    for (const std::string_view version : { "instrumental", "acapella", "a cappella", "extended mix", "original mix", "extended", "radio edit", "club mix", "dub mix", "clean", "dirty" })
+        if (title.ends_with (version))
+        {
+            const auto before = title.find_last_not_of (" -_", title.size() - version.size() - 1);
+            if (title.size() == version.size() || before == std::string::npos || before + 1 + version.size() == title.size()) continue;
+            title.resize (before + 1);
+            break;
+        }
+
+    return title.empty() ? title : dsp::lowerCase (t.artist) + '\n' + title;
 }
 
 Heard::Heard (const plan::SetPlan& plan, const library::Library& library, const TrackSource& source, std::int64_t now)

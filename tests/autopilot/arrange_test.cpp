@@ -1,7 +1,9 @@
 #include "Party.h"
+#include "autopilot/Heard.h"
 #include "autopilot/Order.h"
 #include <algorithm>
 #include <chrono>
+#include <map>
 #include <numeric>
 #include <random>
 #include <set>
@@ -25,6 +27,26 @@ TEST_CASE ("The order found is close to the best one there is", "[autopilot]")
         do best = std::min (best, p.costOf (order)); while (std::next_permutation (order.begin(), order.end()));
         CHECK (p.costOf (findOrder (p, 1)) <= best * 1.02 + 0.001);
     }
+}
+
+TEST_CASE ("Two versions of a song are not played after each other", "[autopilot]")
+{
+    auto tracks = collection (20, 4);
+    auto version = tracks[3];
+    version.title += " (Instrumental)";
+    auto untagged = tracks[7];
+    untagged.title += "-instrumental";
+    tracks.push_back (version);
+    tracks.push_back (untagged);
+
+    Party party (tracks);
+    auto made = party.autopilot->arrange (party.ids, {});
+    REQUIRE (made);
+    party.plan = *made;
+    std::map<std::string, std::size_t> places;
+    for (std::size_t i = 0; i < party.plan.items.size(); ++i)
+        if (const auto [before, isNew] = places.emplace (songOf (party.at (i)), i); ! isNew) CHECK (i - before->second >= 4);
+    CHECK (places.size() == 20);
 }
 
 TEST_CASE ("Arranging makes a set of all tracks that goes somewhere", "[autopilot]")

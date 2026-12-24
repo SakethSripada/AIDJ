@@ -198,7 +198,9 @@ Status mixFolder (session::Session& session, const std::vector<std::string>& pat
     const auto compiled = plan::compile (*plan, session.library(), options);
     if (! compiled) return compiled.error();
     printPlan (*plan, *compiled->timeline, session.library(), console.out);
-    if (plan->items.size() < ids.size()) console.progress << ids.size() - plan->items.size() << " tracks were left out\n";
+    for (const auto id : ids)
+        if (std::none_of (plan->items.begin(), plan->items.end(), [&] (auto& i) { return i.track == id; }))
+            if (const auto track = session.library().find (id)) console.progress << "left out, as it has no steady beat or can't be read: " << track->title << '\n';
     if (wanted.file.empty()) return Ok {};
 
     ProgressLine line (console.progress, "render");

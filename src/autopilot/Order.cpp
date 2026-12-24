@@ -4,6 +4,7 @@
 #include <limits>
 #include <numeric>
 #include <random>
+#include <utility>
 
 namespace aidj::autopilot
 {
@@ -53,6 +54,17 @@ double OrderProblem::costOf (const std::vector<int>& order) const
         const auto here = (std::size_t) order[i];
         sum += places[here * count + i];
         if (i > 0) sum += steps[(std::size_t) order[i - 1] * count + here];
+    }
+    if (kinds.empty()) return sum;
+
+    const float near = std::clamp ((float) count / 4, 2.0f, 12.0f);
+    std::vector<int> seen (count + 1, -1);
+    for (int i = 0; i < (int) order.size(); ++i)
+    {
+        const int kind = kinds[(std::size_t) order[(std::size_t) i]];
+        if (kind == 0) continue;
+        const int before = std::exchange (seen[(std::size_t) kind], i);
+        if (before >= 0) sum += 8 * std::max (0.0f, 1 - (float) (i - before) / near);
     }
     return sum;
 }

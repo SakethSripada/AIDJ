@@ -2,12 +2,14 @@
 #include "autopilot/Choice.h"
 #include "autopilot/Energy.h"
 #include "autopilot/Handover.h"
+#include "autopilot/Heard.h"
 #include "autopilot/Order.h"
 #include "autopilot/Pairing.h"
 #include "autopilot/Stay.h"
 #include "dsp/core/Numbers.h"
 #include <algorithm>
 #include <cmath>
+#include <unordered_map>
 #include <unordered_set>
 
 namespace aidj::autopilot
@@ -44,6 +46,19 @@ OrderProblem problemOf (const std::vector<TrackRef>& tracks, const Wish& wish)
             if (! artists[a].empty() && artists[a] == artists[b]) cost += 1.5;
             p.steps[a * p.count + b] = (float) cost;
         }
+
+    // Two versions of a song in a row are one song that doesn't end.
+    std::unordered_map<std::string, std::vector<std::size_t>> songs;
+    for (std::size_t t = 0; t < p.count; ++t)
+        if (auto song = songOf (*tracks[t]); ! song.empty()) songs[std::move (song)].push_back (t);
+    int kind = 0;
+    for (auto& [song, versions] : songs)
+    {
+        if (versions.size() < 2) continue;
+        p.kinds.resize (p.count);
+        ++kind;
+        for (const auto t : versions) p.kinds[t] = kind;
+    }
 
     const auto targets = wish.energy.empty() ? arcOver (energies) : spread (wish.energy, p.count);
     for (std::size_t t = 0; t < p.count; ++t)

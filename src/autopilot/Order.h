@@ -14,6 +14,7 @@ struct OrderProblem
     std::size_t count = 0;
     std::vector<float> steps;                       // [from * count + to]
     std::vector<float> places;                      // [thing * count + place]
+    std::vector<int> kinds;                         // things of one kind stay far apart; 0 or none for those that are alone
 
     double costOf (const std::vector<int>& order) const;
 };
