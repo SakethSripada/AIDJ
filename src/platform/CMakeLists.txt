@@ -15,7 +15,12 @@ target_compile_definitions(aidj_platform
         JUCE_GLOBAL_MODULE_SETTINGS_INCLUDED=1
         JUCE_WEB_BROWSER=0
         JUCE_USE_CURL=0
-        JUCE_USE_MP3AUDIOFORMAT=1
+        # AIDJ decodes files itself, and JUCE's copies of these libraries clash with those it uses.
+        JUCE_USE_FLAC=0
+        JUCE_USE_OGGVORBIS=0
+        JUCE_USE_OPUS=0
+        JUCE_USE_MP3AUDIOFORMAT=0
+        JUCE_USE_WINDOWS_MEDIA_FORMAT=0
         # The driver of nearly every interface on Windows. JUCE brings the headers, which are GPL 3 or later.
         $<$<PLATFORM_ID:Windows>:JUCE_ASIO=1>
         JUCE_PLUGINHOST_VST3=1
