@@ -1,6 +1,7 @@
 #include "critic/Suggest.h"
 #include "critic/suggest/Hearing.h"
 #include "critic/suggest/Rules.h"
+#include <iterator>
 #include <algorithm>
 #include <cmath>
 
@@ -39,7 +40,7 @@ std::vector<Pairing> pairingsFor (const SuggestRequest& request, const Track& fr
     const auto& item = *request.plan.item (request.from);
     Pairing pair { Shape (from), Shape (to), item };
 
-    if (const auto* mix = request.plan.mixInto (item.id)) pair.entered = mix->inBar + mix->switchBar * item.tempoRatio;
+    if (const auto* mix = request.plan.mixInto (item.id)) pair.entered = mix->inBar + mix->switchBar / item.tempoRatio;
     else                                                  pair.entered = item.inBar;
     for (const auto* mix = request.plan.mixInto (item.id); mix != nullptr; mix = request.plan.mixInto (mix->from)) pair.recentStyles.push_back (mix->style);
 
@@ -129,7 +130,7 @@ Result<std::vector<Suggested>> suggest (const SuggestRequest& request, const Sou
 
     // The mix that brings the old track has to be over before the next one begins.
     double earliest = std::max (request.earliestBar, item->inBar);
-    if (const auto* mix = request.plan.mixInto (item->id)) earliest = std::max (earliest, mix->inBar + mix->bars * item->tempoRatio);
+    if (const auto* mix = request.plan.mixInto (item->id)) earliest = std::max (earliest, mix->inBar + mix->bars / item->tempoRatio);
 
     const auto pairings = pairingsFor (request, **from, **to);
     std::vector<Rated> all;

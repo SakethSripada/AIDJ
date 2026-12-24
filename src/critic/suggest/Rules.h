@@ -33,8 +33,8 @@ struct Candidate
     double score = 0;                           // 0 to 100, by rules
     std::vector<std::string> reasons;           // what speaks for it, most important first
 
-    double atBar (const Pairing& p) const       { return leave - change * p.item.tempoRatio; }
-    double inBar (const Pairing& p) const       { return enter - change * p.tempoRatio; }
+    double atBar (const Pairing& p) const       { return leave - change / p.item.tempoRatio; }
+    double inBar (const Pairing& p) const       { return enter - change / p.tempoRatio; }
 };
 
 /** Everything that is possible, unrated. */

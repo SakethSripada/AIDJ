@@ -59,7 +59,7 @@ class Rating
 {
 public:
     Rating (Candidate& c, const Pairing& p) : candidate (c), pair (p), style (c.style->name), trait (traitOf (*c.style)),
-        at (c.atBar (p)), in (c.inBar (p)), before (c.change * p.item.tempoRatio), after ((c.bars - c.change) * p.item.tempoRatio),
+        at (c.atBar (p)), in (c.inBar (p)), before (c.change / p.item.tempoRatio), after ((c.bars - c.change) / p.item.tempoRatio),
         isBlend (c.style->tempo == plan::TempoMove::blend && c.bars > 0) {}
 
     bool rate()
@@ -189,6 +189,10 @@ private:
         else say (4, "no notes together, as " + shown() + " don't fit");
     }
 
+    /** Which bar of each track plays some bars after the mix has begun. */
+    double oldBar (double bar) const        { return at + bar / pair.item.tempoRatio; }
+    double newBar (double bar) const        { return in + bar / pair.tempoRatio; }
+
     void voices()
     {
         const auto &from = pair.from, &to = pair.to;
@@ -197,9 +201,9 @@ private:
         double together = 0;
         if (isBlend)
             for (double bar = 0; bar < candidate.bars; bar += 1)
-                together += std::min (from.sung (at + bar, at + bar + 1), to.sung (in + bar * pair.tempoRatio, in + (bar + 1) * pair.tempoRatio));
+                together += std::min (from.sung (oldBar (bar), oldBar (bar + 1)), to.sung (newBar (bar), newBar (bar + 1)));
         if (together > 2) points -= std::min (canSeparate ? 10.0 : 30.0, together * (canSeparate ? 0.6 : 3.0));
-        else if (isBlend && (from.sung (at, at + candidate.bars) > 4 || to.sung (in, in + candidate.bars) > 4)) say (3, "no vocals together");
+        else if (isBlend && (from.sung (at, oldBar (candidate.bars)) > 4 || to.sung (in, newBar (candidate.bars)) > 4)) say (3, "no vocals together");
 
         // Where the old one ends: at the switch, or where a blend has faded it out.
         const double left = from.lineLeft (candidate.leave), begun = to.lineBegun (candidate.enter);
@@ -231,7 +235,7 @@ private:
         // Going away in the middle of what everybody waits for.
         if (skipped.kind == Kind::drop && ! atBoundary && style != "double drop") points -= 5;
         if (atBoundary && skipped.kind == Kind::drop && old.kind == Kind::build && style != "drop swap" && style != "double drop") points -= 8;
-        if (at + candidate.bars > from.bars() + 0.5 && isBlend && style != "loop out") points -= 4;     // its end has to be looped
+        if (oldBar (candidate.bars) > from.bars() + 0.5 && isBlend && style != "loop out") points -= 4;     // its end has to be looped
     }
 
     void entering()
@@ -261,8 +265,8 @@ private:
         double lowest = 10;
         for (double bar = 0; bar < candidate.bars; bar += 4)
         {
-            const double a = bar < candidate.change ? from.energy (at + bar, at + bar + 4) : isBlend ? from.energy (at + bar, at + bar + 4) - 2 : 0;
-            const double b = bar >= candidate.change ? to.energy (in + bar, in + bar + 4) : isBlend ? to.energy (in + bar, in + bar + 4) - 2 : 0;
+            const double a = bar < candidate.change ? from.energy (oldBar (bar), oldBar (bar + 4)) : isBlend ? from.energy (oldBar (bar), oldBar (bar + 4)) - 2 : 0;
+            const double b = bar >= candidate.change ? to.energy (newBar (bar), newBar (bar + 4)) : isBlend ? to.energy (newBar (bar), newBar (bar + 4)) - 2 : 0;
             lowest = std::min (lowest, std::max (a, b));
         }
         if (candidate.bars >= 4 && lowest < 4.5 && style != "breakdown swap") points -= (4.5 - lowest) * 4;

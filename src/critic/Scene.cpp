@@ -59,7 +59,7 @@ bool movesStems (const engine::CompiledPlan& plan, int deck)
 double Side::trackBeatAt (double setBeat) const
 {
     const double inside = std::clamp (setBeat, place->startBeat, place->endBeat);
-    return place->trackBeatAt (inside) + (setBeat - inside) * item->tempoRatio;
+    return place->trackBeatAt (inside) + (setBeat - inside) / item->tempoRatio;
 }
 
 double Side::sourceFrameAt (double setBeat, double sampleRate) const

@@ -90,7 +90,7 @@ Judgment downbeatOffset (const Evidence& e)
 {
     const auto& s = e.scene;
     const double at = s.start + s.change;
-    const double a = s.out.trackBeatAt (at) / s.out.item->tempoRatio, b = s.in.trackBeatAt (at) / s.in.item->tempoRatio;
+    const double a = s.out.trackBeatAt (at) * s.out.item->tempoRatio, b = s.in.trackBeatAt (at) * s.in.item->tempoRatio;
     const double planned = leavesTime (s.mix.outLanes) ? 0 : wrapped (a - b, 4);
 
     if (std::abs (planned) > 0.05)
@@ -99,7 +99,7 @@ Judgment downbeatOffset (const Evidence& e)
         j.finding.startBar = s.change / 4;
         j.finding.endBar = std::max (s.change + 4, s.end) / 4;
         j.finding.text = "the bars don't start together: the new track is " + beatsOf (std::abs (planned)) + (planned > 0 ? " late" : " early");
-        j.finding.advice = "enter it at bar " + plan::printBar (s.mix.inBar + planned * s.in.item->tempoRatio / 4) + " instead of " + plan::printBar (s.mix.inBar);
+        j.finding.advice = "enter it at bar " + plan::printBar (s.mix.inBar + planned / s.in.item->tempoRatio / 4) + " instead of " + plan::printBar (s.mix.inBar);
         return j;
     }
 
