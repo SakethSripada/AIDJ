@@ -42,7 +42,9 @@ struct Segment
     std::vector<TapeAnchor> anchors;            // at least two, set beats strictly increasing
     std::vector<TapeSpan> tape;                 // in order, without gaps
     Pitch pitch = Pitch::keyLocked;
-    float fadeIn = 88, fadeOut = 220;           // frames
+    float fadeIn = 88, fadeOut = 220;           // frames; the one ends at `start`, the other at `end`
+    BeatGrid grid;                              // of the track: for display, and for hands that take the deck
+    float gain = 1;                             // matches the loudness of tracks
 };
 
 struct LanePoint

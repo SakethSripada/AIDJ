@@ -21,6 +21,7 @@ struct DeckMedia
     AssetRef asset;
     BeatGrid grid;
     std::uint64_t track = 0;
+    float gain = 1;                             // matches the loudness of tracks
 };
 
 /** Stereo buses, each `quantum` frames long. Any may be null. */
