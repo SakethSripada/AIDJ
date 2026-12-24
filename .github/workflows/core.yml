@@ -1,0 +1,43 @@
+name: Core
+
+# Everything that doesn't need JUCE, with its tests, on the three systems.
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'tests/**', 'cmake/**', 'CMakeLists.txt', '.github/workflows/core.yml']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run at a time for each branch. A newer push waits, and replaces the one that was waiting.
+concurrency:
+  group: core-${{ github.ref }}
+
+jobs:
+  test:
+    name: ${{ matrix.system }}
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [ubuntu-24.04, macos-15, windows-2022]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: core-${{ matrix.system }}
+          max-size: 500M
+      - name: Install Ninja
+        if: runner.os != 'Windows'
+        run: ${{ runner.os == 'macOS' && 'brew install ninja' || 'sudo apt-get update && sudo apt-get install -y ninja-build' }}
+      - name: Set up MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+      - run: >
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DAIDJ_CORE_ONLY=ON
+          -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+      - run: cmake --build build -- -k 0
+      - run: ctest --test-dir build --output-on-failure --timeout 600 -j 4
