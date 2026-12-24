@@ -1,0 +1,82 @@
+name: App
+
+# The program itself, for the three systems. Started by hand and by version tags.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.system }}
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [ubuntu-24.04, macos-15, windows-2022]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libasound2-dev libjack-jackd2-dev libfreetype-dev \
+            libfontconfig1-dev libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxi-dev \
+            libxinerama-dev libxrandr-dev libxrender-dev libgl1-mesa-dev xvfb imagemagick
+      - uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: app-${{ matrix.system }}
+          max-size: 1G
+      - name: Install Ninja
+        if: runner.os == 'macOS'
+        run: brew install ninja
+      - name: Set up MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+      - run: >
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+      - name: Build
+        id: build
+        run: cmake --build build --target AIDJ aidj_devices_tests aidj_app_tests aidj_app_shots -- -k 0
+      - name: Test
+        if: runner.os != 'Linux'
+        run: |
+          ctest --test-dir build/tests/devices --output-on-failure --timeout 300
+          ctest --test-dir build/tests/app --output-on-failure --timeout 300
+      - name: Test under a made-up screen
+        if: runner.os == 'Linux'
+        run: |
+          xvfb-run -a ctest --test-dir build/tests/devices --output-on-failure --timeout 300
+          xvfb-run -a ctest --test-dir build/tests/app --output-on-failure --timeout 300
+      - name: Pack for macOS
+        if: runner.os == 'macOS'
+        run: |
+          tools/mac/pack.sh build AIDJ.app
+          ditto -c -k --keepParent AIDJ.app AIDJ-mac.zip
+      - name: Pack for Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: tools/windows/pack.ps1 build AIDJ-windows
+      - name: Pack for Linux
+        if: runner.os == 'Linux'
+        run: |
+          mv build/src/app/AIDJ_artefacts/Release AIDJ
+          tar -czf AIDJ-linux.tar.gz AIDJ
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AIDJ-${{ runner.os }}
+          path: |
+            AIDJ-mac.zip
+            AIDJ-windows.zip
+            AIDJ-linux.tar.gz
+          retention-days: 14
+          if-no-files-found: error
