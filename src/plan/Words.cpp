@@ -14,16 +14,19 @@ using Unit = engine::ParamInfo::Unit;
 bool isLoop (const engine::ParamInfo& p)        { return p.id == "loop"; }
 bool isTempo (const engine::ParamInfo& p)       { return p.id == "tempo"; }
 
+/** Only for the filters of a deck is there a frequency that does nothing. */
+bool hasOff (const engine::ParamInfo& p)        { return p.id == "highPass" || p.id == "lowPass"; }
+
 std::string quoted (std::string_view word)      { return "'" + std::string (word.substr (0, 40)) + "'"; }
 
-std::string_view example (const engine::ParamInfo& param)
+std::string example (const engine::ParamInfo& param)
 {
     if (isTempo (param)) return "beats per minute such as 126";
 
     switch (param.unit)
     {
         case Unit::gain:        return "decibels such as -6, or off";
-        case Unit::hertz:       return "a frequency such as 400Hz or 2kHz, or off";
+        case Unit::hertz:       return hasOff (param) ? "a frequency such as 400Hz or 2kHz, or off" : "a frequency such as 400Hz or 2kHz";
         case Unit::semitones:   return "semitones such as -1st";
         case Unit::beats:       return "beats such as 4 or 1/2, or off";
         case Unit::percent:     return "a percentage such as 60%";
@@ -31,9 +34,10 @@ std::string_view example (const engine::ParamInfo& param)
         case Unit::toggle:      return "on or off";
         case Unit::mask:        return "stems such as drums+vocals, all or none";
         case Unit::seconds:     return "seconds such as 1.5s";
+        case Unit::number:      break;
     }
 
-    return "a number";
+    return "a number from " + printValue (param.min, param) + " to " + printValue (param.max, param);
 }
 
 /** Takes one of the endings off, if there is one. */
@@ -56,9 +60,10 @@ std::optional<float> offValue (const engine::ParamInfo& param)
     switch (param.unit)
     {
         case Unit::gain: case Unit::toggle: case Unit::mask:            return 0.0f;
-        case Unit::hertz: case Unit::semitones: case Unit::bipolar:     return param.defaultValue;
+        case Unit::semitones: case Unit::bipolar:                       return param.defaultValue;
+        case Unit::hertz:                                               return hasOff (param) ? std::optional (param.defaultValue) : std::nullopt;
         case Unit::percent: case Unit::beats:                           return param.min <= 0 ? std::optional (0.0f) : std::nullopt;
-        case Unit::seconds:                                             break;
+        case Unit::seconds: case Unit::number:                          break;
     }
 
     return {};
@@ -117,12 +122,12 @@ Result<float> parseValue (std::string_view text, const engine::ParamInfo& param)
 {
     const auto lower = dsp::lowerCase (dsp::trimmed (text));
     std::string_view word = lower;
-    const auto wrong = [&] { return Error { quoted (text) + " isn't a value for " + std::string (param.id) + "; write " + std::string (example (param)) }; };
+    const auto wrong = [&] { return Error { quoted (text) + " isn't a value for " + std::string (param.id) + "; write " + example (param) }; };
 
     if (word == "off" || word == "none" || (param.unit == Unit::gain && word == "-inf"))
     {
         if (const auto off = offValue (param)) return *off;
-        return Error { std::string (param.id) + " can't be off; write " + std::string (example (param)) };
+        return Error { std::string (param.id) + " can't be off; write " + example (param) };
     }
 
     if (param.unit == Unit::toggle)
@@ -185,7 +190,7 @@ std::string printValue (float value, const engine::ParamInfo& param)
     }
 
     if (param.unit == Unit::gain && value <= 0) return "off";
-    if (param.unit == Unit::hertz && value == param.defaultValue) return "off";
+    if (hasOff (param) && value == param.defaultValue) return "off";
     if (isLoop (param) && value <= 0) return "off";
 
     const double shown = toShown (value, param);

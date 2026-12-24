@@ -76,7 +76,11 @@ std::optional<engine::ParamId> findParam (std::string_view name)
         if (a.name == plain)
             return engine::deckParam (0, a.param);
 
-    return engine::findDeckParam (0, plain);
+    for (const auto& info : engine::deckParameters())
+        if (plainName (info.id) == plain)
+            return engine::findDeckParam (0, info.id);
+
+    return {};
 }
 
 std::string_view printedName (engine::ParamId id)

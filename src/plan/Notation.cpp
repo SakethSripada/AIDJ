@@ -81,7 +81,7 @@ Result<Curve::Step> parseStep (std::string_view word, const engine::ParamInfo& p
 /** Whether "filter" means the low-pass here: whoever writes 20kHz or 5kHz thinks of taking the highs away. */
 bool speaksForLowPass (std::string_view curve)
 {
-    const engine::ParamInfo any { "filter", "Filter", 0, 1.0e6f, 0, Unit::hertz };
+    const engine::ParamInfo any { "highPass", "Filter", 0, 1.0e6f, 0, Unit::hertz };
     const auto read = parseCurve (curve, any);
     if (! read) return false;
     return read->first > 2000 || std::any_of (read->steps.begin(), read->steps.end(), [] (auto& s) { return s.value > 2000; });
