@@ -4,6 +4,7 @@
 #include "media/RamPcm.h"
 #include <cmath>
 #include <functional>
+#include <memory>
 #include <numbers>
 
 namespace aidj::engine::test
@@ -38,7 +39,7 @@ std::shared_ptr<CompiledPlan> planOf (std::vector<PlannedTrack>, std::vector<Tem
 class Stage
 {
 public:
-    explicit Stage (Config config = {}) : player (config) {}
+    explicit Stage (Config config = {}) : owned (std::make_unique<Player> (config)), player (*owned) {}
 
     void run (Frame frames);
     void runTo (Frame position)                         { run (position - player.position()); }
@@ -49,7 +50,8 @@ public:
     std::vector<Event> takeEvents();
     int count (Event::Kind);
 
-    Player player;
+    std::unique_ptr<Player> owned;                      // its queues are too large for the stack of Windows
+    Player& player;
     ParamBlock params;
 
 private:
