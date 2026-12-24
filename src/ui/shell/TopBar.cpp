@@ -21,7 +21,7 @@ void TopBar::resized()
     settings.setBounds (area.withLeft (area.getRight() - 36).withSizeKeepingCentre (26, 24));
     status.setBounds (area.withSizeKeepingCentre (AgentStatus::idealWidth, 24));
     const int width = decks.idealWidth();
-    decks.setBounds (recordArea().getX() - width - 16, 8, width, 24);
+    decks.setBounds (recordArea().getX() - width - 16, 10, width, 24);
 }
 
 juce::Rectangle<int> TopBar::clockArea() const      { return { getWidth() - 36 - 50, 0, 44, getHeight() }; }

@@ -22,8 +22,11 @@ public:
     };
 
     std::function<void (Choice)> onChoose;
+    /** Something was changed that can be taken back, with a sentence that says what. */
+    std::function<void (const juce::String&)> onChanged;
     const Choice& chosen() const                { return choice; }
     juce::String nameOfChoice() const;
+    bool isSmart() const                        { const int row = rowOf (choice); return row >= 0 && rows[(std::size_t) row].isSmart; }
     void choose (Choice);
     void update();                              // after a change of the library
 
@@ -32,6 +35,8 @@ public:
 
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
+    void mouseDrag (const juce::MouseEvent&) override;      // a crate, to another place
+    void mouseUp (const juce::MouseEvent&) override;
     void mouseDoubleClick (const juce::MouseEvent&) override;
     void mouseMove (const juce::MouseEvent&) override;
     void mouseExit (const juce::MouseEvent&) override   { hovered = -1; repaint(); }
@@ -41,7 +46,7 @@ public:
 
     bool isInterestedInDragSource (const SourceDetails&) override;
     void itemDragMove (const SourceDetails&) override;
-    void itemDragExit (const SourceDetails&) override   { dropRow = -1; repaint(); }
+    void itemDragExit (const SourceDetails&) override   { drop = {}; repaint(); }
     void itemDropped (const SourceDetails&) override;
 
     juce::Rectangle<int> rowArea (int) const;
@@ -54,7 +59,21 @@ private:
     std::vector<Row> rows;
     std::set<library::CrateId> closed;
     Choice choice;
-    int hovered = -1, dropRow = -1, offset = 0;
+    int hovered = -1, offset = 0;               // offset: rows above the first in view
+
+    /** Where something that is dragged would go: into a row, or before or after it. */
+    struct Drop
+    {
+        enum class Place { nowhere, inside, before, after };
+        int row = -1;
+        Place place = Place::nowhere;
+        bool operator== (const Drop&) const = default;
+    } drop;
+    Drop dropAt (juce::Point<int>, const juce::var&) const;
+    void move (library::CrateId, const Drop&);
+    bool isWithin (library::CrateId, library::CrateId folder) const;
+    int pressedFolder = -1;
+    float wheelRest = 0.0f;
     std::unique_ptr<juce::TextEditor> editor;
 
     int rowAt (int y) const;
@@ -62,6 +81,6 @@ private:
     std::vector<library::Crate> crates;
     void addRows (library::CrateId parent, int depth);
     void openMenu (int row);
-    void scrollBy (int pixels);
+    void scrollBy (int rows);
 };
 }

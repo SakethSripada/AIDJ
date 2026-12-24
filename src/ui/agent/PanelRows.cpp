@@ -56,6 +56,7 @@ std::vector<PanelRow> nextRows (const PlannedMoves& moves, const engine::Snapsho
             present.detail = "Done " + distanceText (m.endBeat - now.beat);
             present.mix = m.mix;
         }
+    if (state->mode == session::Mode::handsOn) present.title = "You are playing";
     if (present.title.isEmpty())
         for (auto& m : state->timeline->mixes)
             if (m.startBeat <= now.beat && now.beat < m.endBeat) present.title = "Holding both tracks";
@@ -116,7 +117,7 @@ std::vector<PanelRow> queueRows (const PlannedMoves& moves, const engine::Snapsh
         row.tone = p.startBeat <= now.beat ? PanelRow::Tone::now : PanelRow::Tone::normal;
         row.title = track != nullptr ? juce::String (track->title) : juce::String ("Unknown track");
         row.detail = track != nullptr ? juce::String (track->artist) : juce::String();
-        if (track != nullptr && track->analysis != nullptr && track->analysis->key) row.detail += ", " + juce::String (track->analysis->key->camelot()) + ", " + juce::String (track->analysis->grid.bpm(), 0);
+        if (track != nullptr && track->analysis != nullptr && track->analysis->key) row.detail += ", " + juce::String (track->analysis->key->camelot()) + ", " + juce::String (track->analysis->grid.bpm(), 1);
         row.isAutomatic = item != nullptr && item->isAutomatic;
         row.beat = p.startBeat;
         row.item = p.id;

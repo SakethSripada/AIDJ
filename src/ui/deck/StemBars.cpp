@@ -30,8 +30,22 @@ int StemBars::barAt (juce::Point<int> p) const
     return -1;
 }
 
+void StemBars::mute (bool isDown)
+{
+    const int stem = (int) order[(std::size_t) pressed];
+    if (isDown) source.press (deck, booth::Button::muteStem, stem); else source.release (deck, booth::Button::muteStem, stem);
+}
+
 void StemBars::frame (double seconds)
 {
+    // A press may still become a drag, so the switch waits a moment. The booth turns it back if it is held for long.
+    clock = seconds;
+    if (pressed >= 0 && ! isDragging && ! isSwitched && seconds - pressedAt > 0.15)
+    {
+        isSwitched = true;
+        mute (true);
+    }
+
     const auto& now = source.snapshot();
     const auto& track = source.deck (deck).track;
 
@@ -78,26 +92,28 @@ void StemBars::mouseDown (const juce::MouseEvent& e)
         pressed = -1;
         return;
     }
+    isSwitched = false;
+    pressedAt = clock;
     drag.begin (lengthOf (bars[(std::size_t) pressed].gain));
 }
 
 void StemBars::mouseDrag (const juce::MouseEvent& e)
 {
-    if (pressed < 0) return;
+    if (pressed < 0 || isSwitched) return;
     const auto distance = e.position.x - e.mouseDownPosition.x;
-    isDragging = isDragging || std::abs (distance) > (float) size::dragThreshold;
+    const bool wasDragging = std::exchange (isDragging, isDragging || std::abs (distance) > (float) size::dragThreshold);
     if (! isDragging) return;
+    // Somebody who sets a level wants to hear it.
+    if (! wasDragging && source.deck (deck).isMuted[(std::size_t) order[(std::size_t) pressed]]) { mute (true); mute (false); }
     const auto length = (float) drag.move (distance / (float) juce::jmax (40, barArea (pressed).getWidth()), e.mods.isShiftDown());
     source.set (engine::stemGain (deck, order[(std::size_t) pressed]), length * length);
 }
 
 void StemBars::mouseUp (const juce::MouseEvent& e)
 {
-    const int i = std::exchange (pressed, -1);
-    if (i < 0 || isDragging || e.getNumberOfClicks() > 1) return;
-    const int stem = (int) order[(std::size_t) i];
-    source.press (deck, booth::Button::muteStem, stem);
-    source.release (deck, booth::Button::muteStem, stem);
+    if (pressed >= 0 && isSwitched) mute (false);
+    else if (pressed >= 0 && ! isDragging && e.getNumberOfClicks() < 2) { mute (true); mute (false); }
+    pressed = -1;
 }
 
 void StemBars::mouseDoubleClick (const juce::MouseEvent& e)
@@ -105,6 +121,12 @@ void StemBars::mouseDoubleClick (const juce::MouseEvent& e)
     const int i = barAt (e.getPosition());
     if (i < 0 || ! hasStems) return;
     const int stem = (int) order[(std::size_t) i];
+
+    // The first of the two clicks has muted it.
+    pressed = i;
+    mute (true);
+    mute (false);
+    pressed = -1;
     source.press (deck, booth::Button::soloStem, stem);
     source.release (deck, booth::Button::soloStem, stem);
 }
@@ -116,7 +138,7 @@ Hint StemBars::hintAt (juce::Point<int> p, juce::ModifierKeys)
     const int i = barAt (p);
     if (i < 0) return { "Stems", {} };
     if (! hasStems) return { juce::String (names[(std::size_t) i]) + ": this track hasn't been separated yet", { { "Right click it in the library", "Separate into stems" } } };
-    Hint hint { juce::String (names[(std::size_t) i]) + ", " + gainText (bars[(std::size_t) i].gain), { { "Click", "Mute" }, { "Double click", "Only this" }, { "Drag", "Level" } } };
+    Hint hint { juce::String (names[(std::size_t) i]) + ", " + gainText (bars[(std::size_t) i].gain), { { "Click", "Mute" }, { "Hold", "Mute for as long" }, { "Double click", "Only this" }, { "Drag", "Level" } } };
     if (bars[(std::size_t) i].holder == Holder::hand) hint.actions.push_back ({ "Right click", "Held by you. Give it back" });
     return hint;
 }

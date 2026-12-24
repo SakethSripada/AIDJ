@@ -31,7 +31,17 @@ void PanelList::layOut()
         details.push_back (r.detail.isEmpty() || width < 40 ? juce::StringArray() : wrapText (r.detail, TextStyle::label, width, 2));
         tops.push_back (tops.back() + titleHeight + details.back().size() * lineHeight + rowGap);
     }
-    offset = juce::jlimit (0, juce::jmax (0, tops.back() - getHeight()), offset);
+    scrollTo (first);
+}
+
+/** Rows are either all there or not at all. The last one can always be reached. */
+void PanelList::scrollTo (int row)
+{
+    int last = (int) rows.size() - 1;
+    while (last > 0 && tops.back() - tops[(std::size_t) last - 1] + tops.front() <= getHeight()) --last;
+    first = juce::jlimit (0, juce::jmax (0, last), row);
+    offset = tops.empty() ? 0 : tops[(std::size_t) first] - tops.front();
+    repaint();
 }
 
 int PanelList::rowAt (int y) const
@@ -44,7 +54,11 @@ void PanelList::select (int mix)
 {
     selectedMix = mix;
     for (std::size_t i = 0; i < rows.size(); ++i)
-        if (mix != 0 && rows[i].mix == mix) { offset = juce::jlimit (0, juce::jmax (0, tops.back() - getHeight()), tops[i] - 4); break; }
+        if (mix != 0 && rows[i].mix == mix) 
+        {
+            if (tops[i] < offset || tops[i + 1] - rowGap > offset + getHeight()) scrollTo ((int) i);
+            break;
+        }
     repaint();
 }
 
@@ -62,7 +76,7 @@ void PanelList::paint (juce::Graphics& g)
     {
         const auto& r = rows[i];
         auto area = juce::Rectangle<int>::leftTopRightBottom (0, tops[i] - offset, getWidth(), tops[i + 1] - offset);
-        if (area.getBottom() < 0 || area.getY() > getHeight()) continue;
+        if ((int) i < first || (area.getBottom() - rowGap > getHeight() && (int) i > first)) continue;
         if (hovered == (int) i || (r.mix != 0 && r.mix == selectedMix)) fillRounded (g, area.withTrimmedBottom (rowGap).expanded (0, 3).reduced (5, 0).toFloat(), hovered == (int) i ? color::grouped : color::row, size::radiusItem);
 
         area.reduce (margin, 0);
@@ -88,8 +102,10 @@ void PanelList::mouseDown (const juce::MouseEvent& e)
 
 void PanelList::mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails& wheel)
 {
-    offset = juce::jlimit (0, juce::jmax (0, (tops.empty() ? 0 : tops.back()) - getHeight()), offset - juce::roundToInt (wheel.deltaY * 240.0f));
-    repaint();
+    wheelRest -= wheel.deltaY * 5.0f;
+    const int by = (int) wheelRest;
+    wheelRest -= (float) by;
+    if (by != 0) scrollTo (first + by);
 }
 
 Hint PanelList::hintAt (juce::Point<int> p, juce::ModifierKeys)

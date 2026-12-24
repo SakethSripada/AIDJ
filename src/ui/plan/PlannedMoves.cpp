@@ -155,8 +155,9 @@ void PlannedMoves::addLanes (const std::vector<plan::Lane>& lanes, int item, int
         spans[item].push_back ({ startBeat, endBeat, param->index, lane.curve });
 
         float value = lane.curve.first;
-        for (auto& step : lane.curve.steps)
+        for (int i = 0; i < (int) lane.curve.steps.size(); ++i)
         {
+            const auto& step = lane.curve.steps[(std::size_t) i];
             const float before = std::exchange (value, step.value);
             if (before == step.value) continue;
 
@@ -172,6 +173,7 @@ void PlannedMoves::addLanes (const std::vector<plan::Lane>& lanes, int item, int
             move.param = param;
             move.from = before;
             move.to = step.value;
+            move.step = i;
             moves.push_back (move);
         }
     }
@@ -188,7 +190,7 @@ std::optional<float> PlannedMoves::valueAt (int item, std::uint8_t param, double
         if (s.param == param && s.start <= setBeat && (best == nullptr || s.start >= best->start)) best = &s;
 
     if (best == nullptr) return {};
-    return best->curve.valueAt ((std::min (setBeat, best->end) - best->start) / 4.0);
+    return best->curve.valueAt ((std::min (setBeat, best->end) - best->start) / 4.0, engine::infoFor (engine::ParamId { 0, param }).unit);
 }
 
 bool PlannedMoves::changesSound (int item) const
@@ -206,5 +208,64 @@ SoundGains PlannedMoves::soundAt (int item, double setBeat, const SoundGains& no
     take (gains.high, DeckParam::high);
     for (int s = 0; s < numStems; ++s) take (gains.stems[(std::size_t) s], (DeckParam) ((int) DeckParam::drums + s));
     return gains;
+}
+
+//==============================================================================
+const plan::Lane* PlannedMoves::laneOf (const PlannedMove& move) const
+{
+    if (current == nullptr || current->plan == nullptr || ! move.param || move.step < 0) return nullptr;
+    const auto* mix = current->plan->mix (move.mix);
+    const auto* item = current->plan->item (move.item);
+    if (item == nullptr) return nullptr;
+    const auto& lanes = mix == nullptr ? item->lanes : mix->from == move.item ? mix->outLanes : mix->inLanes;
+    for (auto& lane : lanes)
+        if (const auto param = plan::findParam (lane.param); param && param->index == move.param->index && move.step < (int) lane.curve.steps.size()) return &lane;
+    return nullptr;
+}
+
+std::string PlannedMoves::scriptFor (const PlannedMove& move, const plan::Lane& lane) const
+{
+    const auto* mix = current->plan->mix (move.mix);
+    const auto place = mix == nullptr ? "i" + std::to_string (move.item) + "." : "x" + std::to_string (mix->id) + (mix->from == move.item ? ".out." : ".in.");
+    return place + plan::print (lane);
+}
+
+std::string PlannedMoves::moveScript (const PlannedMove& move, double beats, double nowBeat) const
+{
+    if (beats == 0.0 || move.startBeat < nowBeat + lockedBeats || move.startBeat + beats < nowBeat + lockedBeats) return {};
+
+    // The start of a track moves with the mix into it.
+    if (move.kind == PlannedMove::Kind::start)
+    {
+        const auto* mix = current != nullptr && current->plan != nullptr ? current->plan->mixInto (move.item) : nullptr;
+        if (mix == nullptr) return {};
+        return "x" + std::to_string (mix->id) + ".at " + (beats > 0 ? "+= " : "-= ") + juce::String (std::abs (beats) / 4.0).toStdString();
+    }
+
+    const auto* before = laneOf (move);
+    if (before == nullptr) return {};
+    auto lane = *before;
+    auto& steps = lane.curve.steps;
+    const auto i = (std::size_t) move.step;
+
+    // It stays between the moves before and after it.
+    const auto* mix = current->plan->mix (move.mix);
+    const double first = i > 0 ? steps[i - 1].endBar : 0.0;
+    const double last = i + 1 < steps.size() ? steps[i + 1].startBar : mix != nullptr ? mix->bars : 1.0e6;
+    const double bars = std::clamp (beats / 4.0, first - steps[i].startBar, std::max (first - steps[i].startBar, last - steps[i].endBar));
+    if (bars == 0.0) return {};
+    steps[i].startBar += bars;
+    steps[i].endBar += bars;
+    return scriptFor (move, lane);
+}
+
+std::string PlannedMoves::removeScript (const PlannedMove& move, double nowBeat) const
+{
+    if (move.startBeat < nowBeat + lockedBeats) return {};
+    const auto* before = laneOf (move);
+    if (before == nullptr) return {};
+    auto lane = *before;
+    lane.curve.steps.erase (lane.curve.steps.begin() + move.step);
+    return scriptFor (move, lane);
 }
 }

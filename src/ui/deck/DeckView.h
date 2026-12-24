@@ -6,10 +6,12 @@
 #include "ui/controls/PressButton.h"
 #include "ui/deck/DeckHeader.h"
 #include "ui/deck/EffectRow.h"
+#include "ui/deck/GridPanel.h"
 #include "ui/deck/PadGrid.h"
 #include "ui/deck/Platter.h"
 #include "ui/deck/StemBars.h"
 #include "ui/shell/NoticeBar.h"
+#include "ui/support/TrackDrag.h"
 #include "ui/wave/Overview.h"
 
 namespace aidj::ui
@@ -34,6 +36,14 @@ public:
     std::function<void (int deck)> onFocus, onSwitch;       // onSwitch: to the deck that is asked for
     /** A track was dropped here. */
     std::function<void (int deck, const juce::var&, juce::ModifierKeys)> onDrop;
+    DropQuestion onAskDrop;
+    std::function<void (int deck)> onEditGrid;
+    std::function<void (TrackId)> onShowInfo;
+    std::function<void (int from, int to)> onCopy;
+
+    GridPanel& gridPanel()                      { return grid; }
+    /** Puts the tools for the beat grid where the pads and stems are, or takes them away. */
+    void showGridPanel (bool);
 
     PadGrid& padGrid()                          { return pads; }
     void frame (double seconds, double sinceLast);
@@ -45,17 +55,20 @@ public:
     void paintOverChildren (juce::Graphics&) override;
     void resized() override;
     void mouseDown (const juce::MouseEvent&) override;
+    void mouseDoubleClick (const juce::MouseEvent&) override;
     Hint hintAt (juce::Point<int>, juce::ModifierKeys) override;
 
     bool isInterestedInDragSource (const SourceDetails&) override;
     void itemDragEnter (const SourceDetails&) override;
+    void itemDragMove (const SourceDetails&) override;
     void itemDragExit (const SourceDetails&) override;
     void itemDropped (const SourceDetails&) override;
 
 private:
     Source& source;
     Form form = Form::full;
-    bool showsLowestRow = true, isEmpty = false, isDropTarget = false, isFollowing = false;
+    bool showsLowestRow = true, isEmpty = false, isDropTarget = false, isGridShown = false;
+    DropAnswer dropAnswer;
 
     DeckHeader header;
     Overview overview;
@@ -65,6 +78,7 @@ private:
     StemBars stems;
     Fader pitch;
     EffectRow effects;
+    GridPanel grid;
     PressButton loopHalve, loopSize, loopDouble, loop;
     NoticeBar notice;
 

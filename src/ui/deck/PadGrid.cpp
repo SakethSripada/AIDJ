@@ -1,6 +1,6 @@
 #include "PadGrid.h"
+#include "ui/deck/CueMenu.h"
 #include "ui/support/Format.h"
-#include "ui/support/Prompt.h"
 
 namespace aidj::ui
 {
@@ -12,19 +12,14 @@ constexpr int tabsHeight = 20, padGap = 4;
 constexpr std::array jumps { 1, 2, 4, 8, 16, 32 };      // beats; two rows of four take back and forward
 constexpr int firstLoop = -2, firstRoll = -3;           // powers of two
 
-const Cue* cueIn (const TrackRef& t, int slot)
-{
-    if (t != nullptr) for (auto& c : t->cues) if (c.slot == slot) return &c;
-    return nullptr;
-}
-
-juce::Colour colorOf (const Cue& c)     { return c.color != 0 ? juce::Colour (0xff000000u | c.color) : color::cue[(std::size_t) c.slot % color::cue.size()]; }
-
 struct MoreButton { Action button; const char *name, *hint; };
 constexpr std::array<MoreButton, PadGrid::count> more {{ { Action::slip, "Slip", "Slip: the track goes on silently under loops and scratches" }, { Action::keyLock, "Key lock", "Key lock: tempo changes leave the pitch alone" },
-                                                         { Action::quantize, "Quantize", "Quantize: cues and loops land on the beat" }, { Action::keySync, "Match key", "Match key: shift to fit what is playing" },
+                                                         { Action::quantize, "Quantize", "Quantize: cues and loops land on the beat" }, { Action::keySync, "Key sync", "Key sync: shift the key to fit what is playing" },
                                                          { Action::reverse, "Reverse", "Reverse, as long as it is held" }, { Action::brake, "Brake", "Brake: stop like a turntable" },
-                                                         { Action::keyDown, "Key down", "Key down a semitone" }, { Action::keyUp, "Key up", "Key up a semitone" } }};
+                                                         { Action::keyDown, "Key \xe2\x88\x92", "Key down a semitone" }, { Action::keyUp, "Key +", "Key up a semitone" } }};
+
+/** For the booth, 0 means the size that is set, and one beat has a number of its own. */
+int argumentFor (int power) { return power == 0 ? booth::oneBeat : power; }
 
 /** The size of jump on a pad: the upper row goes back, the lower forward. */
 int jumpOf (int pad)        { return jumps[(std::size_t) (pad % 4) + 2]; }
@@ -73,14 +68,14 @@ PadGrid::Pad PadGrid::read (int i) const
     Pad pad;
     if (status.track == nullptr)
     {
-        if (mode == Mode::hotCue) pad.mark = juce::String::charToString ((juce::juce_wchar) ('A' + i));
+        if (mode == Mode::hotCue) pad.mark = letterOf (i);
         return pad;
     }
 
     switch (mode)
     {
         case Mode::hotCue:
-            pad.mark = juce::String::charToString ((juce::juce_wchar) ('A' + i));
+            pad.mark = letterOf (i);
             if (const auto* cue = cueIn (status.track, i))
             {
                 pad.isSet = true;
@@ -168,8 +163,8 @@ void PadGrid::press (int i)
     switch (mode)
     {
         case Mode::hotCue:  source.press (deck, Action::hotCue, i); break;
-        case Mode::loop:    source.press (deck, Action::loop, i + firstLoop); break;
-        case Mode::roll:    source.press (deck, Action::roll, i + firstRoll); break;
+        case Mode::loop:    source.press (deck, Action::loop, argumentFor (i + firstLoop)); break;
+        case Mode::roll:    source.press (deck, Action::roll, argumentFor (i + firstRoll)); break;
         case Mode::jump:    source.press (deck, i < 4 ? Action::jumpBack : Action::jumpForward, jumpOf (i)); break;
         case Mode::more:    source.press (deck, more[(std::size_t) i].button); break;
     }
@@ -184,8 +179,8 @@ void PadGrid::release (int i)
     switch (mode)
     {
         case Mode::hotCue:  source.release (deck, Action::hotCue, i); break;
-        case Mode::loop:    source.release (deck, Action::loop, i + firstLoop); break;
-        case Mode::roll:    source.release (deck, Action::roll, i + firstRoll); break;
+        case Mode::loop:    source.release (deck, Action::loop, argumentFor (i + firstLoop)); break;
+        case Mode::roll:    source.release (deck, Action::roll, argumentFor (i + firstRoll)); break;
         case Mode::jump:    source.release (deck, i < 4 ? Action::jumpBack : Action::jumpForward, jumpOf (i)); break;
         case Mode::more:    source.release (deck, more[(std::size_t) i].button); break;
     }
@@ -196,52 +191,11 @@ void PadGrid::mouseDown (const juce::MouseEvent& e)
     const int i = padAt (e.getPosition());
     if (i < 0) return;
     if (! e.mods.isPopupMenu())                                                     press (i);
-    else if (mode == Mode::hotCue && cueIn (source.deck (deck).track, i) != nullptr) openCueMenu (i);
+    else if (mode == Mode::hotCue && cueIn (source.deck (deck).track, i) != nullptr) openCueMenu (*this, source, deck, i, localAreaToGlobal (padArea (i)));
 }
 
 void PadGrid::mouseUp (const juce::MouseEvent&)             { if (held >= 0) release (held); }
 void PadGrid::mouseMove (const juce::MouseEvent& e)         { if (const int i = padAt (e.getPosition()); std::exchange (hovered, i) != i) repaint(); }
-
-void PadGrid::updateCue (int slot, const std::function<void (Cue&)>& change)
-{
-    const auto track = source.deck (deck).track;
-    if (track == nullptr) return;
-    auto changed = *track;
-    for (auto& c : changed.cues) if (c.slot == slot) change (c);
-    source.updateTrack (changed);
-}
-
-void PadGrid::openCueMenu (int slot)
-{
-    const auto* cue = cueIn (source.deck (deck).track, slot);
-    juce::PopupMenu menu, colors;
-    constexpr std::array names { "Green", "Yellow", "Red", "Blue", "Violet", "Teal", "Pink", "Gray" };
-
-    for (std::size_t i = 0; i < color::cue.size(); ++i)
-    {
-        auto swatch = std::make_unique<juce::DrawableRectangle>();
-        swatch->setRectangle (juce::Rectangle<float> (2.0f, 2.0f, 10.0f, 10.0f));
-        swatch->setFill (color::cue[i]);
-        juce::PopupMenu::Item item (names[i]);
-        item.image = std::move (swatch);
-        item.action = [safe = SafePointer (this), slot, i] { if (safe) safe->updateCue (slot, [i] (Cue& c) { c.color = color::cue[i].getARGB() & 0xffffffu; }); };
-        colors.addItem (std::move (item));
-    }
-
-    menu.addItem ("Rename...", [safe = SafePointer (this), slot, name = juce::String (cue->name)]
-    {
-        if (safe) askForText (*safe, "Name of the cue", name, [safe, slot] (juce::String text) { if (safe) safe->updateCue (slot, [&] (Cue& c) { c.name = text.toStdString(); }); });
-    });
-    menu.addSubMenu ("Color", colors);
-    menu.addSeparator();
-    menu.addItem ("Delete", [safe = SafePointer (this), slot]
-    {
-        if (safe == nullptr) return;
-        safe->source.press (safe->deck, Action::clearHotCue, slot);
-        safe->source.release (safe->deck, Action::clearHotCue, slot);
-    });
-    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this).withTargetScreenArea (localAreaToGlobal (padArea (slot))));
-}
 
 Hint PadGrid::hintAt (juce::Point<int> p, juce::ModifierKeys)
 {

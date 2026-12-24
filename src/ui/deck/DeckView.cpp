@@ -38,13 +38,14 @@ bool isLampOn (Lamp lamp, double seconds)
 DeckView::DeckView (Source& s, const PlannedMoves& moves, int d)
     : deck (d), source (s), header (s, d), overview (s, moves, d),
       sync ("Sync", "Sync"), cue ("Cue", "Cue"), play ("Play", "Play", TextStyle::strong), platter (s, d), pads (s, d), stems (s, d),
-      pitch (pitchSpec (d), Fader::Direction::vertical), effects (s, d),
+      pitch (pitchSpec (d), Fader::Direction::vertical), effects (s, d), grid (s, d),
       loopHalve ("Half the loop", "<"), loopSize ("Size of the loop", "4 beats"), loopDouble ("Double the loop", ">"), loop ("Loop", "Loop")
 {
     setOpaque (true);
     setTitle ("Deck " + juce::String (d + 1));
     for (auto* c : std::initializer_list<juce::Component*> { &header, &overview, &sync, &cue, &play, &platter, &pads, &stems, &pitch, &effects, &loopHalve, &loopSize, &loopDouble, &loop })
         addAndMakeVisible (c);
+    addChildComponent (grid);
     addChildComponent (notice);
     setUpButtons();
 }
@@ -76,6 +77,7 @@ void DeckView::setUpButtons()
     header.onFocus = [this] { if (onFocus) onFocus (deck); };
     header.onSwitch = [this] { if (onSwitch) onSwitch ((deck + 2) % 4); };
     header.onMenu = [this] { openMenu(); };
+    header.onShowInfo = [this] (TrackId id) { if (onShowInfo) onShowInfo (id); };
 }
 
 double DeckView::pitchNow() const
@@ -95,6 +97,7 @@ void DeckView::frame (double seconds, double sinceLast)
 
     if (std::exchange (isEmpty, status.track == nullptr) != (status.track == nullptr)) { showParts(); repaint(); }
     header.frame();
+    grid.frame (seconds);
     if (isEmpty) return;
 
     overview.frame();
@@ -125,6 +128,13 @@ void DeckView::setForm (Form f, bool showsRow)
     repaint();
 }
 
+void DeckView::showGridPanel (bool shouldShow)
+{
+    if (std::exchange (isGridShown, shouldShow) == shouldShow) return;
+    showParts();
+    resized();
+}
+
 void DeckView::showParts()
 {
     const bool isFull = form == Form::full, isMini = form == Form::mini;
@@ -133,6 +143,13 @@ void DeckView::showParts()
     for (auto* c : std::initializer_list<juce::Component*> { &platter, &pitch }) c->setVisible (! isEmpty && isFull);
     effects.setVisible (! isEmpty && isFull && showsLowestRow);
     if (isFull && ! showsLowestRow) for (auto* c : { &loop, &loopSize, &loopHalve, &loopDouble }) c->setVisible (false);
+
+    grid.setVisible (isGridShown && ! isEmpty && ! isMini);
+    grid.setCompact (! isFull);
+    if (! grid.isVisible()) return;
+    pads.setVisible (false);
+    stems.setVisible (false);
+    if (! isFull) for (auto* c : { &sync, &cue, &play, &loop, &loopSize, &loopHalve, &loopDouble }) c->setVisible (false);
 }
 
 void DeckView::resized()
@@ -180,6 +197,7 @@ void DeckView::layOutFull (juce::Rectangle<int> area)
     pitch.setBounds (area.removeFromRight (28));
     area.removeFromRight (8);
     stems.setBounds (area.removeFromRight (juce::jlimit (84, 140, area.getWidth() * 27 / 100)));
+    grid.setBounds (area.withRight (stems.getRight()));
     area.removeFromRight (12);
     pads.setBounds (area);
 }
@@ -208,6 +226,7 @@ void DeckView::layOutCompact (juce::Rectangle<int> area)
     header.setBounds (area.removeFromTop (44));
     area.removeFromTop (2);
     const int rowHeight = juce::jlimit (22, 30, (area.getHeight() - 30) * 3 / 10);
+    grid.setBounds (area.withTop (area.getBottom() - 2 * rowHeight - 5));
     pads.setBounds (area.removeFromBottom (rowHeight));
     area.removeFromBottom (5);
     auto row = area.removeFromBottom (rowHeight);
@@ -244,8 +263,17 @@ void DeckView::paint (juce::Graphics& g)
 void DeckView::paintOverChildren (juce::Graphics& g)
 {
     if (! isDropTarget) return;
-    g.setColour (color::deck[(std::size_t) deck]);
+    g.setColour (dropAnswer.isAllowed ? color::deck[(std::size_t) deck] : color::textOff);
     g.drawRect (getLocalBounds(), 2);
+    if (dropAnswer.text.isEmpty()) return;
+
+    // Where notices of the deck are too, so that its controls stay in view.
+    const int width = juce::roundToInt (textWidth (dropAnswer.text, TextStyle::strong)) + 28;
+    const auto over = overview.getHeight() > 0 ? overview.getBounds() : getLocalBounds();
+    const auto place = over.withSizeKeepingCentre (juce::jmin (width, over.getWidth()), 26);
+    drawFloating (g, place.toFloat(), color::menu, size::radiusControl);
+    g.setColour (dropAnswer.isAllowed ? color::text : color::warning);
+    drawText (g, dropAnswer.text, TextStyle::strong, place, juce::Justification::centred);
 }
 
 void DeckView::showNotice (const juce::String& text, std::vector<NoticeBar::Choice> choices)
@@ -258,9 +286,14 @@ void DeckView::showNotice (const juce::String& text, std::vector<NoticeBar::Choi
 void DeckView::openMenu()
 {
     const auto& status = source.deck (deck);
-    if (status.track == nullptr) return;
-    const auto& state = source.snapshot().decks[(std::size_t) deck];
     juce::PopupMenu menu, ranges, copies;
+    if (status.track == nullptr)
+    {
+        menu.addItem ("Bring back the last track", [safe = SafePointer (this)] { if (safe) safe->source.eject (safe->deck); });
+        menu.showMenuAsync (juce::PopupMenu::Options().withMousePosition().withDeletionCheck (*this));
+        return;
+    }
+    const auto& state = source.snapshot().decks[(std::size_t) deck];
     const auto press = [safe = SafePointer (this)] (Action b) { return [safe, b] { if (safe) { safe->source.press (safe->deck, b); safe->source.release (safe->deck, b); } }; };
 
     menu.addItem ("Key lock", true, state.keyLock, press (Action::keyLock));
@@ -273,6 +306,12 @@ void DeckView::openMenu()
     menu.addSubMenu ("Tempo range", ranges);
     menu.addItem ("Match key to what is playing", press (Action::keySync));
     menu.addItem ("Own key again", press (Action::keyReset));
+    menu.addSeparator();
+    menu.addItem ("Edit the beat grid", status.track->analysis != nullptr, false, [safe = SafePointer (this)] { if (safe && safe->onEditGrid) safe->onEditGrid (safe->deck); });
+    menu.addItem ("Track info", [safe = SafePointer (this), id = status.track->id] { if (safe && safe->onShowInfo) safe->onShowInfo (id); });
+    for (int other = 0; other < 4; ++other)
+        if (other != deck) copies.addItem ("Deck " + juce::String (other + 1), ! source.snapshot().decks[(std::size_t) other].isPlaying, false, [safe = SafePointer (this), other] { if (safe && safe->onCopy) safe->onCopy (safe->deck, other); });
+    menu.addSubMenu ("Same track at the same place on", copies);
     menu.addSeparator();
     if (state.isTaken && source.state()->plan != nullptr && ! source.state()->plan->items.empty())
         menu.addItem ("Give this deck back to the plan", [safe = SafePointer (this)] { if (safe) safe->source.giveBackDeck (safe->deck); });
@@ -304,14 +343,29 @@ void DeckView::mouseDown (const juce::MouseEvent& e)
     if (e.mods.isPopupMenu()) openMenu();
 }
 
+void DeckView::mouseDoubleClick (const juce::MouseEvent&)
+{
+    // An empty deck gets back what was on it, for an eject by mistake.
+    if (isEmpty) source.eject (deck);
+}
+
 Hint DeckView::hintAt (juce::Point<int>, juce::ModifierKeys)
 {
     const auto name = "Deck " + juce::String (deck + 1);
-    return isEmpty ? Hint { name + ", empty", { { "Drop a track", "Load" }, { "Double click in the library", "Load where it is free" } } } : Hint { name, {} };
+    return isEmpty ? Hint { name + ", empty", { { "Drop a track", "Load" }, { "Double click", "Bring back the last one" } } } : Hint { name, {} };
 }
 
 bool DeckView::isInterestedInDragSource (const SourceDetails& d)     { return TrackDrag::read (d.description).has_value(); }
-void DeckView::itemDragEnter (const SourceDetails&)     { isDropTarget = true; repaint(); }
+void DeckView::itemDragEnter (const SourceDetails& d)   { isDropTarget = true; itemDragMove (d); repaint(); }
+
+void DeckView::itemDragMove (const SourceDetails& d)
+{
+    // Asked again with every move, because Alt may be pressed while a track is held here.
+    auto answer = onAskDrop ? onAskDrop (deck, d.description) : DropAnswer();
+    if (answer.text != dropAnswer.text) repaint();
+    dropAnswer = std::move (answer);
+}
+
 void DeckView::itemDragExit (const SourceDetails&)      { isDropTarget = false; repaint(); }
 
 void DeckView::itemDropped (const SourceDetails& d)

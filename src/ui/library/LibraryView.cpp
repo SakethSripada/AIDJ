@@ -11,11 +11,13 @@ LibraryView::LibraryView (Source& s, const PlannedMoves& moves) : source (s), tr
     setTitle ("Library");
     for (auto* c : std::initializer_list<juce::Component*> { &tree, &search, &fits, &add, &tracks }) addAndMakeVisible (c);
     addChildComponent (empty);
+    addChildComponent (undo);
 
-    search.onTextChange = [this] { ask (false); };
-    search.onEscapeKey = [this] { if (search.isEmpty()) giveAwayKeyboardFocus(); else { search.clear(); ask (false); } };
+    search.onTextChange = [this] { searched(); };
+    search.onEscapeKey = [this] { if (search.isEmpty()) giveAwayKeyboardFocus(); else { search.clear(); searched(); } };
     search.onReturnKey = [this] { tracks.selectRow (0); giveAwayKeyboardFocus(); };
-    tree.onChoose = [this] (CrateTree::Choice) { ask (false); };
+    tree.onChanged = [this] (const juce::String& what) { offerUndo (what); };
+    tree.onChoose = [this] (CrateTree::Choice) { openList (tree.chosen()); };
     tracks.onSort = [this] (library::SortBy by, bool descending)
     {
         sort = by;
@@ -24,6 +26,13 @@ LibraryView::LibraryView (Source& s, const PlannedMoves& moves) : source (s), tr
         ask (false);
     };
     tracks.onLoad = [this] (TrackId id) { if (onLoad) onLoad (id); };
+    tracks.onReorder = [this] (auto& rows, int to) { source.moveInCrate (tree.chosen().crate, rows, to); };
+    undo.onClick = [this]
+    {
+        undoFor = 0.0;
+        undo.setVisible (false);
+        source.undoInLibrary ([safe = SafePointer (this)] (std::string what) { if (safe && safe->onSay && ! what.empty()) safe->onSay ("Undone: " + juce::String (what)); });
+    };
     tracks.onMenu = [this] (auto& menu, auto& ids) { fillMenu (menu, ids); };
     fits.setClickingTogglesState (true);
     fits.setHint ("The tracks that follow best on what plays now: by key, tempo, energy and vocals");
@@ -40,7 +49,49 @@ TrackId LibraryView::soundingTrack() const
     return best != nullptr ? (TrackId) best->track : 0;
 }
 
-void LibraryView::ask (bool shouldKeepPlace)
+//==============================================================================
+void LibraryView::keepPlace()
+{
+    // What a search shows is not the list itself.
+    if (! wasSearching) places[{ shownList.list, shownList.crate }] = { sort, isDescending, tracks.memory() };
+}
+
+void LibraryView::openList (CrateTree::Choice list)
+{
+    keepPlace();
+    shownList = list;
+    const auto known = places.find ({ list.list, list.crate });
+    using library::SortBy;
+    if (known != places.end()) { sort = known->second.sort; isDescending = known->second.isDescending; }
+    else
+    {
+        // A crate starts in its own order, and what is new or was played with the latest.
+        sort = list.list == CrateTree::List::crate ? SortBy::position : list.list == CrateTree::List::added ? SortBy::added : list.list == CrateTree::List::played ? SortBy::lastPlayed : SortBy::title;
+        isDescending = list.list == CrateTree::List::added || list.list == CrateTree::List::played;
+    }
+    ask (false, known != places.end() && search.isEmpty() ? std::optional (known->second.rows) : std::nullopt);
+}
+
+void LibraryView::searched()
+{
+    if (std::exchange (searchedFor, search.getText()) == search.getText()) return;
+    const bool isSearching = ! search.isEmpty();
+    if (isSearching && ! wasSearching) keepPlace();
+    const bool isOver = std::exchange (wasSearching, isSearching) && ! isSearching;
+    const auto known = places.find ({ shownList.list, shownList.crate });
+    ask (false, isOver && known != places.end() ? std::optional (known->second.rows) : std::nullopt);
+}
+
+void LibraryView::offerUndo (const juce::String& what)
+{
+    undoText = what;
+    undoFor = 8.0;
+    undo.setVisible (true);
+    resized();
+    repaint();
+}
+
+void LibraryView::ask (bool shouldKeepPlace, std::optional<TrackTable::Memory> place)
 {
     library::Query q;
     q.text = search.getText().toStdString();
@@ -48,8 +99,6 @@ void LibraryView::ask (bool shouldKeepPlace)
     q.descending = isDescending;
     const auto& choice = tree.chosen();
     if (choice.list == CrateTree::List::crate)  q.crate = choice.crate;
-    if (choice.list == CrateTree::List::added)  { q.sort = library::SortBy::added; q.descending = true; }
-    if (choice.list == CrateTree::List::played) { q.sort = library::SortBy::lastPlayed; q.descending = true; }
     if (fits.getToggleState())
     {
         fitsAfter = soundingTrack();
@@ -59,7 +108,8 @@ void LibraryView::ask (bool shouldKeepPlace)
     }
 
     tracks.setSort (q.sort, q.descending);
-    source.search (q, [safe = SafePointer (this), number = ++asked, shouldKeepPlace] (library::Matches found)
+    tracks.setCanReorder (q.crate && q.sort == library::SortBy::position && ! q.descending && q.text.empty() && ! tree.isSmart());
+    source.search (q, [safe = SafePointer (this), number = ++asked, shouldKeepPlace, place] (library::Matches found)
     {
         // Answers may come out of order while somebody types.
         if (safe == nullptr || number != safe->asked) return;
@@ -67,6 +117,7 @@ void LibraryView::ask (bool shouldKeepPlace)
         safe->notice = found.notices.empty() ? juce::String() : juce::String (found.notices.front());
         const bool isNothing = found.items.empty();
         safe->tracks.show (std::move (found), shouldKeepPlace);
+        if (place) safe->tracks.remember (*place);
 
         if (! isNothing) safe->empty.setVisible (false);
         else if (! safe->search.isEmpty()) safe->empty.show ("Nothing matches " + safe->search.getText().quoted());
@@ -85,6 +136,12 @@ void LibraryView::frame (double sinceLast)
     }
     else if (fits.getToggleState() && soundingTrack() != fitsAfter) ask (true);
     tracks.frame (sinceLast);
+
+    if (undoFor > 0.0 && (undoFor -= sinceLast) <= 0.0)
+    {
+        undo.setVisible (false);
+        repaint();
+    }
 }
 
 void LibraryView::focusSearch()
@@ -110,6 +167,7 @@ void LibraryView::resized()
     auto bar = area.removeFromTop (barHeight);
     search.setBounds (bar.withTrimmedLeft (size::inset).withWidth (juce::jmin (260, bar.getWidth() / 2)).withSizeKeepingCentre (juce::jmin (260, bar.getWidth() / 2), size::fieldHeight));
     fits.setBounds (search.getRight() + size::relatedGap, bar.getY() + 5, fits.idealWidth(), size::fieldHeight);
+    undo.setBounds (bar.withTrimmedRight (8).removeFromRight (undo.idealWidth()).withSizeKeepingCentre (undo.idealWidth(), size::fieldHeight));
     tracks.setBounds (area);
     empty.setBounds (area.withTrimmedTop (size::tableRow));
 }
@@ -122,7 +180,12 @@ void LibraryView::paint (juce::Graphics& g)
     const auto bar = getLocalBounds().withTrimmedLeft (treeWidth + size::gutter).withHeight (barHeight);
     g.fillRect (bar);
 
-    const auto text = bar.withLeft (fits.getRight() + size::groupGap).withTrimmedRight (12);
+    auto text = bar.withLeft (fits.getRight() + size::groupGap).withTrimmedRight (12);
+    if (undo.isVisible())
+    {
+        g.setColour (color::text);
+        return drawText (g, undoText, TextStyle::body, text.withRight (undo.getX() - 8), juce::Justification::centredRight);
+    }
     g.setColour (notice.isNotEmpty() ? color::warning : color::text3);
     drawText (g, notice.isNotEmpty() ? notice : countText (total, "track", "tracks"), TextStyle::body, text, juce::Justification::centredRight);
 }
@@ -141,6 +204,7 @@ void LibraryView::filesDropped (const juce::StringArray& files, int, int)
     std::vector<std::string> paths;
     for (auto& f : files) paths.push_back (f.toStdString());
     source.import (paths);
+    if (onSay) onSay ("Reading " + countText (files.size(), "file or folder", "files and folders") + ". Tracks appear as they are found");
 }
 
 Hint LibraryView::hintAt (juce::Point<int> p, juce::ModifierKeys)
@@ -152,7 +216,7 @@ Hint LibraryView::hintAt (juce::Point<int> p, juce::ModifierKeys)
 // The rows may be sorted in any way, so positions come from the crate itself.
 void LibraryView::removeSelected()
 {
-    if (tree.chosen().list != CrateTree::List::crate) return;
+    if (tree.chosen().list != CrateTree::List::crate || tree.isSmart()) return;
     library::Query q;
     q.crate = tree.chosen().crate;
     q.sort = library::SortBy::position;
@@ -162,7 +226,9 @@ void LibraryView::removeSelected()
         std::vector<int> positions;
         for (int i = 0; i < (int) all.items.size(); ++i)
             if (std::find (chosen.begin(), chosen.end(), all.items[(std::size_t) i].track->id) != chosen.end()) positions.push_back (i);
-        if (! positions.empty()) safe->source.removeFromCrate (crate, positions);
+        if (positions.empty()) return;
+        safe->source.removeFromCrate (crate, positions);
+        safe->offerUndo ("Took out " + countText ((int) positions.size(), "track", "tracks"));
     });
 }
 
@@ -186,12 +252,18 @@ void LibraryView::fillMenu (juce::PopupMenu& menu, const std::vector<TrackId>& i
         if (c.kind == library::Crate::Kind::crate) shelves.addItem (juce::String (c.name), [safe, crate = c.id, ids] { if (safe) safe->source.addToCrate (crate, ids); });
     menu.addSubMenu ("Add to crate", shelves, shelves.getNumItems() > 0);
 
-    if (tree.chosen().list == CrateTree::List::crate)
+    if (tree.chosen().list == CrateTree::List::crate && ! tree.isSmart())
         menu.addItem ("Take out of " + tree.nameOfChoice(), [safe] { if (safe) safe->removeSelected(); });
 
     menu.addSeparator();
+    if (isOne) menu.addItem ("Track info", [safe, id = ids.front()] { if (safe && safe->onShowInfo) safe->onShowInfo (id); });
     menu.addItem ("Analyze again", [safe, ids] { if (safe) safe->source.analyze (ids); });
     menu.addItem ("Separate into stems", [safe, ids] { if (safe) safe->source.separate (ids); });
-    menu.addItem ("Remove from the library", [safe, ids] { if (safe) safe->source.removeTracks (ids); });
+    menu.addItem ("Remove from the library", [safe, ids] 
+    {
+        if (safe == nullptr) return;
+        safe->source.removeTracks (ids);
+        safe->offerUndo ("Removed " + countText ((int) ids.size(), "track", "tracks") + ". The files stay on the disk");
+    });
 }
 }

@@ -4,6 +4,7 @@
 #include "ui/controls/SearchField.h"
 #include "ui/library/CrateTree.h"
 #include "ui/library/TrackTable.h"
+#include <map>
 
 namespace aidj::ui
 {
@@ -17,8 +18,12 @@ public:
     std::function<void (int deck, TrackId)> onLoadTo;
     std::function<void (const std::vector<TrackId>&, bool isNext)> onAddToSet;
     std::function<void()> onAddFolder;
+    std::function<void (TrackId)> onShowInfo;
+    std::function<void (const juce::String&)> onSay;
 
     TrackTable& table()                         { return tracks; }
+    ColumnLayout& columns()                     { return tracks.columns(); }
+    const ColumnLayout& columns() const         { return tracks.columns(); }
     CrateTree& crates()                         { return tree; }
     juce::TextEditor& searchField()             { return search; }
     void focusSearch();
@@ -51,7 +56,21 @@ private:
     TrackId fitsAfter = 0;
     std::uint64_t asked = 0;
 
-    void ask (bool shouldKeepPlace);
+    // Each list remembers how it was sorted and where somebody was in it.
+    struct Place { library::SortBy sort = library::SortBy::title; bool isDescending = false; TrackTable::Memory rows; };
+    std::map<std::pair<CrateTree::List, library::CrateId>, Place> places;
+    CrateTree::Choice shownList;
+    bool wasSearching = false;
+    juce::String searchedFor;
+    Button undo { "Undo", Icon::undo, "Undo", Button::Face::solid };
+    juce::String undoText;
+    double undoFor = 0.0;                       // seconds that it is still offered
+
+    void ask (bool shouldKeepPlace, std::optional<TrackTable::Memory> place = {});
+    void keepPlace();
+    void openList (CrateTree::Choice);
+    void searched();
+    void offerUndo (const juce::String&);
     TrackId soundingTrack() const;
     void fillMenu (juce::PopupMenu&, const std::vector<TrackId>&);
 };

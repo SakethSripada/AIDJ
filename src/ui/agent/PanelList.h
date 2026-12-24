@@ -31,9 +31,12 @@ private:
     std::vector<juce::StringArray> details;     // broken into lines
     std::vector<int> tops;                      // one more than rows
     juce::String emptyText;
+    float wheelRest = 0.0f;
+    int first = 0;                              // the first row in view
     int hovered = -1, offset = 0, selectedMix = 0, leadWidth = 58;
 
     void layOut();
+    void scrollTo (int row);
     int rowAt (int y) const;
 };
 }

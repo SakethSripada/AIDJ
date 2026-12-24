@@ -62,7 +62,7 @@ SoundGains gainsOf (const engine::Snapshot& s, int deck)
     return g;
 }
 
-WaveLane WaveLane::of (Source& source, const PlannedMoves& moves, int deck, double fromBeat, double toBeat)
+WaveLane WaveLane::of (Source& source, const PlannedMoves& moves, int deck, double fromBeat, double toBeat, double shift)
 {
     const auto& now = source.snapshot();
     const auto& state = now.decks[(std::size_t) deck];
@@ -75,10 +75,12 @@ WaveLane WaveLane::of (Source& source, const PlannedMoves& moves, int deck, doub
 
     if (state.isTaken && status.track != nullptr)
     {
-        const auto stretch = byHand (now, state, *status.track, fromBeat, toBeat);
+        auto stretch = byHand (now, state, *status.track, fromBeat - shift, toBeat - shift);
+        stretch.startBeat += shift;
+        stretch.endBeat += shift;
         lane.parts.push_back ({ status.track, {} });
         if (stretch.endBeat - stretch.startBeat > shortest) lane.parts.back().stretches.push_back (stretch);
-        lane.state = state.isPlaying ? "Held" : "Stopped";
+        lane.state = state.loopBeats > 0.0 && state.isPlaying ? "Looping" : state.isPlaying ? "Held" : "Stopped";
         return lane;
     }
 

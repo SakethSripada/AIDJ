@@ -1,5 +1,6 @@
 #include "DeckHeader.h"
 #include "ui/support/Format.h"
+#include "ui/support/TrackDrag.h"
 #include "ui/theme/PixelGrid.h"
 #include "ui/theme/Surface.h"
 #include "ui/theme/Text.h"
@@ -47,8 +48,8 @@ DeckHeader::Text DeckHeader::read() const
     t.title = juce::String (track.title.empty() ? juce::File (juce::String (track.path)).getFileNameWithoutExtension().toStdString() : track.title);
     t.artist = status.problem.empty() ? status.isLoading ? juce::String ("Loading") : juce::String (track.artist) : juce::String (status.problem);
     t.time = showsElapsed ? timeText (state.sourceSeconds) : timeLeftText (left);
-    t.timeLabel = showsElapsed ? "Played" : "Left";
-    t.isEnding = state.isPlaying && left < endIsNear;
+    t.timeLabel = showsElapsed ? "Played" : state.loopBeats > 0.0 && state.isPlaying ? "Looping" : "Left";
+    t.isEnding = state.isPlaying && state.loopBeats <= 0.0 && left < endIsNear;
     t.bpm = bpmText (own * rate);
     t.pitch = percentText (rate) + "  " + juce::String (juce::CharPointer_UTF8 ("\xc2\xb1")) + juce::String (juce::roundToInt (status.tempoRange * 100.0f));
     t.hasPicture = source.artwork (track.id).isValid();
@@ -151,6 +152,19 @@ void DeckHeader::mouseDown (const juce::MouseEvent& e)
     else if (onMenu && (e.mods.isPopupMenu() || tempoColumn().contains (e.getPosition()))) onMenu();
 }
 
+bool DeckHeader::isOnTitle (juce::Point<int> p) const   { return shown.track != 0 && p.x >= numberWidth && p.x < timeColumn().getX(); }
+
+void DeckHeader::mouseDrag (const juce::MouseEvent& e)
+{
+    if (! isOnTitle (e.getMouseDownPosition()) || e.mods.isPopupMenu() || e.getDistanceFromDragStart() <= size::dragThreshold) return;
+    TrackDrag { { shown.track }, deck }.begin (*this, e, shown.title, shown.bpm);
+}
+
+void DeckHeader::mouseDoubleClick (const juce::MouseEvent& e)
+{
+    if (isOnTitle (e.getPosition()) && onShowInfo) onShowInfo (shown.track);
+}
+
 Hint DeckHeader::hintAt (juce::Point<int> p, juce::ModifierKeys)
 {
     const auto name = "Deck " + juce::String (deck + 1);
@@ -159,6 +173,6 @@ Hint DeckHeader::hintAt (juce::Point<int> p, juce::ModifierKeys)
     if (timeColumn().contains (p))      return { showsElapsed ? "Time played" : "Time left", { { "Click", showsElapsed ? "Time left" : "Time played" } } };
     if (keyColumn().contains (p))       return { shown.isKeyFitting ? "Key " + shown.key + ", fits what is playing" : "Key " + shown.key, {} };
     if (tempoColumn().contains (p))     return { "Tempo " + shown.bpm + ", " + shown.pitch, { { "Click", "Range and key lock" } } };
-    return { shown.title + ", " + shown.artist, { { "Right click", "Eject, copy, key" } } };
+    return { shown.title + ", " + shown.artist, { { "Drag", "To another deck, the same place" }, { "Double click", "Track info" }, { "Right click", "More" } } };
 }
 }

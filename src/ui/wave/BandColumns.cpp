@@ -64,6 +64,31 @@ void BandColumns::clear (std::size_t width)
     for (auto* band : { &low, &mid, &high }) band->assign (width, 0.0f);
 }
 
+void BandColumns::addWhole (const analysis::Waveform& wave, std::size_t width)
+{
+    clear (width);
+    if (wave.levels.empty() || width == 0) return;
+
+    // Fine enough to still have the gaps between the beats in it.
+    const auto& level = wave.levels[std::min<std::size_t> (2, wave.levels.size() - 1)];
+    float highest = 0.0f;
+
+    for (std::size_t x = 0; x < width; ++x)
+    {
+        const auto from = x * level.size() / width, to = std::min (level.size(), std::max (from + 1, (x + 1) * level.size() / width));
+        float sums[3] {};
+        for (auto i = from; i < to; ++i) { sums[0] += level[i].low; sums[1] += level[i].mid; sums[2] += level[i].high; }
+        const auto count = 255.0f * (float) std::max<std::size_t> (1, to - from);
+        low[x] = sums[0] / count;
+        mid[x] = sums[1] / count;
+        high[x] = sums[2] / count;
+        highest = std::max ({ highest, low[x], mid[x], high[x] });
+    }
+
+    if (highest <= 0.0f) return;
+    for (auto* band : { &low, &mid, &high }) for (auto& v : *band) v *= 0.96f / highest;
+}
+
 void BandColumns::add (const analysis::Waveform& wave, int first, int count, double start, double secondsPerPixel, const SoundGains& gains, int stem)
 {
     if (wave.levels.empty() || ! (secondsPerPixel > 0.0)) return;

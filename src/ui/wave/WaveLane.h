@@ -41,8 +41,9 @@ struct WaveLane
     SoundGains gains;                           // now
     bool isTaken = false, isSounding = false;
 
-    /** All that can be seen between two beats of the set. */
-    static WaveLane of (Source&, const PlannedMoves&, int deck, double fromBeat, double toBeat);
+    /** All that can be seen between two beats of the set. What a hand holds is drawn `shift` beats later than it
+        is heard, while it slides to the playhead. */
+    static WaveLane of (Source&, const PlannedMoves&, int deck, double fromBeat, double toBeat, double shift = 0.0);
 };
 
 SoundGains gainsOf (const engine::Snapshot&, int deck);

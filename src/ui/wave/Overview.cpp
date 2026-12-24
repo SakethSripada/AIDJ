@@ -13,8 +13,7 @@ juce::Image drawWholeTrack (juce::Graphics& g, const analysis::Waveform& wave, i
     if (width <= 0 || height <= 0 || wave.seconds <= 0.0) return {};
     juce::Image image (juce::Image::ARGB, width, height, false, *g.getInternalContext().getPreferredImageTypeForTemporaryImages());
     BandColumns columns;
-    columns.clear ((std::size_t) width);
-    columns.add (wave, 0, width, 0.0, wave.seconds / width, {});
+    columns.addWhole (wave, (std::size_t) width);
 
     WaveColors colors;
     colors.resize ((std::size_t) width);

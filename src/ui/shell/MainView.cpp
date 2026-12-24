@@ -8,22 +8,16 @@ MainView::Edge::Edge()                  { setMouseCursor (juce::MouseCursor::UpD
 Hint MainView::Edge::hintAt (juce::Point<int>, juce::ModifierKeys)      { return { "Height", { { "Drag", "Change" }, { "Double click", "Usual height" } } }; }
 
 MainView::MainView (Source& s, Host h)
-    : source (s), host (std::move (h)), topBar (s, moves), setStrip (s, moves), waveZone (s, moves), mixerView (s), libraryView (s, moves), nextPanel (s, moves), hints (*this)
+    : source (s), host (std::move (h)), topBar (s, moves), setStrip (s, moves), waveZone (s, moves), mixerView (s), libraryView (s, moves), nextPanel (s, moves), trackInfo (s), hints (*this)
 {
     setOpaque (true);
     setTitle ("AIDJ");
     setWantsKeyboardFocus (true);
-    for (int d = 0; d < 4; ++d)
-    {
-        auto& view = deckViews[(std::size_t) d];
-        view = std::make_unique<DeckView> (s, moves, d);
-        addChildComponent (*view);
-        view->onFocus = [this] (int deck) { setFocusedDeck (deck); };
-        view->onSwitch = [this] (int deck) { showDeck (deck); };
-        view->onDrop = [this] (int deck, const juce::var& what, juce::ModifierKeys mods) { if (const auto drag = TrackDrag::read (what)) loadTo (deck, drag->tracks.front(), mods.isAltDown()); };
-    }
+    wireDecks();
     for (auto* c : std::initializer_list<juce::Component*> { &topBar, &setStrip, &waveZone, &mixerView, &libraryView, &nextPanel, &hints, &underWaves, &underDecks }) addAndMakeVisible (c);
     addChildComponent (notice);
+    addChildComponent (trackInfo);
+    trackInfo.onClose = [this] { trackInfo.setVisible (false); nextPanel.setVisible (true); grabKeyboardFocus(); };
 
     topBar.onDecksChosen = [this] (bool four) { setFourDecks (four); };
     topBar.onSettings = [this] { if (host.openSettings) host.openSettings(); };
@@ -33,7 +27,17 @@ MainView::MainView (Source& s, Host h)
     setStrip.onProblem = nextPanel.onProblem = [this] (const juce::String& p) { say (p); };
     nextPanel.onLook = [this] (double beat) { waveZone.lookAt (beat); };
     waveZone.onMoveClicked = [this] (const PlannedMove& m) { if (m.mix != 0) nextPanel.showMix (m.mix); };
-    waveZone.onDrop = [this] (int deck, const juce::var& what, juce::ModifierKeys mods) { if (const auto drag = TrackDrag::read (what)) loadTo (deck, drag->tracks.front(), mods.isAltDown()); };
+    waveZone.onDrop = [this] (int deck, const juce::var& what, juce::ModifierKeys mods) { drop (deck, what, mods); };
+    waveZone.onAskDrop = [this] (int deck, const juce::var& what) { return dropAnswer (deck, what); };
+    waveZone.onEditGrid = [this] (int deck) { editGrid (deck); };
+    waveZone.onProblem = [this] (const juce::String& p) { say (p); };
+    waveZone.onEdit = [this] (const std::string& script, const juce::String& label)
+    {
+        source.edit (script, label.toStdString(), [safe = SafePointer (this), label] (std::string problem)
+        {
+            if (safe) safe->say (problem.empty() ? label + ". " + shortcutText (Action::undo) + " takes it back" : juce::String (problem), ! problem.empty());
+        });
+    };
 
     underWaves.onBegin = [this] { heightBefore = waveZone.getHeight(); };
     underWaves.onDrag = [this] (int by) { wishes.waves = juce::jlimit (WindowLayout::leastWaves, WindowLayout::mostWaves, heightBefore + by); layOut(); };
@@ -50,8 +54,28 @@ MainView::MainView (Source& s, Host h)
 
 MainView::~MainView()       { clock->remove (*this); }
 
+void MainView::wireDecks()
+{
+    for (int d = 0; d < 4; ++d)
+    {
+        auto& view = deckViews[(std::size_t) d];
+        view = std::make_unique<DeckView> (source, moves, d);
+        addChildComponent (*view);
+        view->onFocus = [this] (int deck) { setFocusedDeck (deck); };
+        view->onSwitch = [this] (int deck) { showDeck (deck); };
+        view->onDrop = [this] (int deck, const juce::var& what, juce::ModifierKeys mods) { drop (deck, what, mods); };
+        view->onAskDrop = [this] (int deck, const juce::var& what) { return dropAnswer (deck, what); };
+        view->onEditGrid = [this] (int deck) { editGrid (deck); };
+        view->onShowInfo = [this] (TrackId id) { showInfo (id); };
+        view->onCopy = [this] (int first, int second) { copyDeck (first, second); };
+        view->gridPanel().onClose = [this] { gridClosed(); };
+    }
+}
+
 void MainView::wireLibrary()
 {
+    libraryView.onShowInfo = [this] (TrackId id) { showInfo (id); };
+    libraryView.onSay = [this] (const juce::String& text) { say (text, false); };
     libraryView.onLoad = [this] (TrackId id) { loadFree (id); };
     libraryView.onLoadTo = [this] (int deck, TrackId id) { loadTo (deck, id); };
     libraryView.onAddToSet = [this] (auto& ids, bool isNext) { addToSet (ids, isNext); };
@@ -94,6 +118,7 @@ void MainView::place()
     libraryView.setTreeWidth (to.treeWidth);
     libraryView.setBounds (between (from.library, to.library));
     nextPanel.setBounds (between (from.next, to.next));
+    trackInfo.setBounds (nextPanel.getBounds());
     hints.setBounds (to.hintBar);
 
     mixerView.setVisible (! to.mixer.isEmpty());
@@ -135,6 +160,33 @@ void MainView::setLibraryBig (bool big)
     auto w = wishes;
     w.isLibraryBig = big;
     changeLayout (w);
+}
+
+juce::String MainView::saveLook() const
+{
+    auto* look = new juce::DynamicObject();
+    const juce::var text (look);
+    look->setProperty ("fourDecks", wishes.hasFourDecks);
+    look->setProperty ("waves", wishes.waves);
+    look->setProperty ("decks", wishes.decks);
+    look->setProperty ("waveStyle", (int) waveZone.getStyle());
+    look->setProperty ("playhead", waveZone.playhead());
+    look->setProperty ("columns", libraryView.columns().save());
+    return juce::JSON::toString (text, true);
+}
+
+void MainView::restoreLook (const juce::String& text)
+{
+    const auto look = juce::JSON::parse (text);
+    if (! look.isObject()) return;
+    setFourDecks (look.getProperty ("fourDecks", wishes.hasFourDecks));
+    wishes.waves = juce::jlimit (0, WindowLayout::mostWaves, (int) look.getProperty ("waves", wishes.waves));
+    wishes.decks = juce::jmax (0, (int) look.getProperty ("decks", wishes.decks));
+    waveZone.setStyle ((WaveZone::Style) juce::jlimit (0, 2, (int) look.getProperty ("waveStyle", (int) waveZone.getStyle())));
+    waveZone.setPlayhead (juce::jlimit (0.1, 0.9, (double) look.getProperty ("playhead", waveZone.playhead())));
+    libraryView.columns().restore (look.getProperty ("columns", {}).toString());
+    libraryView.table().columnsChanged();
+    layOut();
 }
 
 void MainView::showDeck (int d)
@@ -201,7 +253,8 @@ void MainView::frame (double seconds)
 
 void MainView::updateNotices()
 {
-    if (source.audio().sampleRate <= 0.0) notice.show ("No audio device is open", { { "Choose one", [this] { if (host.openSettings) host.openSettings(); } } });
+    if (auto said = host.notice ? host.notice() : std::nullopt) notice.show (said->text, std::move (said->choices));
+    else if (source.audio().sampleRate <= 0.0) notice.show ("No audio device is open", { { "Choose one", [this] { if (host.openSettings) host.openSettings(); } } });
     else                                  notice.hide();
 
     const auto& snapshot = source.snapshot();
@@ -215,6 +268,7 @@ void MainView::updateNotices()
         auto& view = *deckViews[(std::size_t) d];
         const auto& status = source.deck (d);
         const auto& deck = snapshot.decks[(std::size_t) d];
+        if (std::exchange (refusals[(std::size_t) d], status.notice) != status.notice && ! status.notice.empty()) say ("Deck " + juce::String (d + 1) + ": " + juce::String (status.notice));
         if (now < noticeUntil[(std::size_t) d]) continue;       // the answer to something that was just tried
 
         if (! status.problem.empty()) { view.showNotice (juce::String (status.problem), {}); continue; }
@@ -223,64 +277,5 @@ void MainView::updateNotices()
             view.showNotice ("Ends in " + juce::String (juce::roundToInt (left)) + " seconds, and nothing follows", { { "Let " + agentName (state) + " mix out", [this] { source.giveBack(); } } });
         else view.hideNotice();
     }
-}
-
-//==============================================================================
-void MainView::loadTo (int deck, TrackId id, bool evenIfPlaying)
-{
-    using Result = booth::Booth::LoadResult;
-    setFocusedDeck (deck);
-    switch (source.load (deck, id, evenIfPlaying))
-    {
-        case Result::started:   noticeUntil[(std::size_t) deck] = 0.0; deckViews[(std::size_t) deck]->hideNotice(); break;
-        case Result::notFound:  say ("The track isn't in the library any more"); break;
-        case Result::deckIsPlaying:
-            noticeUntil[(std::size_t) deck] = now + 8.0;
-            deckViews[(std::size_t) deck]->showNotice ("Deck " + juce::String (deck + 1) + " is playing. Choose another, or hold Alt to replace it", { { "Replace it", [this, deck, id] { loadTo (deck, id, true); } } });
-            break;
-    }
-}
-
-int MainView::freeDeck() const
-{
-    const auto& snapshot = source.snapshot();
-    const auto* state = moves.state();
-    const auto isFree = [&] (int d)
-    {
-        if (snapshot.decks[(std::size_t) d].isPlaying) return false;
-        if (state == nullptr || state->timeline == nullptr || state->mode != session::Mode::playing) return true;
-        return std::none_of (state->timeline->places.begin(), state->timeline->places.end(),
-                             [&] (auto& p) { return p.deck == d && p.endBeat > snapshot.beat && p.startBeat < snapshot.beat + 32 * 4.0; });
-    };
-
-    std::vector<int> visible;
-    for (int d = 0; d < 4; ++d) if (wishes.hasFourDecks || slots[(std::size_t) d % 2] == d) visible.push_back (d);
-    for (const int d : visible) if (source.deck (d).track == nullptr && isFree (d)) return d;
-    if (std::find (visible.begin(), visible.end(), focused) != visible.end() && isFree (focused)) return focused;
-    for (const int d : visible) if (isFree (d)) return d;
-    return -1;
-}
-
-void MainView::loadFree (TrackId id)
-{
-    const int deck = freeDeck();
-    if (deck >= 0) loadTo (deck, id);
-    else say ("All decks are in use. Drag the track to one, or to the set at the top");
-}
-
-void MainView::addToSet (const std::vector<TrackId>& ids, bool isNext)
-{
-    const auto* state = moves.state();
-    int after = 0;
-    if (isNext && state != nullptr && state->timeline != nullptr)
-        for (auto& p : state->timeline->places) if (! p.isLayer && p.startBeat <= source.snapshot().beat) after = p.id;
-
-    juce::StringArray lines;
-    for (int i = 0; i < (int) ids.size(); ++i)
-    {
-        const auto anchor = ! isNext ? juce::String() : i > 0 ? "a" + juce::String (i - 1) : after > 0 ? "i" + juce::String (after) : juce::String();
-        lines.add ("a" + juce::String (i) + " = add(t" + juce::String (ids[(std::size_t) i]) + (anchor.isEmpty() ? juce::String() : ", after=" + anchor) + ")");
-    }
-    source.edit (lines.joinIntoString ("\n").toStdString(), isNext ? "Play next" : "Add to the set", [safe = SafePointer (this)] (std::string problem) { if (safe && ! problem.empty()) safe->say (juce::String (problem)); });
 }
 }

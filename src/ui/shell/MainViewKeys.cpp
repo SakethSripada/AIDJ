@@ -13,10 +13,63 @@ bool MainView::keyPressed (const juce::KeyPress& key)
     const auto* shortcut = findShortcut (key);
     if (shortcut == nullptr) return false;
 
+    // While a beat grid is open, Enter saves it.
+    if (gridDeck >= 0 && key.getKeyCode() == juce::KeyPress::returnKey)
+    {
+        editGrid (gridDeck);
+        return true;
+    }
+
+    releaseKeys ([this] (auto& h) { return ! host.isKeyDown (h.code); });
+
     // Keys that are held down repeat, which would set off a cue or a pad again and again.
     for (auto& h : heldKeys) if (h.code == key.getKeyCode()) return true;
-    if (shortcut->isHeld) heldKeys.push_back ({ key.getKeyCode(), *shortcut, focused });
+    // With Command, macOS doesn't always tell when the key is let go.
+    if (! shortcut->repeats && ! key.getModifiers().isCommandDown()) heldKeys.push_back ({ key.getKeyCode(), *shortcut, focused });
     return perform (*shortcut);
+}
+
+/** Escape takes back the last thing that is open or going on, one at a time. */
+bool MainView::cancel()
+{
+    if (isDragAndDropActive() || ValueControl::cancelDrag() || waveZone.cancelDrag()) return true;
+    if (gridDeck >= 0)              { deckViews[(std::size_t) gridDeck]->gridPanel().close (false); return true; }
+    if (trackInfo.isVisible())      { trackInfo.close (false); return true; }
+    if (waveZone.dropChosenMove())  { waveZone.repaint(); return true; }
+    if (source.previewed().track != 0) { source.stopPreview(); return true; }
+    if (isLibraryBig()) setLibraryBig (false); else waveZone.lookAtNow();
+    return true;
+}
+
+void MainView::editGrid (int deck)
+{
+    const int open = gridDeck;
+    if (open >= 0) deckViews[(std::size_t) open]->gridPanel().close (true);
+    if (open == deck) return;
+
+    // The tools need more room than a deck has beside a big library.
+    if (isLibraryBig()) setLibraryBig (false);
+    if (! hasFourDecks()) showDeck (deck); else setFocusedDeck (deck);
+    auto& view = *deckViews[(std::size_t) deck];
+    if (! view.gridPanel().open()) return say ("The beats of this track aren't known yet");
+    gridDeck = deck;
+    view.showGridPanel (true);
+    waveZone.editGrid (deck, view.gridPanel().edit());
+}
+
+void MainView::gridClosed()
+{
+    if (gridDeck < 0) return;
+    waveZone.editGrid (-1, nullptr);
+    deckViews[(std::size_t) std::exchange (gridDeck, -1)]->showGridPanel (false);
+    grabKeyboardFocus();
+}
+
+void MainView::showInfo (TrackId id)
+{
+    if (! trackInfo.open (id)) return;
+    trackInfo.setVisible (true);
+    nextPanel.setVisible (false);
 }
 
 bool MainView::perform (const Shortcut& s)
@@ -58,7 +111,10 @@ bool MainView::perform (const Shortcut& s)
         case Action::selectAll:     table.selectAll(); return true;
         case Action::search:        libraryView.focusSearch(); return true;
         case Action::rename:        table.rename (table.focusedRow(), ColumnId::title); return true;
-        case Action::removeRows:    libraryView.removeSelected(); return true;
+        case Action::removeRows:    if (! waveZone.removeChosenMove()) libraryView.removeSelected(); return true;
+        case Action::preview:       libraryView.table().togglePreview(); return true;
+        case Action::trackInfo:     if (const auto chosen = table.selected(); ! chosen.empty()) showInfo (chosen.front()); return true;
+        case Action::loadFree:      if (const auto chosen = table.selected(); ! chosen.empty()) loadFree (chosen.front()); return true;
 
         case Action::bigLibrary:    setLibraryBig (! isLibraryBig()); return true;
         case Action::fourDecks:     setFourDecks (! hasFourDecks()); return true;
@@ -68,11 +124,9 @@ bool MainView::perform (const Shortcut& s)
         case Action::undo:          source.undo(); return true;
         case Action::record:        source.record (moves.state() == nullptr || ! moves.state()->isRecording); return true;
 
-        case Action::cancel:
-            if (isDragAndDropActive() || ValueControl::cancelDrag()) return true;
-            source.stopPreview();
-            if (isLibraryBig()) setLibraryBig (false); else waveZone.lookAtNow();
-            return true;
+        case Action::editGrid:      editGrid (gridDeck >= 0 ? gridDeck : focused); return true;
+        case Action::tap:           if (gridDeck < 0) editGrid (focused); if (gridDeck >= 0) deckViews[(std::size_t) gridDeck]->gridPanel().tap(); return true;
+        case Action::cancel:        return cancel();
     }
     return false;
 }

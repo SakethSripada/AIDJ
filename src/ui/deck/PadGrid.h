@@ -53,7 +53,5 @@ private:
 
     Pad read (int) const;
     int padAt (juce::Point<int>) const;
-    void openCueMenu (int slot);
-    void updateCue (int slot, const std::function<void (Cue&)>&);
 };
 }

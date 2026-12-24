@@ -1,4 +1,6 @@
 #include "WaveZone.h"
+#include "ui/wave/WaveMeasures.h"
+#include "ui/controls/HoldMark.h"
 #include "ui/support/Format.h"
 #include "ui/theme/PixelGrid.h"
 #include "ui/theme/Surface.h"
@@ -11,16 +13,12 @@ namespace aidj::ui
 namespace
 {
 constexpr double nearest = 272.0, farthest = 1.0;       // pixels per beat
-constexpr int laneForNames = 80, moveBar = 13, handle = 9;
 
 juce::Rectangle<int> scaled (juce::Rectangle<int> r, float scale)
 {
     const auto x = [scale] (int v) { return juce::roundToInt ((float) v * scale); };
     return juce::Rectangle<int>::leftTopRightBottom (x (r.getX()), x (r.getY()), x (r.getRight()), x (r.getBottom()));
 }
-
-/** Lines are whole pixels of the screen, and one of ours or more. */
-int lineWidth (float scale, float wanted = 1.0f)    { return juce::jmax (1, juce::roundToInt (wanted * scale)); }
 
 WaveColors::Set colorsOf (WaveZone::Style style, int deck, bool isAhead)
 {
@@ -37,14 +35,6 @@ WaveColors::Set colorsOf (WaveZone::Style style, int deck, bool isAhead)
     // What isn't sounding yet stands back.
     const auto shown = [isAhead] (juce::Colour c) { return PixelCanvas::packed (isAhead ? c.interpolatedWith (color::deep, 0.38f) : c); };
     return { shown (low), shown (mid), shown (high) };
-}
-
-/** Every how many bars there is room for a number. */
-int barStep (double pixelsPerBar, double wanted)
-{
-    int step = 1;
-    while (pixelsPerBar * step < wanted) step *= 2;
-    return step;
 }
 }
 
@@ -100,9 +90,52 @@ int WaveZone::laneAt (int y) const
     return -1;
 }
 
+const BeatGrid* WaveZone::gridOf (int deck, const Track& track) const
+{
+    if (deck == gridDeck && gridEdit != nullptr) if (const auto& on = source.deck (deck).track; on != nullptr && on->id == track.id) return &gridEdit->grid();
+    return track.analysis != nullptr && track.analysis->grid.isValid() ? &track.analysis->grid : nullptr;
+}
+
+void WaveZone::editGrid (int deck, GridEdit* edit)
+{
+    if (drag == Drag::grid) drag = Drag::none;
+    gridDeck = deck;
+    gridEdit = edit;
+    repaint();
+}
+
+void WaveZone::follow (int deck, double sinceLast)
+{
+    const auto& now = source.snapshot();
+    const auto& state = now.decks[(std::size_t) deck];
+    const auto& track = source.deck (deck).track;
+    auto& s = showing[(std::size_t) deck];
+
+    // A wave that comes later than its track, or with a new one, runs in from the left as it was read.
+    const auto id = track != nullptr ? track->id : 0;
+    const bool has = id != 0 && source.waveform (id) != nullptr, isNew = std::exchange (s.track, id) != id;
+    const bool hadOne = std::exchange (s.hasWave, has);
+    if (has && (isNew || ! hadOne) && state.isTaken) { s.arrived.jump (0.0); s.arrived.to (1.0, motion::time::travel); }
+    s.arrived.step (sinceLast, 0.004);
+
+    // What the plan starts later stands to the right of the playhead. A hand gets it at the playhead.
+    if (state.isTaken && ! s.wasTaken && s.waited > 0.0)
+    {
+        s.slide.jump (s.waited);
+        s.slide.to (0.0, motion::time::travel);
+    }
+    s.wasTaken = state.isTaken;
+    s.waited = 0.0;
+    if (! state.isTaken && ! state.isPlaying && moves.state() != nullptr && moves.state()->timeline != nullptr)
+        for (auto& p : moves.state()->timeline->places)
+            if (p.deck == deck && p.startBeat > now.beat && (s.waited <= 0.0 || p.startBeat - now.beat < s.waited)) s.waited = p.startBeat - now.beat;
+    s.slide.step (sinceLast, 0.01);
+}
+
 void WaveZone::frame (double seconds, double sinceLast)
 {
     clock = seconds;
+    for (const int d : decks) follow (d, sinceLast);
     zoom.step (sinceLast, 0.01);
     ahead.step (sinceLast, 0.002);
     if (ahead.target() != 0.0 && ! ahead.isMoving() && seconds - lookingSince > 2.0 && ! isMouseButtonDown()) lookAtNow();
@@ -138,6 +171,7 @@ void WaveZone::paint (juce::Graphics& g)
     labels.clear();
     moveMarks.clear();
     cueMarks.clear();
+    loopMarks.clear();
 
     {
         PixelCanvas canvas (image);
@@ -149,7 +183,7 @@ void WaveZone::paint (juce::Graphics& g)
         for (int i = 0; i < (int) decks.size(); ++i) paintLane (canvas, i, a, scale);
         paintRuler (canvas, a, scale);
 
-        const int line = lineWidth (scale, 1.5f), x = (int) (a.toX (source.snapshot().beat) + 0.5);
+        const int line = wave::lineWidth (scale, 1.5f), x = (int) (a.toX (source.snapshot().beat) + 0.5);
         canvas.fill ({ x - line / 2, 0, line, height }, color::playhead);
     }
 
@@ -166,12 +200,14 @@ void WaveZone::paint (juce::Graphics& g)
     }
 
     paintHeaders (g);
+    paintDrop (g);
 }
 
 void WaveZone::paintLane (PixelCanvas& canvas, int index, const WaveAxis& a, float scale)
 {
     const auto area = scaled (laneArea (index).withX (0), scale);
-    const auto lane = WaveLane::of (source, moves, decks[(std::size_t) index], a.toBeat (area.getX()), a.toBeat (area.getRight()));
+    const int deck = decks[(std::size_t) index];
+    const auto lane = WaveLane::of (source, moves, deck, a.toBeat (area.getX()), a.toBeat (area.getRight()), showing[(std::size_t) deck].slide.value());
 
     behind.assign ((std::size_t) area.getRight(), PixelCanvas::packed (color::deep));
     paintGrid (lane, area, a, scale);
@@ -187,16 +223,17 @@ void WaveZone::paintLane (PixelCanvas& canvas, int index, const WaveAxis& a, flo
 
     paintMarks (canvas, lane, area, a, scale);
     paintMoves (canvas, lane, area, a, scale);
-    if (index == dropLane) canvas.tint (area, color::deck[(std::size_t) lane.deck], 0.16f);
+    if (index == dropLane && dropAnswer.isAllowed) canvas.tint (area, color::deck[(std::size_t) lane.deck], 0.16f);
 }
 
 /** The beats of each track where they are heard, so that decks out of time can be seen to be. Where
     there is no track the beats of the set go on. */
 void WaveZone::paintGrid (const WaveLane& lane, juce::Rectangle<int> area, const WaveAxis& a, float scale)
 {
-    const auto beatColor = PixelCanvas::packed (color::gridBeat), barColor = PixelCanvas::packed (color::gridBar);
+    const bool isEdited = gridEdit != nullptr && lane.deck == gridDeck;
+    const auto beatColor = PixelCanvas::packed (isEdited ? color::outlineHover : color::gridBeat), barColor = PixelCanvas::packed (isEdited ? color::on : color::gridBar);
     const bool showsBeats = a.pixelsPerBeat >= 8.0 * scale;
-    const int step = 4 * barStep (a.pixelsPerBeat * 4.0, 24.0 * scale), line = lineWidth (scale);
+    const int step = 4 * wave::barStep (a.pixelsPerBeat * 4.0, 24.0 * scale), line = wave::lineWidth (scale);
 
     const auto mark = [&] (double x, bool isBar)
     {
@@ -222,9 +259,8 @@ void WaveZone::paintGrid (const WaveLane& lane, juce::Rectangle<int> area, const
         {
             ofSet (covered, s.startBeat);
             covered = juce::jmax (covered, s.endBeat);
-            if (part.track->analysis == nullptr || ! part.track->analysis->grid.isValid()) continue;
-            const auto& grid = part.track->analysis->grid;
-            lines (grid.beatAt (s.startSeconds), grid.beatAt (s.endSeconds), [&] (double b) { return a.toX (s.beatAt (grid.secondsAt (b))); });
+            if (const auto* grid = gridOf (lane.deck, *part.track))
+                lines (grid->beatAt (s.startSeconds), grid->beatAt (s.endSeconds), [&] (double b) { return a.toX (s.beatAt (grid->secondsAt (b))); });
         }
 
     ofSet (covered, end);
@@ -262,170 +298,19 @@ void WaveZone::paintWave (PixelCanvas& canvas, const WaveLane& lane, juce::Recta
         }
     }
 
+    if (const auto part = showing[(std::size_t) lane.deck].arrived.value(); part < 1.0)
+        for (auto* band : { &columns.low, &columns.mid, &columns.high })
+            std::fill (band->begin() + (std::ptrdiff_t) (part * (double) width), band->end(), 0.0f);
+
     canvas.wave (area, columns, colors, behind);
-}
-
-void WaveZone::paintMarks (PixelCanvas& canvas, const WaveLane& lane, juce::Rectangle<int> area, const WaveAxis& a, float scale)
-{
-    const int line = lineWidth (scale), tick = lineWidth (scale, 5.0f), flag = lineWidth (scale, 13.0f);
-    const bool showsNames = (float) area.getHeight() >= laneForNames * scale;
-    const auto& state = source.snapshot().decks[(std::size_t) lane.deck];
-    const int barsBetween = barStep (a.pixelsPerBeat * 4.0, 24.0 * scale);
-
-    const auto flagTop = [&] (const WaveStretch& s, int at)
-    {
-        const bool isBelowStart = s.isAhead && std::abs (a.toX (s.startBeat) - at) < 40.0 * scale;
-        return area.getY() + (isBelowStart ? lineWidth (scale, moveBar) : 0);
-    };
-
-    for (auto& part : lane.parts)
-    {
-        const auto* analysis = part.track->analysis.get();
-        const bool hasGrid = analysis != nullptr && analysis->grid.isValid();
-
-        for (auto& s : part.stretches)
-        {
-            const auto x = [&] (double seconds) { return (int) std::floor (a.toX (s.beatAt (seconds)) + 0.5); };
-
-            if (hasGrid)
-            {
-                const auto& grid = analysis->grid;
-
-                if (state.loopBeats > 0.0 && (lane.isTaken || ! s.isAhead) && lane.parts.size() == 1)
-                {
-                    const int left = x (grid.secondsAt (state.loopStart)), right = x (grid.secondsAt (state.loopStart + state.loopBeats));
-                    if (right > area.getX() && left < area.getRight())
-                    {
-                        canvas.tint (area.withLeft (left).withRight (right), color::on, 0.14f);
-                        for (const int edge : { left, right - line })
-                        {
-                            canvas.fill (area.withX (edge).withWidth (line), color::on);
-                            canvas.fill (juce::Rectangle<int> (lineWidth (scale, handle), lineWidth (scale, handle)).withX (edge == left ? edge : edge + line - lineWidth (scale, handle)).withY (area.getY()), color::on);
-                        }
-                    }
-                }
-
-                // Ticks at both edges in front of the wave say where the bars are when it is loud.
-                for (auto bar = (juce::int64) std::ceil (grid.beatAt (s.startSeconds) / 4.0 - 1.0e-6); (double) bar * 4.0 < grid.beatAt (s.endSeconds); ++bar)
-                {
-                    if (bar % barsBetween != 0) continue;
-                    const int at = x (grid.secondsAt ((double) bar * 4.0));
-                    for (const int y : { area.getY(), area.getBottom() - tick }) canvas.fill ({ at, y, line, tick }, color::rail);
-                }
-
-                if (showsNames)
-                    for (auto& section : analysis->sections)
-                    {
-                        const auto at = grid.secondsAt (section.bar * 4.0);
-                        if (! s.holds (at)) continue;
-                        const auto name = juce::String (std::string (nameOf (section.kind)));
-                        const int left = x (at), width = (int) std::ceil ((textWidth (name, TextStyle::small) + 8.0f) * scale);
-                        canvas.fill ({ left, area.getY(), line, area.getHeight() }, color::outlineHover);
-
-                        // Beside the flag of a cue there, and below the name of the move that starts the track.
-                        const bool hasCue = std::any_of (part.track->cues.begin(), part.track->cues.end(), [at] (auto& c) { return c.slot >= 0 && std::abs (c.seconds - at) < 0.1; });
-                        const int from = hasCue ? left + flag : left + line, top = flagTop (s, left);
-                        canvas.tint ({ from, top, width, flag }, color::deep, 0.75f);
-                        addLabel ({ from + lineWidth (scale, 4.0f), top, width, flag }, scale, name.substring (0, 1).toUpperCase() + name.substring (1), TextStyle::small, color::text2);
-                    }
-            }
-
-            for (auto& cue : part.track->cues)
-            {
-                if (cue.slot < 0 || ! s.holds (cue.seconds)) continue;
-                const auto c = cue.color != 0 ? juce::Colour (0xff000000u | cue.color) : color::cue[(std::size_t) cue.slot % color::cue.size()];
-                const int at = x (cue.seconds), top = flagTop (s, at);
-                canvas.fill ({ at, area.getY(), lineWidth (scale, 1.5f), area.getHeight() }, c);
-                canvas.fill ({ at, top, flag, flag }, c);
-                const auto letter = juce::String::charToString ((juce::juce_wchar) ('A' + cue.slot));
-                addLabel ({ at + lineWidth (scale, 3.0f), top, flag, flag }, scale, letter, TextStyle::smallStrong, color::ink);
-
-                const juce::Rectangle<int> place { juce::roundToInt ((float) at / scale) + size::laneHeader, juce::roundToInt ((float) top / scale), 13, 13 };
-                cueMarks.push_back ({ place, lane.deck, cue.slot, s.secondsPerBeat() / a.pixelsPerBeat * scale });
-            }
-        }
-    }
-}
-
-void WaveZone::paintMoves (PixelCanvas& canvas, const WaveLane& lane, juce::Rectangle<int> area, const WaveAxis& a, float scale)
-{
-    const int line = lineWidth (scale), edge = lineWidth (scale, 2.0f), bar = lineWidth (scale, moveBar);
-    const bool isTall = (float) area.getHeight() >= laneForNames * scale;
-    const int rows = isTall ? 2 : 1;
-    std::array<int, 2> rowEnds { -1 << 20, -1 << 20 };
-    int flagEnd = -1 << 20, hidden = 0, hiddenAt = 0;
-    const auto& now = source.snapshot();
-    const auto toOurs = [scale] (juce::Rectangle<int> r) { return (r.toFloat() / scale).getSmallestIntegerContainer().translated (size::laneHeader, 0); };
-
-    const auto finishHidden = [&]
-    {
-        const auto count = juce::String (hidden);
-        if (std::exchange (hidden, 0) == 0) return;
-        const juce::Rectangle<int> place { hiddenAt, area.getBottom() - (rows + 1) * bar, lineWidth (scale, 20.0f), bar };
-        canvas.fill (place, color::agentDim);
-        addLabel (place.translated (lineWidth (scale, 4.0f), 0), scale, "+" + count, TextStyle::small, color::agentText);
-    };
-
-    for (auto& move : moves.all())
-    {
-        if (move.deck != lane.deck || move.endBeat < a.toBeat (area.getX()) - 1.0 || move.startBeat > a.toBeat (area.getRight())) continue;
-        if (move.isPoint() && move.startBeat < now.beat - 0.05) continue;
-        const int left = (int) std::floor (a.toX (move.startBeat) + 0.5), end = (int) std::floor (a.toX (move.endBeat) + 0.5);
-        const int text = (int) std::ceil ((textWidth (move.label, TextStyle::small) + 10.0f) * scale);
-        const bool isOverridden = lane.isTaken || (move.param && now.isHeld (*move.param));
-        const auto body = isOverridden ? color::panel : color::agentDim;
-        const auto ink = isOverridden ? color::text3 : color::agentText;
-        juce::Rectangle<int> place;
-
-        if (move.isPoint())
-        {
-            canvas.fill ({ left, area.getY(), edge, area.getHeight() }, isOverridden ? color::textOff : color::agent);
-            const bool fits = left >= flagEnd + edge;
-            place = { left, area.getY() + (fits ? 0 : bar), text, bar };
-            if (fits) flagEnd = place.getRight();
-        }
-        else
-        {
-            int row = 0;
-            while (row < rows && left < rowEnds[(std::size_t) row]) ++row;
-            if (row == rows)
-            {
-                if (hidden++ == 0) hiddenAt = left + edge;
-                continue;
-            }
-
-            // A short one keeps its true length; its name may run on past it.
-            place = { left, area.getBottom() - (row + 1) * bar, end - left, bar };
-            rowEnds[(std::size_t) row] = juce::jmax (end, left + text) + edge;
-        }
-
-        canvas.fill (place, body);
-        canvas.fill (place.withWidth (edge), isOverridden ? color::textOff : color::agent);
-        if (isOverridden) for (const int y : { place.getY(), place.getBottom() - line }) canvas.fill (place.withY (y).withHeight (line), color::textOff);
-
-        if (isTall && ! move.isPoint() && move.param && move.param->index <= (int) engine::DeckParam::high)
-            for (int x = juce::jmax (0, left + text); x < juce::jmin (area.getRight(), end); ++x)
-            {
-                const auto t = (float) (x - left) / (float) juce::jmax (1, end - left);
-                const auto value = juce::jlimit (0.0f, 1.0f, move.from + (move.to - move.from) * t);
-                canvas.fill ({ x, place.getBottom() - line - juce::roundToInt (value * (float) (bar - 2 * line)), 1, line }, isOverridden ? color::textOff : color::agent);
-            }
-
-        // The name of a long move stays in view while the move goes by.
-        const int labelX = juce::jmax (left, juce::jmin (0, end - text)) + edge + lineWidth (scale, 4.0f);
-        addLabel ({ juce::jmax (labelX, move.isPoint() ? labelX : lineWidth (scale, 5.0f)), place.getY(), text, bar }, scale, move.label, TextStyle::small, ink);
-        moveMarks.push_back ({ toOurs (place.withWidth (juce::jmax (place.getWidth(), text))), move });
-    }
-
-    finishHidden();
 }
 
 void WaveZone::paintRuler (PixelCanvas& canvas, const WaveAxis& a, float scale)
 {
     const auto area = scaled (rulerArea().withX (0), scale);
     canvas.fill (area, color::canvas);
-    const int step = barStep (a.pixelsPerBeat * 4.0, 34.0 * scale);
-    const int line = lineWidth (scale);
+    const int step = wave::barStep (a.pixelsPerBeat * 4.0, 34.0 * scale);
+    const int line = wave::lineWidth (scale);
 
     for (auto bar = (juce::int64) std::floor (a.toBeat (area.getX()) / 4.0 / step) * step; a.toX ((double) bar * 4.0) < area.getRight(); bar += step)
     {
@@ -433,7 +318,7 @@ void WaveZone::paintRuler (PixelCanvas& canvas, const WaveAxis& a, float scale)
         const bool isPhrase = bar % (8 * step) == 0;
         canvas.fill ({ x, area.getY(), isPhrase ? 2 * line : line, area.getHeight() }, isPhrase ? color::on : color::gridBar);
         const auto number = bar >= 0 ? juce::String (bar + 1) : minus() + juce::String (-bar);
-        addLabel ({ x + lineWidth (scale, 5.0f), area.getY(), lineWidth (scale, 40.0f), area.getHeight() }, scale, number, isPhrase ? TextStyle::smallStrong : TextStyle::small, isPhrase ? color::text : color::text3);
+        addLabel ({ x + wave::lineWidth (scale, 5.0f), area.getY(), wave::lineWidth (scale, 40.0f), area.getHeight() }, scale, number, isPhrase ? TextStyle::smallStrong : TextStyle::small, isPhrase ? color::text : color::text3);
     }
 }
 
@@ -442,6 +327,9 @@ void WaveZone::paintHeaders (juce::Graphics& g)
     const PixelGrid grid (g);
     g.setColour (color::ground);
     g.fillRect (0, 0, size::laneHeader, getHeight());
+
+    // Without a plan everything is held by hands, and a mark for that would say nothing.
+    const bool hasPlan = moves.state() != nullptr && moves.state()->plan != nullptr && ! moves.state()->plan->items.empty();
 
     for (int i = 0; i < (int) decks.size(); ++i)
     {
@@ -457,7 +345,9 @@ void WaveZone::paintHeaders (juce::Graphics& g)
         const bool isLow = area.getHeight() < 60;
         drawText (g, juce::String (deck + 1), TextStyle::title, text.removeFromTop (isLow ? area.getHeight() / 2 : 26));
         g.setColour (lane.isTaken ? color::on : lane.isSounding ? color::text2 : color::text3);
-        drawText (g, lane.state, TextStyle::small, isLow ? text.withTrimmedBottom (4) : text.removeFromBottom (22));
+        const auto stateArea = isLow ? text.withTrimmedBottom (4) : text.removeFromBottom (22);
+        drawText (g, i == dropLane && dropAnswer.isAllowed ? juce::String ("Drop") : lane.state, TextStyle::small, stateArea);
+        if (lane.isTaken && hasPlan) drawHoldMark (g, { (float) area.getRight() - 9.0f, (float) stateArea.getCentreY() });
 
         if (style != Style::stems || isLow) continue;
         g.setColour (color::text3);
@@ -465,5 +355,17 @@ void WaveZone::paintHeaders (juce::Graphics& g)
         for (int s = 0; s < numStems; ++s)
             drawText (g, names[(std::size_t) s], TextStyle::small, area.withTop (area.getY() + area.getHeight() * s / numStems).withBottom (area.getY() + area.getHeight() * (s + 1) / numStems).withTrimmedRight (5), juce::Justification::centredRight);
     }
+}
+
+/** Says over the lane what a drop would do, or why it won't be taken. */
+void WaveZone::paintDrop (juce::Graphics& g)
+{
+    if (dropLane < 0 || dropLane >= (int) decks.size() || dropAnswer.text.isEmpty()) return;
+    const auto lane = laneArea (dropLane);
+    const int width = juce::roundToInt (textWidth (dropAnswer.text, TextStyle::strong)) + 24;
+    const auto place = lane.withSizeKeepingCentre (width, 24);
+    drawFloating (g, place.toFloat(), color::menu, size::radiusControl);
+    g.setColour (dropAnswer.isAllowed ? color::text : color::warning);
+    drawText (g, dropAnswer.text, TextStyle::strong, place, juce::Justification::centred);
 }
 }

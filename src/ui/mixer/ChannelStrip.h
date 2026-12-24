@@ -39,10 +39,21 @@ public:
     void paint (juce::Graphics&) override;
     void resized() override;
     void mouseDown (const juce::MouseEvent&) override;
+    void mouseUp (const juce::MouseEvent&) override;
+    void mouseMove (const juce::MouseEvent&) override;
+    void mouseExit (const juce::MouseEvent&) override       { hoveredKill = nullptr; repaint(); }
     Hint hintAt (juce::Point<int>, juce::ModifierKeys) override;
 
 private:
-    struct Row { std::unique_ptr<Knob> knob; std::unique_ptr<ParamLink> link; const char* name; bool isHeld = false; juce::Rectangle<int> label; };
+    struct Row
+    {
+        std::unique_ptr<Knob> knob;
+        std::unique_ptr<ParamLink> link;
+        const char* name;
+        bool isHeld = false, isKilled = false;
+        juce::Rectangle<int> label {};
+        int band = -1;                          // 0 is low. The name of an equalizer band is the switch that cuts it
+    };
 
     Source& source;
     std::vector<Row> rows;
@@ -52,6 +63,8 @@ private:
     PressButton headphones;
     bool isMirrored = false, isFaderHeld = false;
     float side = 0.0f;
+    const Row* hoveredKill = nullptr;
+    int pressedKill = -1;
 
     juce::Rectangle<int> numberArea() const     { return getLocalBounds().withHeight (20); }
     juce::Rectangle<int> faderMark() const;

@@ -34,10 +34,12 @@ private:
     const int deck;
     std::array<Bar, numStems> bars;
     std::array<double, numStems> movedAt {};
-    bool isCompact = false, hasStems = false, isDragging = false;
+    bool isCompact = false, hasStems = false, isDragging = false, isSwitched = false;
+    double clock = 0.0, pressedAt = 0.0;
     int hovered = -1, pressed = -1;
     FineDrag drag;
 
     int barAt (juce::Point<int>) const;
+    void mute (bool isDown);
 };
 }

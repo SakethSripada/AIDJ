@@ -21,8 +21,10 @@ TrackTable::~TrackTable()       { scrollBar.removeListener (this); }
 void TrackTable::show (library::Matches m, bool shouldKeepPlace)
 {
     const auto before = current >= 0 && current < (int) matches.items.size() ? matches.items[(std::size_t) current].track->id : 0;
+    if (shouldKeepPlace) keepOrder (m);
     matches = std::move (m);
     current = anchor = -1;
+    dropAt = -1;
 
     std::set<TrackId> kept;
     for (int i = 0; i < (int) matches.items.size(); ++i)
@@ -91,6 +93,19 @@ void TrackTable::frame (double sinceLast)
         scrollBar.setCurrentRangeStart (scroll.value(), juce::dontSendNotification);
         repaint();
     }
+    else if (const double at = scroll.value(), row = std::round (at / size::tableRow) * size::tableRow; at != row && ! scrollBar.isMouseButtonDown())
+    {
+        // A trackpad may stop anywhere. Once it has, the rows settle.
+        if ((sinceScroll += sinceLast) > 0.12) scrollTo (row, motion::time::snap);
+    }
+
+    if (rested.x >= 0 && ! showsWhole && (restedFor += sinceLast) > 0.6)
+    {
+        juce::Rectangle<int> cell;
+        showsWhole = cutText (rested, cell).isNotEmpty();
+        if (showsWhole) repaint();
+        else rested.x = -1;
+    }
 }
 
 void TrackTable::resized()
@@ -106,13 +121,16 @@ void TrackTable::resized()
 void TrackTable::scrollTo (double to, double seconds)
 {
     to = juce::jlimit (0.0, (double) juce::jmax (0, (int) matches.items.size() * size::tableRow - rowsHeight()), to);
+    if (seconds > 0.0) to = std::round (to / size::tableRow) * size::tableRow;
+    sinceScroll = 0.0;
+    rest ({ -1, -1 });
     if (seconds > 0.0) scroll.to (to, seconds); else scroll.jump (to);
     scrollBar.setCurrentRangeStart (scroll.value(), juce::dontSendNotification);
     if (editor != nullptr && scroll.isMoving()) editor.reset();
     repaint();
 }
 
-void TrackTable::scrollBarMoved (juce::ScrollBar*, double start)     { scroll.jump (start); repaint(); }
+void TrackTable::scrollBarMoved (juce::ScrollBar*, double start)     { scroll.jump (start); sinceScroll = 0.0; repaint(); }
 
 void TrackTable::showRow (int row)
 {
@@ -138,7 +156,7 @@ void TrackTable::paint (juce::Graphics& g)
 
     {
         const juce::Graphics::ScopedSaveState saved (g);
-        const auto rows = getLocalBounds().withTrimmedTop (size::tableRow);
+        const auto rows = getLocalBounds().withTrimmedTop (size::tableRow).withHeight (rowsHeight());
         if (g.reduceClipRegion (rows))
         {
             const auto clip = g.getClipBounds();
@@ -149,6 +167,12 @@ void TrackTable::paint (juce::Graphics& g)
     }
 
     paintHeader (g);
+    if (dropAt >= 0)
+    {
+        g.setColour (color::on);
+        g.fillRect (0, juce::jlimit (size::tableRow, size::tableRow + rowsHeight() - 2, rowArea (dropAt).getY() - 1), getWidth() - barWidth, 2);
+    }
+    if (showsWhole) paintWhole (g);
 }
 
 void TrackTable::paintHeader (juce::Graphics& g) const

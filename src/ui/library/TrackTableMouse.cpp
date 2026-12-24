@@ -51,6 +51,7 @@ void TrackTable::selectRow (int row, juce::ModifierKeys mods)
 
     current = row;
     showRow (row);
+    if (marks.preview.track != 0 && marks.preview.track != id && source.previewed().track != 0) source.preview (id, previewFrom);
     repaint();
 }
 
@@ -71,12 +72,14 @@ void TrackTable::selectAll()
 void TrackTable::mouseMove (const juce::MouseEvent& e)
 {
     setHovered (rowAt (e.y));
+    rest (e.getPosition());
     setMouseCursor (edgeAt (e.getPosition()) ? juce::MouseCursor::LeftRightResizeCursor : juce::MouseCursor::NormalCursor);
 }
 
 void TrackTable::mouseDown (const juce::MouseEvent& e)
 {
     held.press();
+    rest ({ -1, -1 });
     editor.reset();
     shouldSelectOnUp = false;
     resizedColumn = e.mods.isPopupMenu() ? std::nullopt : edgeAt (e.getPosition());
@@ -135,26 +138,13 @@ void TrackTable::mouseDrag (const juce::MouseEvent& e)
 
 void TrackTable::beginTrackDrag (const juce::MouseEvent& e)
 {
-    auto* container = juce::DragAndDropContainer::findParentDragContainerFor (this);
-    if (container == nullptr || container->isDragAndDropActive()) return;
     shouldSelectOnUp = false;
     const auto ids = selected();
     const auto track = source.track (ids.front());
     if (track == nullptr) return;
 
-    const auto title = ids.size() == 1 ? cellText (*track, ColumnId::title) : countText ((int) ids.size(), "track", "tracks");
-    const auto tempo = ids.size() == 1 ? cellText (*track, ColumnId::bpm) : juce::String();
-    const int width = juce::jlimit (90, 260, juce::roundToInt (textWidth (title, TextStyle::strong) + textWidth (tempo, TextStyle::body)) + 34);
-    juce::Image picture (juce::Image::ARGB, width * 2, 22 * 2, true);
-    juce::Graphics g (picture);
-    g.addTransform (juce::AffineTransform::scale (2.0f));
-    g.setOpacity (0.9f);
-    fillRounded (g, juce::Rectangle<float> ((float) width, 22.0f), color::row.withAlpha (0.92f), size::radiusControl);
-    g.setColour (color::text);
-    drawText (g, title, TextStyle::strong, juce::Rectangle<int> (width, 22).withTrimmedLeft (8).withTrimmedRight (50));
-    drawText (g, tempo, TextStyle::body, juce::Rectangle<int> (width, 22).withTrimmedRight (8), juce::Justification::centredRight);
-    const juce::Point<int> besidePointer (12, 4);
-    container->startDragging (TrackDrag { ids }.write(), this, juce::ScaledImage (picture, 2.0), true, &besidePointer, &e.source);
+    TrackDrag { ids }.begin (*this, e, ids.size() == 1 ? cellText (*track, ColumnId::title) : countText ((int) ids.size(), "track", "tracks"),
+                             ids.size() == 1 ? cellText (*track, ColumnId::bpm) : juce::String());
 }
 
 void TrackTable::mouseUp (const juce::MouseEvent& e)
@@ -188,65 +178,6 @@ void TrackTable::mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheel
     // Trackpads send many small steps with a run-out of their own; notches of a wheel glide.
     if (wheel.isSmooth) scrollTo (scroll.value() - wheel.deltaY * 480.0, 0.0);
     else                scrollTo (scroll.target() - wheel.deltaY * 12.0 * size::tableRow, motion::time::wheel);
-}
-
-//==============================================================================
-void TrackTable::openHeaderMenu()
-{
-    juce::PopupMenu menu;
-    for (auto& c : allColumns())
-        if (c.id != ColumnId::state && c.id != ColumnId::title)
-            menu.addItem (c.name, true, layout.isShown (c.id), [safe = SafePointer (this), id = c.id]
-            {
-                if (safe == nullptr) return;
-                safe->layout.setShown (id, ! safe->layout.isShown (id));
-                safe->repaint();
-            });
-    menu.showMenuAsync (juce::PopupMenu::Options().withMousePosition().withDeletionCheck (*this));
-}
-
-void TrackTable::openRowMenu (int row, juce::Point<int> at)
-{
-    juce::PopupMenu menu;
-    if (onMenu) onMenu (menu, selected());
-
-    const auto column = columnAt (at.x);
-    const auto id = column && infoFor (column->id).canBeEdited ? column->id : ColumnId::title;
-    menu.addSeparator();
-    menu.addItem ("Edit " + juce::String (infoFor (id).name).toLowerCase(), [safe = SafePointer (this), row, id] { if (safe) safe->rename (row, id); });
-    menu.showMenuAsync (juce::PopupMenu::Options().withMousePosition().withDeletionCheck (*this));
-}
-
-void TrackTable::rename (int row, ColumnId id)
-{
-    const auto place = layout.placeOf (id);
-    if (row < 0 || row >= (int) matches.items.size() || ! place) return;
-    showRow (row);
-    if (scroll.isMoving()) scroll.jump (scroll.target());
-
-    const auto track = matches.items[(std::size_t) row].track;
-    editor = std::make_unique<juce::TextEditor>();
-    editor->setTitle (infoFor (id).name);
-    editor->setFont (fontFor (TextStyle::body));
-    editor->setJustification (juce::Justification::centredLeft);
-    editor->setIndents (5, 0);
-    editor->setText (cellText (*track, id), false);
-    editor->setBounds (rowArea (row).withX (place->left + 2).withWidth (place->width - 4).reduced (0, 1));
-    addAndMakeVisible (*editor);
-    editor->selectAll();
-    editor->grabKeyboardFocus();
-
-    // The editor can't delete itself while it is calling.
-    const auto close = [safe = SafePointer (this), track, id] (bool shouldKeep)
-    {
-        if (safe == nullptr || safe->editor == nullptr) return;
-        const auto text = safe->editor->getText();
-        safe->editor->onReturnKey = safe->editor->onFocusLost = safe->editor->onEscapeKey = nullptr;
-        juce::MessageManager::callAsync ([safe] { if (safe) safe->editor.reset(); });
-        if (shouldKeep && text != cellText (*track, id)) safe->source.updateTrack (withCellText (*track, id, text));
-    };
-    editor->onReturnKey = editor->onFocusLost = [close] { close (true); };
-    editor->onEscapeKey = [close] { close (false); };
 }
 
 Hint TrackTable::hintAt (juce::Point<int> at, juce::ModifierKeys)

@@ -16,12 +16,15 @@ public:
     void setFocused (bool);                     // the deck that the keyboard plays
     std::function<void()> onMenu;               // a click on the title or the tempo
     std::function<void()> onFocus, onSwitch;
+    std::function<void (TrackId)> onShowInfo;   // a double click on the title
     /** Offers the other deck that shares this place, 3 beside 1 and 4 beside 2. */
     void setSwitchable (bool);
 
     void frame();
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
+    void mouseDrag (const juce::MouseEvent&) override;      // the track, to another deck or a crate
+    void mouseDoubleClick (const juce::MouseEvent&) override;
     Hint hintAt (juce::Point<int>, juce::ModifierKeys) override;
 
 private:
@@ -43,5 +46,6 @@ private:
     juce::Rectangle<int> otherArea() const      { return { 0, getHeight() - 19, 22, 17 }; }
     Text read() const;
     juce::Rectangle<int> timeColumn() const, keyColumn() const, tempoColumn() const;
+    bool isOnTitle (juce::Point<int>) const;
 };
 }

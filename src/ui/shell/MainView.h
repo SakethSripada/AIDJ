@@ -3,6 +3,7 @@
 #include "ui/agent/NextPanel.h"
 #include "ui/deck/DeckView.h"
 #include "ui/library/LibraryView.h"
+#include "ui/library/TrackInfo.h"
 #include "ui/mixer/MixerView.h"
 #include "ui/set/SetStrip.h"
 #include "ui/shell/HintBar.h"
@@ -13,7 +14,13 @@
 
 namespace aidj::ui
 {
-/** Everything in the window. It places the zones, hands out frames, and carries out the keys. */
+/** Everything in the window. It places the zones, hands out frames, and carries out the keys.
+
+    For the program around it: give it a Source and a Host, keep it in a window with a native title bar and
+    LookAndFeel from ui/theme, and store saveLook(). Settings and other windows are meant to be made of the same
+    parts: Button, Segmented, SearchField, TextTabs, Knob and Fader from ui/controls, askForText for a name,
+    EmptyState and NoticeBar for what is missing, allShortcuts() for a list of the keys, and HintSource with a
+    HintBar of their own for explanations. Colors and sizes come from Theme.h, text from drawText. */
 class MainView final : public juce::Component, public juce::DragAndDropContainer, private FrameClock::Client
 {
 public:
@@ -21,6 +28,9 @@ public:
     struct Host
     {
         std::function<void()> openSettings, chooseFolder;
+        /** What the program around it has to say under the top bar, asked a few times a second. */
+        struct Notice { juce::String text; std::vector<NoticeBar::Choice> choices; };
+        std::function<std::optional<Notice>()> notice;
         std::function<bool (int keyCode)> isKeyDown = [] (int code) { return juce::KeyPress::isKeyCurrentlyDown (code); };
     };
 
@@ -39,9 +49,24 @@ public:
     /** Where a track can go without disturbing what is heard or planned soon; -1 for nowhere. */
     int freeDeck() const;
     void loadFree (TrackId);
+    /** What a deck would do with a track that is held over it, and does when it is dropped. */
+    DropAnswer dropAnswer (int deck, const juce::var&) const;
+    void drop (int deck, const juce::var&, juce::ModifierKeys);
+    /** The same track at the same place on another deck. */
+    void copyDeck (int from, int to);
+
+    /** Opens the tools for the beat grid of a deck, or closes them and saves. */
+    void editGrid (int deck);
+    /** Changes a track in place of the Next panel. */
+    void showInfo (TrackId);
+
+    /** How somebody has set up the window: heights, decks, waves and columns. As text for the program's settings file;
+        what a text doesn't mention stays as it is. */
+    juce::String saveLook() const;
+    void restoreLook (const juce::String&);
 
     bool perform (const Shortcut&);
-    void say (const juce::String& text)         { hints.say (text); }
+    void say (const juce::String& text, bool isProblem = true)     { hints.say (text, isProblem); }
 
     // For tests and pictures.
     WaveZone& waves()                           { return waveZone; }
@@ -88,6 +113,7 @@ private:
     MixerView mixerView;
     LibraryView libraryView;
     NextPanel nextPanel;
+    TrackInfo trackInfo;
     HintBar hints;
     Edge underWaves, underDecks;
 
@@ -98,7 +124,12 @@ private:
     int focused = 0, heightBefore = 0;
     double slowAt = 0.0, now = 0.0;
     std::array<double, 4> noticeUntil {};
+    std::array<std::string, 4> refusals;        // the last that each deck has said
     std::vector<HeldKey> heldKeys;
+    int gridDeck = -1;                          // the deck whose beat grid is being edited
+    int lastLoadedDeck = -1;                    // to tell a second double click on a track from the first
+    TrackId lastLoaded = 0;
+    double lastLoadAt = -10.0;
 
     void frame (double seconds) override;
     void layOut();
@@ -106,7 +137,12 @@ private:
     void place();
     void chooseLanes();
     void updateNotices();
+    void warnOfForgotten (int deck);
     void wireLibrary();
+    void wireDecks();
+    void gridClosed();
+    bool cancel();
+    juce::String firstToEnd() const;
     void addToSet (const std::vector<TrackId>&, bool isNext);
     void press (int deck, booth::Button, int argument, bool isDown);
     void releaseKeys (const std::function<bool (const HeldKey&)>&);

@@ -91,6 +91,28 @@ void ColumnLayout::update()
     }
 }
 
+juce::String ColumnLayout::save() const
+{
+    // By name, so that a file from another version still means the same.
+    juce::StringArray parts;
+    for (auto& c : allColumns())
+        if (c.id != ColumnId::state) parts.add (juce::String (c.name) + (isShown (c.id) ? "=" : "=-") + juce::String (widths[(std::size_t) c.id]));
+    return parts.joinIntoString (" ");
+}
+
+void ColumnLayout::restore (const juce::String& text)
+{
+    for (auto& part : juce::StringArray::fromTokens (text, " ", ""))
+        for (auto& c : allColumns())
+        {
+            if (c.id == ColumnId::state || part.upToFirstOccurrenceOf ("=", false, false) != c.name) continue;
+            const auto value = part.fromFirstOccurrenceOf ("=", false, false);
+            shown[(std::size_t) c.id] = ! value.startsWithChar ('-') || c.id == ColumnId::title;
+            if (c.width > 0) widths[(std::size_t) c.id] = juce::jlimit (28, 400, value.trimCharactersAtStart ("-").getIntValue());
+        }
+    update();
+}
+
 std::optional<ColumnLayout::Place> ColumnLayout::placeOf (ColumnId id) const
 {
     for (auto& p : current) if (p.id == id) return p;

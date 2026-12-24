@@ -17,7 +17,7 @@ struct ColumnInfo
     int width;                                  // 0: shares what the others leave
     float share = 0.0f;
     bool isRight = false, isShownFirst = false, canBeEdited = false;
-    std::optional<library::SortBy> sort;
+    std::optional<library::SortBy> sort = std::nullopt;
 };
 
 /** In the order in which they stand. */
@@ -38,6 +38,10 @@ public:
     bool isShown (ColumnId id) const            { return shown[(std::size_t) id]; }
     void setShown (ColumnId, bool);
     void resize (ColumnId, int width);          // 0 for the usual width
+
+    /** Which are shown and how wide, as text for a settings file. */
+    juce::String save() const;
+    void restore (const juce::String&);
 
 private:
     int whole = 0;

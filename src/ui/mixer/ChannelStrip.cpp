@@ -24,6 +24,7 @@ namespace
 constexpr int headHeight = 22, labelHeight = 12, meterWidth = 6;
 
 juce::String nameFor (int deck, const char* what)       { return juce::String (what) + ", Deck " + juce::String (deck + 1); }
+booth::Button killOf (int band)                         { return (booth::Button) ((int) booth::Button::killLow + band); }
 float mostOf (int deck, DeckParam p)                    { return engine::infoFor (engine::deckParam (deck, p)).max; }
 }
 
@@ -50,11 +51,14 @@ ChannelStrip::ChannelStrip (Source& s, int d)
                                             [&s, d] { return (double) s.filter (d); }, [&s, d] (double v) { s.setFilter (d, (float) v); });
     });
 
+    for (int band = 0; band < 3; ++band) rows[(std::size_t) (3 - band)].band = band;       // low is the third below the trim
+
     addAndMakeVisible (fader);
     addAndMakeVisible (meter);
     addAndMakeVisible (headphones);
     headphones.setIcon (Icon::headphones);
-    headphones.onPress = [this] { source.press (deck, booth::Button::headphones); };
+    headphones.setHint ("Hear this deck in the headphones. Hold Shift for this one and no other");
+    headphones.onPress = [this] { source.press (deck, booth::Button::headphones, juce::ModifierKeys::getCurrentModifiers().isShiftDown() ? 1 : 0); };
     headphones.onRelease = [this] { source.release (deck, booth::Button::headphones); };
 }
 
@@ -71,6 +75,8 @@ void ChannelStrip::frame (double seconds)
     {
         row.link->frame (seconds);
         if (const bool held = row.link->isHeld(); std::exchange (row.isHeld, held) != held) repaint (row.label);
+        const bool killed = row.band >= 0 && source.deck (deck).isKilled[(std::size_t) row.band];
+        if (std::exchange (row.isKilled, killed) != killed) repaint (row.label);
     }
 
     faderLink.frame (seconds);
@@ -124,7 +130,8 @@ void ChannelStrip::paint (juce::Graphics& g)
     for (auto& row : rows)
     {
         const bool isWide = row.label.getWidth() >= 40;
-        g.setColour (row.isHeld ? color::text : color::text3);
+        if (row.isKilled || (&row == hoveredKill && row.band >= 0)) fillRounded (g, row.label.reduced (isWide ? 4 : 1, 0).toFloat(), row.isKilled ? color::on : color::control, 2.0f);
+        g.setColour (row.isKilled ? color::ink : row.isHeld ? color::text : color::text3);
         drawText (g, row.name, TextStyle::small, row.isHeld ? row.label.withTrimmedLeft (isWide ? 10 : 8) : row.label, juce::Justification::centred);
         if (row.isHeld) drawHoldMark (g, { (float) row.label.getX() + (isWide ? 6.0f : 4.0f), (float) row.label.getCentreY() });
     }
@@ -135,9 +142,28 @@ void ChannelStrip::paint (juce::Graphics& g)
 void ChannelStrip::mouseDown (const juce::MouseEvent& e)
 {
     for (auto& row : rows)
-        if (row.isHeld && row.label.contains (e.getPosition())) return row.link->giveBack();
+        if (row.isHeld && row.label.withWidth (12).contains (e.getPosition())) return row.link->giveBack();
+    for (auto& row : rows)
+        if (row.band >= 0 && row.label.contains (e.getPosition()) && ! e.mods.isPopupMenu())
+        {
+            pressedKill = row.band;
+            return source.press (deck, killOf (pressedKill));
+        }
     if (isFaderHeld && faderMark().contains (e.getPosition())) return faderLink.giveBack();
     if (e.mods.isPopupMenu() || numberArea().contains (e.getPosition())) openMenu();
+}
+
+void ChannelStrip::mouseUp (const juce::MouseEvent&)
+{
+    // The booth turns it back if it was held for long.
+    if (const int band = std::exchange (pressedKill, -1); band >= 0) source.release (deck, killOf (band));
+}
+
+void ChannelStrip::mouseMove (const juce::MouseEvent& e)
+{
+    const Row* now = nullptr;
+    for (auto& row : rows) if (row.band >= 0 && row.label.contains (e.getPosition())) now = &row;
+    if (std::exchange (hoveredKill, now) != now) repaint();
 }
 
 void ChannelStrip::openMenu()
@@ -153,7 +179,9 @@ void ChannelStrip::openMenu()
 Hint ChannelStrip::hintAt (juce::Point<int> p, juce::ModifierKeys)
 {
     for (auto& row : rows)
-        if (row.isHeld && row.label.contains (p)) return { row.knob->spec().name + ", held by you", { { "Click the hand", "Give it back" } } };
+        if (row.isHeld && row.label.withWidth (12).contains (p)) return { row.knob->spec().name + ", held by you", { { "Click the hand", "Give it back" } } };
+    for (auto& row : rows)
+        if (row.band >= 0 && row.label.contains (p)) return { row.knob->spec().name + (row.isKilled ? ", cut" : ""), { { "Click", row.isKilled ? "Bring it back" : "Cut it" }, { "Hold", "Cut for as long" } } };
     if (numberArea().contains (p)) return { "Channel " + juce::String (deck + 1), { { "Click", "Side of the crossfader" } } };
     return { "Channel " + juce::String (deck + 1), {} };
 }

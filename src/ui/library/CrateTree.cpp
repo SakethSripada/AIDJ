@@ -10,7 +10,7 @@ namespace aidj::ui
 {
 using library::Crate;
 
-namespace { constexpr int rowHeight = size::tableRow, indent = 14, top = 6; }
+namespace { constexpr int rowHeight = size::tableRow, indent = 14, top = 6; const juce::String crateMark ("aidj-crate:"); }
 
 CrateTree::CrateTree (Source& s) : source (s)
 {
@@ -64,7 +64,7 @@ void CrateTree::choose (Choice c)
 }
 
 // A gap sets what the user made apart from what is always there.
-juce::Rectangle<int> CrateTree::rowArea (int i) const   { return { 4, top + i * rowHeight + (i > 2 ? 8 : 0) - offset, getWidth() - 8, rowHeight }; }
+juce::Rectangle<int> CrateTree::rowArea (int i) const   { return { 4, top + i * rowHeight + (i > 2 ? 8 : 0) - offset * rowHeight, getWidth() - 8, rowHeight }; }
 
 int CrateTree::rowAt (int y) const
 {
@@ -72,14 +72,22 @@ int CrateTree::rowAt (int y) const
     return -1;
 }
 
-void CrateTree::scrollBy (int pixels)
+void CrateTree::scrollBy (int by)
 {
-    const int whole = top * 2 + 8 + (int) rows.size() * rowHeight;
-    offset = juce::jlimit (0, juce::jmax (0, whole - getHeight()), offset + pixels);
+    const int shown = juce::jmax (1, (getHeight() - top - 8) / rowHeight);
+    offset = juce::jlimit (0, juce::jmax (0, (int) rows.size() - shown), offset + by);
     repaint();
 }
 
-void CrateTree::mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails& wheel)    { editor.reset(); scrollBy (juce::roundToInt (-wheel.deltaY * 240.0f)); }
+void CrateTree::mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails& wheel)
+{
+    editor.reset();
+    // Whole rows, so that none is ever cut in half. Small steps of a trackpad add up.
+    wheelRest -= wheel.deltaY * 10.0f;
+    const int by = (int) wheelRest;
+    wheelRest -= (float) by;
+    scrollBy (by);
+}
 
 void CrateTree::paint (juce::Graphics& g)
 {
@@ -88,9 +96,15 @@ void CrateTree::paint (juce::Graphics& g)
     {
         const auto& row = rows[(std::size_t) i];
         const auto area = rowArea (i);
+        if (area.getY() < 0 || area.getBottom() > getHeight()) continue;
         const bool isChosen = row.choice == choice;
         if (isChosen || hovered == i) fillRounded (g, area.toFloat(), isChosen ? color::row : color::grouped, size::radiusItem);
-        if (dropRow == i) drawSolidRing (g, area.toFloat(), size::radiusItem);
+        if (drop.row == i && drop.place == Drop::Place::inside) drawSolidRing (g, area.toFloat(), size::radiusItem);
+        else if (drop.row == i)
+        {
+            g.setColour (color::on);
+            g.fillRect (area.withTrimmedLeft (8 + row.depth * indent).withY (drop.place == Drop::Place::before ? area.getY() - 1 : area.getBottom() - 1).withHeight (2));
+        }
 
         auto text = area.withTrimmedLeft (8 + row.depth * indent).withTrimmedRight (8);
         if (row.choice.list == List::crate)
@@ -123,9 +137,27 @@ void CrateTree::mouseDown (const juce::MouseEvent& e)
     if (e.mods.isPopupMenu()) return openMenu (i);
     if (i < 0) return;
     const auto row = rows[(std::size_t) i];
-    if (! row.isFolder) return choose (row.choice);
+    // A folder opens when it is let go, because it may be dragged first.
+    if (row.isFolder) pressedFolder = i;
+    else choose (row.choice);
+}
 
-    if (closed.erase (row.choice.crate) == 0) closed.insert (row.choice.crate);
+void CrateTree::mouseDrag (const juce::MouseEvent& e)
+{
+    const int i = rowAt (e.getMouseDownY());
+    if (i < 0 || rows[(std::size_t) i].choice.list != List::crate || e.mods.isPopupMenu() || e.getDistanceFromDragStart() <= size::dragThreshold) return;
+    pressedFolder = -1;
+    auto* container = juce::DragAndDropContainer::findParentDragContainerFor (this);
+    if (container == nullptr || container->isDragAndDropActive()) return;
+    container->startDragging (juce::var (crateMark + juce::String (rows[(std::size_t) i].choice.crate)), this, juce::ScaledImage (createComponentSnapshot (rowArea (i), true, 2.0f), 2.0));
+}
+
+void CrateTree::mouseUp (const juce::MouseEvent&)
+{
+    const int i = std::exchange (pressedFolder, -1);
+    if (i < 0 || i >= (int) rows.size()) return;
+    const auto id = rows[(std::size_t) i].choice.crate;
+    if (closed.erase (id) == 0) closed.insert (id);
     update();
 }
 
@@ -217,7 +249,14 @@ void CrateTree::openMenu (int i)
                     safe->source.updateCrate (changed);
                 }, 320);
             });
-        menu.addItem ("Delete, but keep the tracks", [safe = SafePointer (this), id = crate->id] { if (safe) { safe->source.removeCrate (id); safe->update(); } });
+        menu.addItem ("Delete, but keep the tracks", [safe = SafePointer (this), id = crate->id] 
+        {
+            if (safe == nullptr) return;
+            const auto name = safe->rows[(std::size_t) juce::jmax (0, safe->rowOf ({ List::crate, id }))].name;
+            safe->source.removeCrate (id);
+            safe->update();
+            if (safe->onChanged) safe->onChanged ("Deleted " + name);
+        });
     }
     menu.showMenuAsync (juce::PopupMenu::Options().withMousePosition().withDeletionCheck (*this));
 }
@@ -230,23 +269,100 @@ Hint CrateTree::hintAt (juce::Point<int> p, juce::ModifierKeys)
     if (row.choice.list != List::crate) return { row.name, {} };
     if (row.isFolder) return { row.name, { { "Click", "Open or close" }, { "Right click", "New, rename, delete" } } };
     if (row.isSmart)  return { row.name + ", all tracks that match", { { "Right click", "Change what matches" } } };
-    return { row.name + ", " + countText (row.count, "track", "tracks"), { { "Drop tracks", "Add them" }, { "Double click", "Rename" } } };
+    return { row.name + ", " + countText (row.count, "track", "tracks"), { { "Drop tracks", "Add them" }, { "Drag", "Move" }, { "Double click", "Rename" } } };
 }
 
 //==============================================================================
-bool CrateTree::isInterestedInDragSource (const SourceDetails& d)   { return TrackDrag::read (d.description).has_value(); }
+bool CrateTree::isInterestedInDragSource (const SourceDetails& d)   { return TrackDrag::read (d.description).has_value() || d.description.toString().startsWith (crateMark); }
+
+bool CrateTree::isWithin (library::CrateId id, library::CrateId folder) const
+{
+    for (int steps = 0; id != 0 && steps < 100; ++steps)
+    {
+        if (id == folder) return true;
+        const auto found = std::find_if (crates.begin(), crates.end(), [id] (auto& c) { return c.id == id; });
+        id = found == crates.end() ? 0 : found->parent;
+    }
+    return false;
+}
+
+CrateTree::Drop CrateTree::dropAt (juce::Point<int> at, const juce::var& what) const
+{
+    using Place = Drop::Place;
+    const int i = rowAt (at.y);
+    if (i < 0 || rows[(std::size_t) i].choice.list != List::crate) return {};
+    const auto& row = rows[(std::size_t) i];
+    if (TrackDrag::read (what)) return row.isSmart ? Drop() : Drop { i, Place::inside };
+
+    // The middle of a folder takes a crate in; above and below the middle it goes next to the row.
+    const auto moved = what.toString().fromFirstOccurrenceOf (crateMark, false, false).getLargeIntValue();
+    if (moved == 0 || isWithin (row.choice.crate, moved)) return {};
+    const int y = at.y - rowArea (i).getY();
+    if (row.isFolder && y > rowHeight / 4 && y < rowHeight * 3 / 4) return { i, Place::inside };
+    return { i, y < rowHeight / 2 ? Place::before : Place::after };
+}
 
 void CrateTree::itemDragMove (const SourceDetails& d)
 {
-    int row = rowAt (d.localPosition.y);
-    if (row >= 0 && (rows[(std::size_t) row].choice.list != List::crate || rows[(std::size_t) row].isFolder || rows[(std::size_t) row].isSmart)) row = -1;
-    if (std::exchange (dropRow, row) != row) repaint();
+    if (d.localPosition.y < rowHeight) scrollBy (-1); else if (d.localPosition.y > getHeight() - rowHeight) scrollBy (1);
+    if (const auto now = dropAt (d.localPosition, d.description); ! (std::exchange (drop, now) == now)) repaint();
 }
 
 void CrateTree::itemDropped (const SourceDetails& d)
 {
-    const int row = std::exchange (dropRow, -1);
-    if (const auto drag = TrackDrag::read (d.description); drag && row >= 0) source.addToCrate (rows[(std::size_t) row].choice.crate, drag->tracks);
+    const auto to = dropAt (d.localPosition, d.description);
+    drop = {};
     repaint();
+    if (to.row < 0) return;
+    const auto drag = TrackDrag::read (d.description);
+    if (! drag) return move (d.description.toString().fromFirstOccurrenceOf (crateMark, false, false).getLargeIntValue(), to);
+
+    const auto row = rows[(std::size_t) to.row];
+    if (! row.isFolder)
+    {
+        source.addToCrate (row.choice.crate, drag->tracks);
+        if (onChanged) onChanged ("Added " + countText ((int) drag->tracks.size(), "track", "tracks") + " to " + row.name);
+        return;
+    }
+
+    // Folders hold no tracks, so dropping some on one makes a crate of them.
+    Crate c;
+    c.parent = row.choice.crate;
+    c.name = "New crate";
+    closed.erase (row.choice.crate);
+    source.createCrate (c, [safe = SafePointer (this), tracks = drag->tracks] (library::CrateId id)
+    {
+        if (safe == nullptr) return;
+        safe->source.addToCrate (id, tracks);
+        safe->update();
+        safe->beginNaming (id);
+    });
+}
+
+void CrateTree::move (library::CrateId id, const Drop& to)
+{
+    const auto moved = std::find_if (crates.begin(), crates.end(), [id] (auto& c) { return c.id == id; });
+    const auto* beside = crateOf (rows[(std::size_t) to.row]);
+    if (moved == crates.end() || beside == nullptr) return;
+    const bool isInside = to.place == Drop::Place::inside;
+    const auto parent = isInside ? beside->id : beside->parent;
+
+    std::vector<Crate> siblings;
+    for (auto& c : crates) if (c.parent == parent && c.id != id) siblings.push_back (c);
+    auto place = isInside ? siblings.end() : std::find_if (siblings.begin(), siblings.end(), [&] (auto& c) { return c.id == beside->id; });
+    if (to.place == Drop::Place::after && place != siblings.end()) ++place;
+    siblings.insert (place, *moved);
+
+    for (int i = 0; i < (int) siblings.size(); ++i)
+    {
+        auto& c = siblings[(std::size_t) i];
+        const auto before = std::find_if (crates.begin(), crates.end(), [&c] (auto& x) { return x.id == c.id; });
+        if (before->position == i && before->parent == parent) continue;
+        c.position = i;
+        c.parent = parent;
+        source.updateCrate (c);
+    }
+    if (isInside) closed.erase (parent);
+    update();
 }
 }

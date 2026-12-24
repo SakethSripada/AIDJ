@@ -26,5 +26,9 @@ struct BandColumns
         a raster that is fixed to the track, so that they don't shimmer while the wave moves.
         `stem` picks one stem, -1 the whole. */
     void add (const analysis::Waveform&, int first, int count, double start, double secondsPerPixel, const SoundGains&, int stem = -1);
+
+    /** A whole track in `width` pixels, as loud as it is on average there. Where a pixel holds many beats the peaks
+        are the same everywhere, and every track would look like the next. */
+    void addWhole (const analysis::Waveform&, std::size_t width);
 };
 }

@@ -28,27 +28,61 @@ bool Platter::hitTest (int x, int y)
 
 double Platter::angleOf (juce::Point<float> p) const    { return std::atan2 (p.y - disc().getCentreY(), p.x - disc().getCentreX()); }
 
+Platter::Shown Platter::read() const
+{
+    Shown s;
+    const auto& state = source.snapshot().decks[(std::size_t) deck];
+    const auto& track = source.deck (deck).track;
+    if (track == nullptr) return s;
+
+    const auto* analysis = track->analysis.get();
+    const double length = analysis != nullptr ? analysis->seconds : track->seconds;
+    s.isLoaded = true;
+    s.isPlaying = state.isPlaying;
+    s.isLooping = state.loopBeats > 0.0;
+    s.angle = (float) (std::fmod (state.sourceSeconds / secondsPerTurn, 1.0) * turn);
+    s.progress = length > 0.0 ? (float) juce::jlimit (0.0, 1.0, state.sourceSeconds / length) : 0.0f;
+    if (analysis == nullptr || ! analysis->grid.isValid())
+    {
+        s.place = timeText (state.sourceSeconds);
+        s.next = analysis == nullptr ? "No beats yet" : juce::String();
+        return s;
+    }
+
+    s.place = barText (state.beat);
+    s.beat = (int) (((juce::int64) std::floor (state.beat) % 4 + 4) % 4);
+    if (s.isLooping)
+    {
+        // Of a loop it says where in it the track is, because the bars go round.
+        s.parts = juce::jlimit (1, 16, juce::roundToInt (state.loopBeats));
+        s.beat = juce::jlimit (0, s.parts - 1, (int) std::floor ((state.beat - state.loopStart) / state.loopBeats * s.parts));
+        s.section = "Loop";
+        s.next = beatsText (source.deck (deck).loopPower);
+        return s;
+    }
+
+    const auto& sections = analysis->sections;
+    for (std::size_t i = 0; i < sections.size(); ++i)
+    {
+        const double end = sections[i].end() * 4.0;
+        if (state.beat < sections[i].bar * 4.0 - 0.01 || state.beat >= end - 0.01) continue;
+        const auto nameFor = [] (const Section& x) { const auto n = juce::String (std::string (nameOf (x.kind))); return n.substring (0, 1).toUpperCase() + n.substring (1); };
+        const int bars = (int) std::ceil ((end - state.beat) / 4.0 - 0.001);
+        s.section = nameFor (sections[i]);
+        s.next = (i + 1 < sections.size() ? nameFor (sections[i + 1]) : juce::String ("End")) + " in " + juce::String (bars);
+        s.isNear = bars <= 4 && state.isPlaying;
+    }
+    return s;
+}
+
 void Platter::frame (double sinceLast)
 {
-    const auto& state = source.snapshot().decks[(std::size_t) deck];
-    const auto& status = source.deck (deck);
-
     if (isScratching) source.scratch (deck, (float) (std::exchange (turned, 0.0) / turn * secondsPerTurn / juce::jmax (0.004, sinceLast)));
-
-    const bool loaded = status.track != nullptr;
-    const double length = loaded ? (status.track->analysis != nullptr ? status.track->analysis->seconds : status.track->seconds) : 0.0;
-    const auto a = (float) (std::fmod (state.sourceSeconds / secondsPerTurn, 1.0) * turn);
-    const auto p = length > 0.0 ? (float) juce::jlimit (0.0, 1.0, state.sourceSeconds / length) : 0.0f;
-    const auto text = loaded ? barText (state.beat) : juce::String();
-    const auto label = ! loaded ? juce::String() : state.isPlaying ? juce::String (state.loopBeats > 0.0 ? "Loop" : "Bar") : juce::String ("Cued");
-    if (a == angle && p == progress && text == place && label == below && loaded == isLoaded) return;
-
-    angle = a;
-    progress = p;
-    place = text;
-    below = label;
-    isLoaded = loaded;
-    repaint();
+    if (auto now = read(); now != shown)
+    {
+        shown = std::move (now);
+        repaint();
+    }
 }
 
 void Platter::paint (juce::Graphics& g)
@@ -57,36 +91,54 @@ void Platter::paint (juce::Graphics& g)
     const auto area = grid.snapped (disc());
     const auto center = area.getCentre();
     const float radius = area.getWidth() / 2.0f;
-
-    drawCached (g, grid, ImageCache::Kind::platter, area, { isLoaded }, [&] (juce::Graphics& to, juce::Rectangle<float> r)
+    const auto strokeArc = [] (juce::Graphics& to, juce::Point<float> middle, float r, float from, float until, float width)
     {
-        to.setColour (isLoaded ? color::deep : color::canvas);
+        static thread_local juce::Path path;
+        path.clear();
+        path.addCentredArc (middle.x, middle.y, r, r, 0.0f, from, until, true);
+        to.strokePath (path, juce::PathStrokeType (width));
+    };
+
+    // Disc and beats look the same for a whole beat, so they are kept as a picture.
+    const juce::uint32 states = (shown.isLoaded ? 1u : 0u) | (shown.isPlaying ? 2u : 0u) | (shown.isLooping ? 4u : 0u);
+    drawCached (g, grid, ImageCache::Kind::platter, area, { states, (juce::uint32) (shown.beat + 1), (juce::uint32) shown.parts }, [&] (juce::Graphics& to, juce::Rectangle<float> r)
+    {
+        to.setColour (shown.isLoaded ? color::deep : color::canvas);
         to.fillEllipse (r);
         to.setColour (color::outline);
         to.drawEllipse (r.reduced (1.25f), 1.5f);
+        if (shown.beat < 0) return;
+
+        const float whole = juce::MathConstants<float>::twoPi, part = whole / (float) shown.parts, gap = shown.parts > 1 ? 0.10f : 0.0f;
+        for (int i = 0; i < shown.parts; ++i)
+        {
+            to.setColour (i > shown.beat ? color::raised : i == shown.beat && shown.isPlaying ? color::on : color::outlineHover);
+            strokeArc (to, r.getCentre(), r.getWidth() * 0.345f, part * (float) i + gap / 2.0f, part * (float) (i + 1) - gap / 2.0f, 4.0f);
+        }
     });
+    if (! shown.isLoaded) return;
 
-    if (! isLoaded) return;
-
-    static thread_local juce::Path path;
-    if (progress > 0.001f)
+    if (shown.progress > 0.001f)
     {
-        path.clear();
-        path.addCentredArc (center.x, center.y, radius - 1.75f, radius - 1.75f, 0.0f, 0.0f, progress * juce::MathConstants<float>::twoPi, true);
         g.setColour (color::deck[(std::size_t) deck]);
-        g.strokePath (path, juce::PathStrokeType (2.5f));
+        strokeArc (g, center, radius - 1.75f, 0.0f, shown.progress * juce::MathConstants<float>::twoPi, 2.5f);
     }
 
+    static thread_local juce::Path path;
     path.clear();
-    path.startNewSubPath (center.getPointOnCircumference (radius * 0.66f, angle));
-    path.lineTo (center.getPointOnCircumference (radius - 7.0f, angle));
+    path.startNewSubPath (center.getPointOnCircumference (radius * 0.77f, shown.angle));
+    path.lineTo (center.getPointOnCircumference (radius - 6.0f, shown.angle));
     g.setColour (color::text);
-    g.strokePath (path, juce::PathStrokeType (2.5f));
+    g.strokePath (path, juce::PathStrokeType (3.0f));
 
-    const auto middle = juce::Rectangle<int> (getWidth(), 20).withCentre ({ getWidth() / 2, getHeight() / 2 - 4 });
-    drawText (g, place, TextStyle::title, middle, juce::Justification::centred);
+    const int width = juce::roundToInt (radius * 1.22f);
+    const auto middle = juce::Rectangle<int> (width, 20).withCentre ({ getWidth() / 2, getHeight() / 2 });
+    g.setColour (color::text);
+    drawText (g, shown.place, TextStyle::title, middle, juce::Justification::centred);
     g.setColour (color::text3);
-    drawText (g, below, TextStyle::small, middle.translated (0, 16), juce::Justification::centred);
+    drawText (g, shown.section, TextStyle::small, middle.translated (0, -15).reduced (6, 2), juce::Justification::centred);
+    g.setColour (shown.isNear ? color::text : color::text3);
+    drawText (g, shown.next, shown.isNear ? TextStyle::smallStrong : TextStyle::small, middle.translated (0, 15).reduced (4, 2), juce::Justification::centred);
 }
 
 void Platter::mouseDown (const juce::MouseEvent& e)
@@ -123,8 +175,8 @@ void Platter::mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDet
 
 Hint Platter::hintAt (juce::Point<int>, juce::ModifierKeys)
 {
-    if (! isLoaded) return { "Platter", {} };
+    if (! shown.isLoaded) return { "Platter", {} };
     if (! source.snapshot().decks[(std::size_t) deck].isPlaying) return { "Platter", { { "Turn", "Move the track" }, { "Wheel", "Finely" } } };
-    return { "Platter", { { "Turn the rim", "Nudge" }, { "Turn the middle", "Scratch" }, { "Wheel", "Nudge" } } };
+    return { "Platter, " + shown.section.toLowerCase() + ", " + shown.next.toLowerCase() + (shown.isLooping ? juce::String() : juce::String (" bars")), { { "Turn the rim", "Nudge" }, { "Turn the middle", "Scratch" }, { "Wheel", "Nudge" } } };
 }
 }
