@@ -5,7 +5,6 @@
 #include "library/Library.h"
 #include <algorithm>
 #include <cctype>
-#include <cmath>
 #include <fstream>
 #include <iterator>
 
@@ -36,12 +35,6 @@ std::string findFile (const std::string& line, const fs::path& folder)
 }
 
 std::string withoutMark (std::string text)      { return text.starts_with ("\xef\xbb\xbf") ? text.substr (3) : text; }
-
-std::string onOneLine (std::string text)
-{
-    for (auto& c : text) if ((unsigned char) c < 0x20) c = ' ';
-    return text;
-}
 }
 
 ImportReport importPlaylist (Library& library, const std::string& file)
@@ -86,20 +79,5 @@ ImportReport importPlaylist (Library& library, const std::string& file)
 
     if (collection.tracks.empty()) return { 0, 0, 0, 0, { quoteText (file) + " has no tracks in it." } };
     return library.merge (collection);
-}
-
-Status exportPlaylist (const Library& library, CrateId crate, const std::string& file)
-{
-    const auto all = library.crates();
-    if (std::none_of (all.begin(), all.end(), [&] (auto& c) { return c.id == crate; })) return Error { "There is no crate c" + std::to_string (crate) + "." };
-
-    std::ofstream stream (toPath (file), std::ios::binary | std::ios::trunc);
-    stream << "#EXTM3U\n";
-    for (auto& track : library.tracksIn (crate))
-        stream << "#EXTINF:" << std::lround (track->seconds) << ',' << onOneLine (track->artist.empty() ? track->title : track->artist + " - " + track->title)
-               << '\n' << track->path << '\n';
-    stream.flush();
-    if (! stream) return Error { quoteText (file) + " can't be written." };
-    return Ok();
 }
 }

@@ -135,6 +135,11 @@ Result<Collection> readSeratoSqlite (const std::string& file)
     }
     catch (const std::exception& e)
     {
+        if (! result.tracks.empty())
+        {
+            result.problems.push_back ("The database of Serato is damaged. What could be read of it was.");
+            return result;
+        }
         return Error { quoteText (file) + " can't be read: " + e.what() };
     }
 

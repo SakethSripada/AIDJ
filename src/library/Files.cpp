@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
+#include <unordered_set>
 
 namespace aidj::library
 {
@@ -45,6 +46,10 @@ void collect (const std::filesystem::path& folder, std::vector<std::string>& fil
 
 std::filesystem::path toPath (std::string_view utf8)
 {
+   #if defined (_WIN32)
+    // The standard library throws for bytes that aren't UTF-8, which damaged playlists have.
+    if (! isUtf8 (utf8)) return toPath (fromLatin1 (utf8));
+   #endif
     return std::filesystem::path (std::u8string (utf8.begin(), utf8.end()));
 }
 
@@ -56,6 +61,8 @@ std::string fromPath (const std::filesystem::path& path)
 
 bool fileExists (const std::string& path)
 {
+    // The system would stop at a zero and look for the file before it.
+    if (path.find ('\0') != std::string::npos) return false;
     std::error_code problem;
     return std::filesystem::is_regular_file (toPath (path), problem);
 }
@@ -93,7 +100,16 @@ std::vector<std::string> audioFilesIn (const std::vector<std::string>& paths)
         else                                                files.push_back (fromPath (path));
     }
 
+    // A folder and a file in it can both have been chosen.
+    std::unordered_set<std::string> seen;
+    std::erase_if (files, [&] (auto& file) { return ! seen.insert (pathKey (file)).second; });
     return files;
+}
+
+bool isInFolder (std::string_view path, std::string_view folder)
+{
+    while (folder.ends_with ('/') || folder.ends_with ('\\')) folder.remove_suffix (1);
+    return pathKey (path).starts_with (pathKey (folder) + "/");
 }
 
 std::string pathKey (std::string_view path)

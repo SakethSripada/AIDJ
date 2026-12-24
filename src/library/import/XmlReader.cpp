@@ -1,6 +1,7 @@
 #include "XmlReader.h"
 #include "base/Text.h"
 #include "library/Files.h"
+#include <algorithm>
 #include <cmath>
 #include <expat.h>
 #include <fstream>
@@ -38,12 +39,35 @@ std::size_t clean (char* text, std::size_t size, bool isLast)
     return size;
 }
 
+/** Some standard libraries also take the b of "128bpm" for a digit, and then give up. */
+std::string_view numberAtStart (std::string_view text)
+{
+    std::size_t at = 0;
+    const auto digits = [&] { const auto start = at; while (at < text.size() && text[at] >= '0' && text[at] <= '9') ++at; return at > start; };
+    const auto oneOf = [&] (std::string_view allowed)
+    {
+        if (at >= text.size() || allowed.find (text[at]) == std::string_view::npos) return false;
+        ++at;
+        return true;
+    };
+
+    while (oneOf (" ")) {}
+    oneOf ("+-");
+    digits();
+    oneOf (".");
+    digits();
+    const auto end = at;
+    if (! oneOf ("eE")) return text.substr (0, end);
+    oneOf ("+-");
+    return text.substr (0, digits() ? at : end);
+}
+
 struct Context { XmlHandler& handler; };
 }
 
 double toReal (std::string_view text, double otherwise)
 {
-    std::istringstream stream { std::string (text) };
+    std::istringstream stream { std::string (numberAtStart (text)) };
     stream.imbue (std::locale::classic());
     double value = 0;
     return stream >> value && std::isfinite (value) ? value : otherwise;

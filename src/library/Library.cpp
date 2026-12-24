@@ -3,6 +3,7 @@
 #include "Files.h"
 #include "Schema.h"
 #include "base/Text.h"
+#include <algorithm>
 #include <chrono>
 #include <sqlite3.h>
 #include <tuple>
@@ -105,13 +106,13 @@ Status Library::Impl::commit (Batch batch, Change* undo)
         const auto noteTrack = [&] (TrackId id, TrackRef after)
         {
             const auto* old = catalog.find (id);
-            auto& step = undo->tracks.try_emplace (id, Change::Step<TrackRef> { old != nullptr ? old->track : nullptr, nullptr }).first->second;
+            auto& step = undo->tracks.try_emplace (id, old != nullptr ? Change::TrackStep { old->track, nullptr, old->cuesAreAligned } : Change::TrackStep {}).first->second;
             step.after = std::move (after);
         };
         const auto noteCrate = [&] (CrateId id, std::optional<CrateEntry> after)
         {
             const auto old = catalog.crates.find (id);
-            auto& step = undo->crates.try_emplace (id, Change::Step<std::optional<CrateEntry>> {}).first->second;
+            auto& step = undo->crates.try_emplace (id).first->second;
             if (! step.before && ! step.after && old != catalog.crates.end()) step.before = old->second;
             step.after = std::move (after);
         };
@@ -178,7 +179,7 @@ std::optional<std::string> Library::undo()
             const auto* now = impl->catalog.find (id);
             changed.push_back (id);
             if (step.before == nullptr)                     { if (now != nullptr) batch.removedTracks.push_back (id); }
-            else if (now == nullptr || step.after == nullptr) batch.tracks.push_back (Entry (step.before, true));
+            else if (now == nullptr || step.after == nullptr) batch.tracks.push_back (Entry (step.before, step.cuesWereAligned));
             else                                            batch.tracks.push_back (Entry (withoutStep (*now->track, *step.before, *step.after), now->cuesAreAligned));
         }
 
@@ -231,25 +232,41 @@ std::vector<Played> Library::history (int limit) const
 void Library::Impl::notify (const std::vector<TrackId>& ids)
 {
     // Called without the lock, so that a listener can remove itself. Many changes go out as "a lot".
-    std::map<int, Listener> now;
+    std::unique_lock lock (listenerLock);
+    const auto now = listeners;
+    const auto thread = std::this_thread::get_id();
+
+    for (auto& [number, listening] : now)
     {
-        const std::scoped_lock lock (listenerLock);
-        now = listeners;
+        if (listening->isRemoved) continue;
+        listening->callers.push_back (thread);
+        lock.unlock();
+        listening->call (ids.size() <= 1000 ? ids : std::vector<TrackId>());
+        lock.lock();
+        listening->callers.erase (std::find (listening->callers.begin(), listening->callers.end(), thread));
+        callEnded.notify_all();
     }
-    for (auto& [number, listener] : now) listener (ids.size() <= 1000 ? ids : std::vector<TrackId>());
 }
 
 int Library::addListener (Listener listener)
 {
     const std::scoped_lock lock (impl->listenerLock);
-    impl->listeners[impl->nextListener] = std::move (listener);
+    impl->listeners[impl->nextListener] = std::make_shared<Impl::Listening> (Impl::Listening { std::move (listener), {}, false });
     return impl->nextListener++;
 }
 
 void Library::removeListener (int number)
 {
-    const std::scoped_lock lock (impl->listenerLock);
-    impl->listeners.erase (number);
+    std::unique_lock lock (impl->listenerLock);
+    const auto found = impl->listeners.find (number);
+    if (found == impl->listeners.end()) return;
+    const auto listening = found->second;
+    listening->isRemoved = true;
+    impl->listeners.erase (found);
+
+    // Whoever removes a listener destroys next what it refers to. A listener that removes itself can't wait for itself.
+    const auto self = std::this_thread::get_id();
+    impl->callEnded.wait (lock, [&] { return std::all_of (listening->callers.begin(), listening->callers.end(), [&] (auto id) { return id == self; }); });
 }
 
 void Library::setTagReader (TagReader reader)

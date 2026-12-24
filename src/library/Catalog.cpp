@@ -52,6 +52,12 @@ void Catalog::reserve (std::size_t size)
     paths.reserve (size);
 }
 
+/** Unless another track has taken the path over already, when several move at once. */
+void Catalog::forgetPath (const Track& track)
+{
+    if (const auto found = paths.find (pathKey (track.path)); found != paths.end() && found->second == track.id) paths.erase (found);
+}
+
 void Catalog::put (Entry entry)
 {
     const auto id = entry.track->id;
@@ -61,7 +67,7 @@ void Catalog::put (Entry entry)
         auto& old = all[found->second];
         if (old.track->path != entry.track->path)
         {
-            paths.erase (pathKey (old.track->path));
+            forgetPath (*old.track);
             paths[pathKey (entry.track->path)] = id;
         }
         if (old.text != entry.text) alphabets.fill (nullptr);
@@ -81,7 +87,7 @@ void Catalog::remove (TrackId id)
     if (found == places.end()) return;
 
     const auto place = found->second;
-    paths.erase (pathKey (all[place].track->path));
+    forgetPath (*all[place].track);
     places.erase (found);
 
     if (place + 1 != all.size())

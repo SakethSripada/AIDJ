@@ -1,5 +1,6 @@
 #include "CueAlignment.h"
 #include "Files.h"
+#include "Folding.h"
 #include "LibraryImpl.h"
 #include "analysis/Analyzer.h"
 #include "base/Text.h"
@@ -14,6 +15,7 @@ namespace
 /** Between two of these others can change the library. */
 constexpr std::size_t tracksAtOnce = 200;
 constexpr std::size_t mostProblems = 100;
+constexpr std::size_t deepestFolder = 50;       // of imported crates; only a damaged file has more
 
 void addProblem (ImportReport& report, std::string text)
 {
@@ -26,6 +28,7 @@ void nameAfterFile (Track& t)
 {
     if (! t.title.empty()) return;
     t.title = fileStem (t.path);
+    if (! isUtf8 (t.title)) t.title = fromLatin1 (t.title);
     if (! t.artist.empty()) return;
     if (const auto dash = t.title.find (" - "); dash != std::string::npos && dash > 0)
     {
@@ -37,6 +40,18 @@ void nameAfterFile (Track& t)
 void fillIn (std::string& known, const std::string& given)      { if (known.empty()) known = given; }
 void fillIn (int& known, int given)                             { if (known == 0) known = given; }
 void fillIn (double& known, double given)                       { if (known == 0) known = given; }
+
+/** Numbers from damaged files. Anything can be in there, and it would be in the way of sorting and drawing. */
+Track withPlausibleNumbers (Track t)
+{
+    constexpr double longest = 7 * 86400;
+    const auto isTime = [&] (double seconds) { return seconds >= 0 && seconds <= longest; };       // false for NaN
+    if (! isTime (t.seconds))                   t.seconds = 0;
+    if (! (t.fileBpm > 0 && t.fileBpm < 1000))  t.fileBpm = 0;
+    if (t.addedAt < 0 || t.addedAt > secondsNow() + 86400) t.addedAt = 0;
+    std::erase_if (t.cues, [&] (auto& c) { return ! isTime (c.seconds) || ! isTime (c.loopSeconds); });
+    return t;
+}
 
 /** What is known here stays: a person may have corrected it since the other library was last used. */
 bool fillIn (Track& known, const Track& given)
@@ -89,33 +104,54 @@ std::optional<Entry> withMore (const Entry& known, Track given, bool isThere)
     return Entry (std::move (track), areAligned);
 }
 
-/** Finds a file again that has been moved: the same name and length. Only sure if there is one of them. */
+/** How many folders two paths have in common, counted from the file upward. */
+int commonFolders (std::string_view a, std::string_view b)
+{
+    int count = 0;
+    for (;; ++count)
+    {
+        const auto left = a.find_last_of ("/\\"), right = b.find_last_of ("/\\");
+        if (left == std::string_view::npos || right == std::string_view::npos) return count;
+        a = a.substr (0, left);
+        b = b.substr (0, right);
+        if (pathKey (fileName (a)) != pathKey (fileName (b))) return count;
+    }
+}
+
+/** Finds a file again that has been moved: the same name and length. Of several, it is the one whose folders have
+    the most in common, and none if that isn't clear. Call with the library locked for writing. */
 class ByName
 {
 public:
-    explicit ByName (const Catalog& catalog)
+    explicit ByName (const Catalog& c) : catalog (c)
     {
         known.reserve (catalog.entries().size());
-        for (auto& e : catalog.entries()) known.emplace (pathKey (fileName (e.track->path)), e.track);
+        for (auto& e : catalog.entries()) known.emplace (pathKey (fileName (e.track->path)), e.track->id);
     }
 
     /** With `onlyLost`, among the tracks whose files aren't where they were. */
     TrackId find (const Track& wanted, bool onlyLost) const
     {
-        TrackId found = 0;
+        TrackId best = 0;
+        int most = -1;
         const auto [first, last] = known.equal_range (pathKey (fileName (wanted.path)));
         for (auto it = first; it != last; ++it)
         {
-            const auto& t = *it->second;
-            if (std::abs (t.seconds - wanted.seconds) > 1.5 || (onlyLost && ! t.isMissing && fileExists (t.path))) continue;
-            if (found != 0) return 0;
-            found = t.id;
+            const auto* entry = catalog.find (it->second);      // as it is now, because it may have been found already
+            if (entry == nullptr || std::abs (entry->track->seconds - wanted.seconds) > 1.5) continue;
+            const auto& t = *entry->track;
+            if (onlyLost && ! t.isMissing && fileExists (t.path)) continue;
+
+            const auto common = commonFolders (t.path, wanted.path);
+            if (common == most) best = 0;
+            if (common > most) { best = t.id; most = common; }
         }
-        return found;
+        return best;
     }
 
 private:
-    std::unordered_multimap<std::string, TrackRef> known;
+    const Catalog& catalog;
+    std::unordered_multimap<std::string, TrackId> known;
 };
 }
 
@@ -247,7 +283,7 @@ ImportReport Library::merge (const Collection& collection, const std::function<b
 
         for (auto i = start; i < end; ++i)
         {
-            const auto& given = collection.tracks[i];
+            const auto given = withPlausibleNumbers (collection.tracks[i]);
             const auto* known = impl->catalog.findPath (given.path);
             if (known == nullptr && ! isThere[i])
             {
@@ -340,6 +376,7 @@ int Library::Impl::mergeLists (const Collection& collection, const std::vector<T
         CrateId parent = 0;
         auto folders = list.folders;
         if (! collection.source.empty()) folders.insert (folders.begin(), collection.source);
+        if (folders.size() > deepestFolder) folders.resize (deepestFolder);
         for (auto& folder : folders) parent = findOrMake (parent, folder, Crate::Kind::folder);
 
         const auto id = findOrMake (parent, list.name, Crate::Kind::crate);

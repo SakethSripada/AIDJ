@@ -1,6 +1,7 @@
 #include "LibraryTestTools.h"
 #include "library/Backups.h"
 #include "library/Codec.h"
+#include "library/Schema.h"
 #include <SQLiteCpp/SQLiteCpp.h>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include <thread>
@@ -70,6 +71,8 @@ TEST_CASE ("Files are added once, with what their tags say")
     CHECK (a->addedAt > 1'700'000'000);
 
     CHECK (library->add ({ folder / "music" }).added == 0);
+    CHECK (library->add ({ folder.write ("new/c.wav"), folder / "new" }).added == 1);
+    library->undo();
     CHECK (library->size() == 2);
 }
 
@@ -302,6 +305,12 @@ TEST_CASE ("A locked grid stays when a track is analyzed again")
     CHECK_FALSE (library->setAnalysis (id, analysisWith (121, "8A", 5)));
     CHECK_FALSE (library->setGrid (id, BeatGrid::steady (0.4, 120)));
 
+    t.gridIsLocked = false;
+    REQUIRE (library->update (t));
+    CHECK_FALSE (library->setGrid (id, BeatGrid::fromAnchors ({ { 0, 0 }, { 1e18, 1 } })));
+    t.gridIsLocked = true;
+    REQUIRE (library->update (t));
+
     auto nearly = analysisWith (120, "9A", 8);
     nearly->grid = BeatGrid::steady (0.3105, 120);
     REQUIRE (library->setAnalysis (id, nearly));
@@ -353,6 +362,58 @@ TEST_CASE ("Listeners hear about changes and can use the library")
     library->removeListener (number);
     library->notePlayed ({ id, 5, 1, "" });
     CHECK (heard.empty());
+}
+
+TEST_CASE ("A listener that was removed isn't called any more, whatever other threads do")
+{
+    TemporaryFolder folder;
+    auto library = openLibrary (folder / "library.db");
+    const auto id = put (*library, { track ("A", "One") })[0];
+    std::atomic<bool> isDone { false };
+    std::atomic<int> numWrong { 0 };
+    std::thread player ([&] { for (int i = 1; ! isDone; ++i) library->notePlayed ({ id, i, 1, "" }); });
+
+    for (int i = 0; i < 300; ++i)
+    {
+        std::atomic<bool> isAlive { true };
+        const auto number = library->addListener ([&] (auto&) { std::this_thread::yield(); if (! isAlive) ++numWrong; });
+        std::this_thread::yield();
+        library->removeListener (number);
+        isAlive = false;
+    }
+    isDone = true;
+    player.join();
+    CHECK (numWrong == 0);
+
+    // One that removes itself doesn't wait for itself.
+    int calls = 0, number = 0;
+    number = library->addListener ([&] (auto&) { ++calls; library->removeListener (number); });
+    library->notePlayed ({ id, 1, 1, "" });
+    library->notePlayed ({ id, 1, 1, "" });
+    CHECK (calls == 1);
+}
+
+TEST_CASE ("A file from an older version is brought up to date, with a copy of how it was")
+{
+    TemporaryFolder folder;
+    const auto file = folder / "library.db";
+    {
+        auto old = connect (file);
+        migrate (old, 1);
+        old.exec ("INSERT INTO tracks VALUES (7, '/a.wav', 'Rooms', 'Mira Voss', '', '', '', '', 0, 0, 0, '', 0, 0, '', NULL, NULL, 0, 0, 0, 0, 0, 0, 1);"
+                  "INSERT INTO plays VALUES (1, 7, 100, 60, 'Friday'), (2, 8, 200, 60, 'Friday')");
+    }
+
+    auto library = openLibrary (file);
+    const auto history = library->history();
+    REQUIRE (history.size() == 2);
+    CHECK (history[1].artist == "Mira Voss");
+    CHECK (history[1].title == "Rooms");
+    CHECK (history[0].title.empty());
+
+    auto numCopies = 0;
+    for (auto& copy : std::filesystem::directory_iterator (folder.path / "Backups")) if (fromPath (copy.path()).find ("version 1") != std::string::npos) ++numCopies;
+    CHECK (numCopies == 1);
 }
 
 TEST_CASE ("Damaged, foreign and newer files are refused in words")

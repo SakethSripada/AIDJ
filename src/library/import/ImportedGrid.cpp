@@ -26,9 +26,15 @@ BeatGrid gridFromMarks (std::vector<BeatGrid::Anchor> marks, int beatsPerBar)
 
     auto grid = BeatGrid::fromAnchors (std::move (needed));
     grid.beatsPerBar = beatsPerBar;
-    if (! grid.isValid()) return {};
+    if (! hasPlausibleTempo (grid)) return {};
 
     const auto barsBefore = std::ceil (grid.beatAt (0) / beatsPerBar - 1e-3);
     return barsBefore == 0 ? grid : grid.withDownbeatMoved ((int) barsBefore * beatsPerBar);
+}
+
+bool hasPlausibleTempo (const BeatGrid& grid)
+{
+    const auto points = grid.points().first (grid.points().size() - 1);
+    return grid.isValid() && std::all_of (points.begin(), points.end(), [&] (auto& p) { const auto bpm = grid.bpmAt (p.beat); return bpm >= 10 && bpm <= 1500; });
 }
 }

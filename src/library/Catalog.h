@@ -55,6 +55,8 @@ public:
     std::shared_ptr<const std::vector<std::uint32_t>> alphabet (Field) const;
 
 private:
+    void forgetPath (const Track&);
+
     std::vector<Entry> all;
     std::unordered_map<TrackId, std::uint32_t> places;
     std::unordered_map<std::string, TrackId> paths;

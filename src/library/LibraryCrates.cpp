@@ -74,13 +74,14 @@ Status Library::Impl::editCrate (CrateId id, const std::string& what, const std:
 std::vector<Crate> Library::crates() const
 {
     const std::shared_lock lock (impl->reading);
-    const auto now = secondsNow();
+    // Each with a lookup of its own, so that rules in a circle count the same as when the crate is opened.
+    const auto placesOf = [&, now = secondsNow()] (CrateId id) { Impl::Lookup lookup { now, {} }; return impl->placesIn (id, lookup); };
     std::vector<Crate> result;
 
     for (auto& [id, entry] : impl->catalog.crates)
     {
         result.push_back (entry.crate);
-        result.back().trackCount = entry.crate.kind == Crate::Kind::crate ? (int) entry.tracks.size() : (int) impl->placesIn (id, now).size();
+        result.back().trackCount = entry.crate.kind == Crate::Kind::crate ? (int) entry.tracks.size() : (int) placesOf (id).size();
     }
 
     std::stable_sort (result.begin(), result.end(), [] (auto& a, auto& b)
@@ -92,7 +93,8 @@ std::vector<TrackRef> Library::tracksIn (CrateId id) const
 {
     const std::shared_lock lock (impl->reading);
     std::vector<TrackRef> result;
-    for (const auto place : impl->placesIn (id, secondsNow())) result.push_back (impl->catalog.entries()[place].track);
+    Impl::Lookup lookup { secondsNow(), {} };
+    for (const auto place : impl->placesIn (id, lookup)) result.push_back (impl->catalog.entries()[place].track);
     return result;
 }
 

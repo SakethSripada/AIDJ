@@ -217,6 +217,24 @@ TEST_CASE ("Smart crates follow their rule, and rules can refer to crates")
     CHECK (library.tracksIn (a).empty());
 }
 
+TEST_CASE ("Rules that refer to each other in a circle end quickly")
+{
+    TemporaryFolder folder;
+    auto library = openLibrary (folder / "library.db");
+    std::vector<Track> tracks;
+    for (int i = 0; i < 1000; ++i) tracks.push_back (track ("A", std::to_string (i)));
+    put (*library, tracks);
+
+    std::string all;
+    for (int i = 0; i < 12; ++i) all += "-crate=c" + std::to_string (i) + " ";
+    std::vector<CrateId> crates;
+    for (int i = 0; i < 12; ++i) crates.push_back (*library->createCrate ({ 0, 0, Crate::Kind::smart, "c" + std::to_string (i), all, 0, 0 }));
+
+    // Without a memory of what is known already, this would take 12 to the power of 12 looks.
+    const auto first = library->tracksIn (crates[0]).size();
+    CHECK (library->crates()[0].trackCount == (int) first);
+}
+
 TEST_CASE ("Text is compared without case, accents and apostrophes")
 {
     CHECK (folded ("\xc3\x84\xc3\x96 Stra\xc3\x9f""e") == "ao strasse");

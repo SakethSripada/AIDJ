@@ -55,6 +55,7 @@ struct Played
     std::int64_t at = 0;                        // Unix seconds
     double secondsHeard = 0;
     std::string set;                            // the name of the set, usually its date
+    std::string artist, title;                  // as they were then; filled in by the library, and kept when the track is removed
 };
 
 struct ImportReport { int added = 0, updated = 0, missing = 0, crates = 0; std::vector<std::string> problems; };
@@ -104,6 +105,10 @@ public:
     int relocateFolder (const std::string& oldPrefix, const std::string& newPrefix);
     /** Looks which files are still there, and marks the tracks. Slow on network drives. Returns how many are missing. */
     int findMissing (const std::function<bool (double)>& keepGoing = {});
+    /** Brings the library up to date with a folder: adds new files, finds those again that were moved within it or
+        into it, and marks those that are gone. Quick if little has changed. `missing` counts the folder's tracks
+        without a file. */
+    ImportReport rescan (const std::string& folder, const std::function<bool (double)>& keepGoing = {});
 
     std::vector<Crate> crates() const;
     std::vector<TrackRef> tracksIn (CrateId) const;
@@ -115,7 +120,7 @@ public:
     Status moveInCrate (CrateId, const std::vector<int>& positions, int to);
 
     void notePlayed (const Played&);
-    std::vector<Played> history (int limit = 1000) const;
+    std::vector<Played> history (int limit = 1000) const;       // the latest first; limit 0: all
 
     /** Undoes the last change that a person made to tracks or crates. */
     std::optional<std::string> undo();
@@ -123,7 +128,7 @@ public:
     /** Called on the thread that made the change, after it. Ids are empty if a lot has changed. */
     using Listener = std::function<void (const std::vector<TrackId>&)>;
     int addListener (Listener);
-    void removeListener (int);
+    void removeListener (int);                  // waits for calls to it on other threads, and none come afterwards
 
 private:
     struct Impl;
@@ -140,4 +145,7 @@ ImportReport importRekordboxXml (Library&, const std::string& file, const std::f
 ImportReport importSerato (Library&, const std::string& seratoFolder, const std::function<bool (double)>& keepGoing = {});
 ImportReport importPlaylist (Library&, const std::string& m3uFile);
 Status exportPlaylist (const Library&, CrateId, const std::string& m3uFile);
+/** What was played in a set, from its start. The file is a playlist if it ends in .m3u8 or .m3u, and otherwise a text
+    with the times in the set. */
+Status exportHistory (const Library&, const std::string& set, const std::string& file);
 }

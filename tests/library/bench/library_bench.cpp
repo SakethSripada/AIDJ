@@ -90,4 +90,10 @@ int main (int argc, char** argv)
     auto t = *library->find (some);
     std::printf ("one edit           %8.2f ms\n", milliseconds (50, [&] { t.rating = t.rating % 5 + 1; (void) library->update (t); }));
     std::printf ("one play           %8.2f ms\n", milliseconds (50, [&] { library->notePlayed ({ some, 1, 1, "" }); }));
+
+    for (int i = 0; i < 10000; ++i) folder.write ("files/" + std::to_string (i % 100) + "/" + std::to_string (i) + ".mp3");
+    std::printf ("adding 10000 files %8.1f ms\n", milliseconds (1, [&] { library->rescan (folder / "files"); }));
+    std::printf ("looking again      %8.1f ms\n", milliseconds (1, [&] { library->rescan (folder / "files"); }));
+    std::filesystem::rename (folder.path / "files", folder.path / "moved");
+    std::printf ("after moving them  %8.1f ms\n", milliseconds (1, [&] { library->rescan (folder / "files"); library->findMissing(); library->rescan (folder / "moved"); }));
 }

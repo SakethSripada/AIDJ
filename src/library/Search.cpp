@@ -11,9 +11,6 @@ namespace aidj::library
 {
 namespace
 {
-/** Smart crates can refer to each other, and by mistake in a circle. */
-constexpr int deepestRule = 8;
-
 constexpr float unknownLast = std::numeric_limits<float>::infinity();
 
 /** What to sort by, as a number. Tracks where it isn't known come last, whichever way it is sorted. */
@@ -77,39 +74,45 @@ std::vector<CrateId> Library::Impl::cratesNamed (const std::string& name) const
     return result;
 }
 
-std::vector<std::uint32_t> Library::Impl::placesIn (CrateId id, std::int64_t now, int depth) const
+Library::Impl::Places Library::Impl::placesIn (CrateId id, Lookup& lookup) const
 {
     const auto found = catalog.crates.find (id);
-    if (found == catalog.crates.end() || depth > deepestRule) return {};
+    if (found == catalog.crates.end()) return {};
+
+    // Rules can refer to each other in a circle by mistake. Until a crate is known, it counts as empty.
+    const auto [known, isNew] = lookup.known.try_emplace (id);
+    if (! isNew) return known->second;
+
     const auto& crate = found->second.crate;
-    std::vector<std::uint32_t> places;
+    Places places;
 
     if (crate.kind == Crate::Kind::smart)
     {
         places.resize (catalog.entries().size());
         std::iota (places.begin(), places.end(), 0u);
-        return filtered (std::move (places), parseFilter (crate.rule), now, depth + 1);
+        places = filtered (std::move (places), parseFilter (crate.rule), lookup);
     }
-
-    if (crate.kind == Crate::Kind::crate)
+    else if (crate.kind == Crate::Kind::crate)
     {
         places.reserve (found->second.tracks.size());
         for (const auto track : found->second.tracks) if (const auto place = catalog.indexOf (track)) places.push_back (*place);
-        return places;
+    }
+    else
+    {
+        // A folder has what is in it, each track once.
+        std::vector<const Crate*> inside;
+        for (auto& [other, entry] : catalog.crates) if (entry.crate.parent == id) inside.push_back (&entry.crate);
+        std::stable_sort (inside.begin(), inside.end(), [] (auto* a, auto* b) { return a->position < b->position; });
+
+        std::unordered_set<std::uint32_t> seen;
+        for (const auto* child : inside)
+            for (const auto place : placesIn (child->id, lookup)) if (seen.insert (place).second) places.push_back (place);
     }
 
-    // A folder has what is in it, each track once.
-    std::vector<const Crate*> inside;
-    for (auto& [other, entry] : catalog.crates) if (entry.crate.parent == id) inside.push_back (&entry.crate);
-    std::stable_sort (inside.begin(), inside.end(), [] (auto* a, auto* b) { return a->position < b->position; });
-
-    std::unordered_set<std::uint32_t> seen;
-    for (const auto* child : inside)
-        for (const auto place : placesIn (child->id, now, depth + 1)) if (seen.insert (place).second) places.push_back (place);
-    return places;
+    return lookup.known[id] = std::move (places);
 }
 
-std::vector<std::uint32_t> Library::Impl::filtered (std::vector<std::uint32_t> places, const Filter& filter, std::int64_t now, int depth) const
+Library::Impl::Places Library::Impl::filtered (Places places, const Filter& filter, Lookup& lookup) const
 {
     const auto& entries = catalog.entries();
 
@@ -117,12 +120,12 @@ std::vector<std::uint32_t> Library::Impl::filtered (std::vector<std::uint32_t> p
     {
         if (condition.kind != Condition::Kind::crate)
         {
-            std::erase_if (places, [&] (auto place) { return ! meets (entries[place], condition, now); });
+            std::erase_if (places, [&] (auto place) { return ! meets (entries[place], condition, lookup.now); });
             continue;
         }
 
         std::vector<bool> isIn (entries.size());
-        for (const auto id : cratesNamed (condition.texts[0].text)) for (const auto place : placesIn (id, now, depth)) isIn[place] = true;
+        for (const auto id : cratesNamed (condition.texts[0].text)) for (const auto place : placesIn (id, lookup)) isIn[place] = true;
         std::erase_if (places, [&] (auto place) { return isIn[place] == condition.isExcluded; });
     }
 
@@ -143,14 +146,15 @@ Matches Library::search (const Query& query) const
         if (c.kind == Condition::Kind::crate && impl->cratesNamed (c.texts[0].text).empty())
             result.notices.push_back ("There is no crate named " + quoteText (c.texts[0].text));
 
-    std::vector<std::uint32_t> places;
-    if (query.crate) places = impl->placesIn (*query.crate, now);
+    Impl::Lookup lookup { now, {} };
+    Impl::Places places;
+    if (query.crate) places = impl->placesIn (*query.crate, lookup);
     else
     {
         places.resize (entries.size());
         std::iota (places.begin(), places.end(), 0u);
     }
-    places = impl->filtered (std::move (places), filter, now, 0);
+    places = impl->filtered (std::move (places), filter, lookup);
     result.total = (int) places.size();
 
     const auto* after = query.after ? impl->catalog.find (*query.after) : nullptr;

@@ -36,6 +36,13 @@ constexpr std::array migrations
         id INTEGER PRIMARY KEY, track INTEGER NOT NULL, at INTEGER NOT NULL, seconds_heard REAL NOT NULL, set_name TEXT NOT NULL
     );
     CREATE INDEX plays_by_time ON plays (at);
+    )sql",
+
+    // So that the history can still be read when a track has been removed.
+    R"sql(
+    ALTER TABLE plays ADD COLUMN artist TEXT NOT NULL DEFAULT '';
+    ALTER TABLE plays ADD COLUMN title TEXT NOT NULL DEFAULT '';
+    UPDATE plays SET artist = tracks.artist, title = tracks.title FROM tracks WHERE tracks.id = plays.track;
     )sql"
 };
 }
@@ -52,14 +59,15 @@ SQLite::Database connect (const std::string& file, bool readOnly)
 int schemaVersion (SQLite::Database& database)  { return database.execAndGet ("PRAGMA user_version").getInt(); }
 int newestSchemaVersion()                       { return (int) migrations.size(); }
 
-void migrate (SQLite::Database& database)
+void migrate (SQLite::Database& database, int target)
 {
+    if (target <= 0) target = newestSchemaVersion();
     const auto version = schemaVersion (database);
-    if (version >= newestSchemaVersion()) return;
+    if (version >= target) return;
 
     SQLite::Transaction transaction (database);
-    for (auto i = (std::size_t) version; i < migrations.size(); ++i) database.exec (migrations[i]);
-    database.exec ("PRAGMA user_version = " + std::to_string (migrations.size()));
+    for (auto i = (std::size_t) version; i < (std::size_t) target; ++i) database.exec (migrations[i]);
+    database.exec ("PRAGMA user_version = " + std::to_string (target));
     transaction.commit();
 }
 }

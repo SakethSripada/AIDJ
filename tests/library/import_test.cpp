@@ -1,6 +1,7 @@
 #include "LibraryTestTools.h"
 #include "library/CueAlignment.h"
 #include "library/import/RekordboxXml.h"
+#include "library/import/XmlReader.h"
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 
 using namespace aidj;
@@ -263,4 +264,17 @@ TEST_CASE ("Playlists are read however their paths are written")
     CHECK_FALSE (exportPlaylist (*library, 999, folder / "x.m3u8"));
     CHECK_FALSE (exportPlaylist (*library, night.id, folder / "no/such/folder/x.m3u8"));
     CHECK (importPlaylist (*library, folder / "nothing.m3u").problems.size() == 1);
+}
+
+TEST_CASE ("Numbers of other programs are read up to where they end, in every language")
+{
+    CHECK (toReal ("128.50") == 128.5);
+    CHECK (toReal ("128bpm") == 128);
+    CHECK (toReal (" -2.5e2x") == -250);
+    CHECK (toReal ("7e") == 7);
+    CHECK (toReal (".5") == 0.5);
+    CHECK (toReal ("bad", 3) == 3);
+    CHECK (toReal ("1e999", 3) == 3);
+    CHECK (toReal ("nan", 3) == 3);
+    CHECK (toInt ("99999999999999999999", 3) == 3);
 }

@@ -2,6 +2,7 @@
 #include "Files.h"
 #include "LibraryImpl.h"
 #include "base/Text.h"
+#include "library/import/ImportedGrid.h"
 #include <algorithm>
 #include <cmath>
 
@@ -77,6 +78,7 @@ Status Library::setGrid (TrackId id, const BeatGrid& grid)
     {
         if (t.gridIsLocked)             return Error { "The grid of " + nameOf (t) + " is locked. Unlock it to change it." };
         if (! grid.isValid())           return Error { "A grid needs at least two beats, in order." };
+        if (! hasPlausibleTempo (grid)) return Error { "The tempo of a grid has to stay between 10 and 1500." };
         if (t.analysis == nullptr)      return Error { nameOf (t) + " hasn't been analyzed yet, so there is no grid to change." };
         if (t.analysis->grid == grid)   return false;
 
@@ -133,82 +135,6 @@ Status Library::relocate (TrackId id, const std::string& newPath)
         t.isMissing = false;
         return changes;
     });
-}
-
-int Library::relocateFolder (const std::string& oldPrefix, const std::string& newPrefix)
-{
-    const auto withoutSlash = [] (std::string text) { while (text.size() > 1 && (text.back() == '/' || text.back() == '\\')) text.pop_back(); return text; };
-    const auto from = withoutSlash (oldPrefix), to = withoutSlash (newPrefix);
-    if (from.empty() || to.empty()) return 0;
-
-    // Looking for files takes long, so it is done before anything is held up.
-    std::vector<std::pair<TrackId, std::string>> moves;
-    for (auto& match : search ({}).items)
-    {
-        const auto& t = *match.track;
-        const auto isInside = t.path.size() > from.size() && pathKey (t.path.substr (0, from.size())) == pathKey (from)
-                           && (from.back() == '/' || t.path[from.size()] == '/' || t.path[from.size()] == '\\');
-        if (! isInside) continue;
-        auto path = to + (from.back() == '/' ? "/" : "") + t.path.substr (from.size());
-        if (fileExists (path)) moves.emplace_back (t.id, std::move (path));
-    }
-
-    std::vector<TrackId> changed;
-    {
-        const std::scoped_lock lock (impl->writing);
-        Batch batch;
-        for (auto& [id, path] : moves)
-        {
-            const auto* entry = impl->catalog.find (id);
-            if (entry == nullptr || impl->catalog.findPath (path) != nullptr) continue;
-            auto track = std::make_shared<Track> (*entry->track);
-            track->path = path;
-            track->isMissing = false;
-            batch.tracks.push_back (Entry (std::move (track), entry->cuesAreAligned));
-            changed.push_back (id);
-        }
-
-        Change change { "moved " + std::to_string (changed.size()) + " tracks to " + quoteText (to), {}, {} };
-        if (! impl->commit (std::move (batch), &change)) return 0;
-        impl->remember (std::move (change));
-    }
-
-    if (! changed.empty()) impl->notify (changed);
-    return (int) changed.size();
-}
-
-int Library::findMissing (const std::function<bool (double)>& keepGoing)
-{
-    const auto all = search ({}).items;
-    std::vector<std::pair<TrackId, bool>> news;
-    int missing = 0;
-
-    for (std::size_t i = 0; i < all.size(); ++i)
-    {
-        if (i % 64 == 0 && keepGoing && ! keepGoing ((double) i / (double) all.size())) break;
-        const auto& t = *all[i].track;
-        const auto isMissing = ! fileExists (t.path);
-        if (isMissing) ++missing;
-        if (isMissing != t.isMissing) news.emplace_back (t.id, isMissing);
-    }
-
-    std::vector<TrackId> changed;
-    {
-        const std::scoped_lock lock (impl->writing);
-        Batch batch;
-        for (auto [id, isMissing] : news)
-            if (const auto* entry = impl->catalog.find (id))
-            {
-                auto track = std::make_shared<Track> (*entry->track);
-                track->isMissing = isMissing;
-                batch.tracks.push_back (Entry (std::move (track), entry->cuesAreAligned));
-                changed.push_back (id);
-            }
-        if (! impl->commit (std::move (batch), nullptr)) return missing;
-    }
-
-    if (! changed.empty()) impl->notify (changed);
-    return missing;
 }
 
 void Library::notePlayed (const Played& played)

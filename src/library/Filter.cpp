@@ -2,6 +2,7 @@
 #include "Folding.h"
 #include "base/Text.h"
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <cmath>
 #include <cstring>

@@ -279,11 +279,13 @@ void Store::addPlay (const Played& played, const Track& after)
 {
     SQLite::Transaction transaction (database);
 
-    auto& add = prepared ("INSERT INTO plays (track, at, seconds_heard, set_name) VALUES (?, ?, ?, ?)");
+    auto& add = prepared ("INSERT INTO plays (track, at, seconds_heard, set_name, artist, title) VALUES (?, ?, ?, ?, ?, ?)");
     add.bind (1, played.track);
     add.bind (2, played.at);
     add.bind (3, played.secondsHeard);
     add.bind (4, played.set);
+    add.bind (5, after.artist);
+    add.bind (6, after.title);
     add.exec();
 
     auto& count = prepared ("UPDATE tracks SET last_played_at = ?, play_count = ? WHERE id = ?");
@@ -297,12 +299,13 @@ void Store::addPlay (const Played& played, const Track& after)
 
 std::vector<Played> Store::history (int limit)
 {
-    auto& rows = prepared ("SELECT track, at, seconds_heard, set_name FROM plays ORDER BY at DESC, id DESC LIMIT ?");
+    auto& rows = prepared ("SELECT track, at, seconds_heard, set_name, artist, title FROM plays ORDER BY at DESC, id DESC LIMIT ?");
     rows.bind (1, limit > 0 ? limit : -1);
 
     std::vector<Played> result;
     while (rows.executeStep())
-        result.push_back ({ rows.getColumn (0).getInt64(), rows.getColumn (1).getInt64(), rows.getColumn (2).getDouble(), rows.getColumn (3).getString() });
+        result.push_back ({ rows.getColumn (0).getInt64(), rows.getColumn (1).getInt64(), rows.getColumn (2).getDouble(),
+                            rows.getColumn (3).getString(), rows.getColumn (4).getString(), rows.getColumn (5).getString() });
     rows.reset();
     return result;
 }
