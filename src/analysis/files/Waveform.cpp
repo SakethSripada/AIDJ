@@ -22,6 +22,21 @@ constexpr std::array holds { 5, 1, 0 };
 
 using Peaks = std::array<std::vector<float>, 3>;
 
+/** Eight at a time, which compilers turn into vector instructions. */
+float peakOf (const float* from, const float* to)
+{
+    std::array<float, 8> peaks {};
+    for (; to - from >= 8; from += 8)
+        for (std::size_t i = 0; i < 8; ++i)
+        {
+            const float x = std::abs (from[i]);
+            peaks[i] = peaks[i] < x ? x : peaks[i];
+        }
+    float peak = *std::max_element (peaks.begin(), peaks.end());
+    for (; from < to; ++from) peak = std::max (peak, std::abs (*from));
+    return peak;
+}
+
 /** Of the louder channel. */
 Peaks measure (const Audio& audio)
 {
@@ -74,8 +89,8 @@ Peaks measure (const Audio& audio)
                 const auto column = (std::int64_t) ((double) (first + i) / framesPerColumn);
                 const auto next = std::max (first + i + 1, (std::int64_t) std::ceil ((double) (column + 1) * framesPerColumn));
                 const auto end = std::min<std::int64_t> (blockSize, std::min (next, frames) - first);
-                float peak = 0;
-                for (; i < end; ++i) peak = std::max ({ peak, std::abs (left[i]), std::abs (right[i]) });
+                const float peak = std::max (peakOf (left + i, left + end), peakOf (right + i, right + end));
+                i = end;
                 auto& held = peaks[b][std::min ((std::size_t) column, columns - 1)];
                 held = std::max (held, peak * bandGains[b]);
             }

@@ -162,6 +162,7 @@ function(aidj_add_xiph)
             OPUS_INSTALL_PKG_CONFIG_MODULE OPUS_INSTALL_CMAKE_CONFIG_MODULE)
         set(${setting} OFF)
     endforeach()
+    set(CMAKE_BUILD_TYPE Release)       # in others, libFLAC prints a line for every damaged sample
     FetchContent_MakeAvailable(dr_libs flac ogg vorbis opus opusfile)
 
     add_library(aidj_dr_libs INTERFACE)
@@ -204,8 +205,12 @@ FetchContent_Declare(r8brain
     SOURCE_SUBDIR none
     EXCLUDE_FROM_ALL)
 FetchContent_MakeAvailable(r8brain)
-add_library(aidj_r8brain INTERFACE)
+add_library(aidj_r8brain STATIC ${r8brain_SOURCE_DIR}/fft/pffft_double.c)
 target_include_directories(aidj_r8brain SYSTEM INTERFACE ${r8brain_SOURCE_DIR})
+target_compile_definitions(aidj_r8brain INTERFACE R8B_PFFFT_DOUBLE=1 PRIVATE _USE_MATH_DEFINES)
+if(NOT MSVC)
+    target_compile_options(aidj_r8brain PRIVATE -w)
+endif()
 
 # Recognizes files by their content. BSD.
 FetchContent_Declare(xxhash

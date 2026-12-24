@@ -1,14 +1,14 @@
 #include "Sounds.h"
 #include <catch2/catch_test_macros.hpp>
-#include <chrono>
 #include <cstdlib>
+#include <ctime>
 
 using namespace aidj;
 using namespace aidj::analysis;
 
 namespace
 {
-/** Where /home/user/music or the like is; see tools/music. */
+/** Made with tools/music. */
 std::filesystem::path musicFolder()
 {
     const auto* folder = std::getenv ("AIDJ_TEST_MUSIC");
@@ -18,9 +18,9 @@ std::filesystem::path musicFolder()
 
 double secondsFor (const auto& work)
 {
-    const auto start = std::chrono::steady_clock::now();
+    const auto start = std::clock();            // of the processor, as others may be using it, too
     work();
-    return std::chrono::duration<double> (std::chrono::steady_clock::now() - start).count();
+    return (double) (std::clock() - start) / CLOCKS_PER_SEC;
 }
 
 struct Match { int lag = 0; double error = 0; };
@@ -72,7 +72,9 @@ TEST_CASE ("Every format gives back the track it was made from", "[decode][music
         WARN (name << ": " << audio->frames() << " frames, " << seconds << " s, lag " << match.lag << ", error " << match.error << " dB");
 
         CHECK (match.lag == (name.find ("noheader") != std::string::npos ? 1105 : 0));
-        CHECK (match.error < (name.ends_with ("wav") || name.ends_with ("flac") || name.ends_with ("aiff") || name.find ("alac") != std::string::npos ? -60 : -12));
+        const bool isLossless = name.ends_with ("wav") || name.ends_with ("flac") || name.ends_with ("aiff") || name.find ("alac") != std::string::npos;
+        const bool wasConverted = audio->sampleRate != 44100;          // by FFmpeg, whose filter begins lower than ours
+        CHECK (match.error < (isLossless ? wasConverted ? -45 : -80 : -20));
     }
 }
 
@@ -105,5 +107,5 @@ TEST_CASE ("A track is ready in little time", "[music][speed]")
 
     WARN ("key " << keyTime << " s, decoding " << decoding << " s, converting " << converting << " s, waveform " << drawing << " s, asset " << storing
                  << " s, waveform of " << packed.size() / 1000 << " kB");
-    CHECK (decoding + converting + drawing < 8);        // 2 s on a machine that has nothing else to do
+    CHECK (decoding + converting + drawing < 4);
 }

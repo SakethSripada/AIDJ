@@ -93,7 +93,8 @@ TEST_CASE ("Quiet and loud masters of a track look the same, and silence stays f
 
     Audio silence;
     for (auto& c : silence.channels) c.assign (44100, 0.0f);
-    for (const auto& c : makeWaveform (silence).levels[0]) REQUIRE (c.low + c.mid + c.high == 0);
+    const auto flat = makeWaveform (silence);
+    CHECK (std::all_of (flat.levels[0].begin(), flat.levels[0].end(), [] (auto& c) { return c.low + c.mid + c.high == 0; }));
     CHECK (makeWaveform (Audio {}).seconds == 0);
 }
 

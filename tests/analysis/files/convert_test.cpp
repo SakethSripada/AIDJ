@@ -38,7 +38,7 @@ TEST_CASE ("Converting nothing, or to the same rate, changes nothing", "[resampl
 {
     CHECK (resample (Audio {}, 48000).frames() == 0);
     const auto audio = sweepAt (44100, 1000);
-    CHECK (resample (audio, 44100).channels == audio.channels);
+    CHECK ((resample (audio, 44100).channels == audio.channels));
 }
 
 TEST_CASE ("A track in memory is what was decoded", "[asset]")
@@ -54,8 +54,8 @@ TEST_CASE ("A track in memory is what was decoded", "[asset]")
 
     std::vector<float> left (20000), right (20000);
     REQUIRE (asset->read (0, 0, left, right));
-    CHECK (left == audio.channels[0]);
-    CHECK (right == audio.channels[1]);
+    CHECK ((left == audio.channels[0]));
+    CHECK ((right == audio.channels[1]));
 }
 
 TEST_CASE ("Stems in memory add up to the track, at another rate and with one a little short", "[asset]")

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "analysis/Analyzer.h"
+#include <chrono>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
@@ -69,7 +70,7 @@ public:
     TemporaryFolder()
     {
         static int count = 0;
-        path = std::filesystem::temp_directory_path() / std::filesystem::path (u8"aidj t\u00e9st " + toText (std::to_string (std::filesystem::file_time_type::clock::now().time_since_epoch().count()) + "-" + std::to_string (count++)));
+        path = std::filesystem::temp_directory_path() / std::filesystem::path (u8"aidj t\u00e9st " + toText (std::to_string (std::chrono::system_clock::now().time_since_epoch().count()) + "-" + std::to_string (count++)));
         std::filesystem::create_directories (path);
     }
 
