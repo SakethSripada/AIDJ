@@ -8,6 +8,8 @@
 #include <string>
 #include <vector>
 
+namespace aidj::analysis { struct TagData; }
+
 /** The user's music: tracks, crates and what has been played, in one SQLite file. The user's audio files are
     only ever read. Every method may be called from any thread; none may be called from the audio thread. */
 namespace aidj::library
@@ -35,12 +37,17 @@ struct Query
     std::optional<CrateId> crate;
     std::optional<TrackId> after;               // for SortBy::fit: what it should follow
     SortBy sort = SortBy::title;
-    bool descending = false;
+    bool descending = false;                    // fit always has the best first
     int limit = 0, offset = 0;                  // limit 0: all
 };
 
 struct Match { TrackRef track; float fit = 0; std::string reason; };        // fit: 0 to 100, with `after`
-struct Matches { std::vector<Match> items; int total = 0; };
+struct Matches
+{
+    std::vector<Match> items;
+    int total = 0;
+    std::vector<std::string> notices;           // what in the text of the query wasn't understood, and what was made of it
+};
 
 struct Played
 {
@@ -52,12 +59,32 @@ struct Played
 
 struct ImportReport { int added = 0, updated = 0, missing = 0, crates = 0; std::vector<std::string> problems; };
 
+/** What was read from another program's library, before any of it is in this one. */
+struct Collection
+{
+    struct List
+    {
+        std::vector<std::string> folders;       // from the top down
+        std::string name;
+        std::vector<int> tracks;                // indexes into `tracks`
+    };
+
+    std::string source;                         // "rekordbox"; the folder that the lists go into, or empty
+    std::vector<Track> tracks;                  // without ids
+    std::vector<List> lists;
+    std::vector<std::string> problems;
+};
+
 class Library final : public TrackSource
 {
 public:
     /** Opens or makes the file. Keeps a backup from each of the last days it was changed. */
     static Result<std::shared_ptr<Library>> open (const std::string& file);
     ~Library() override;
+
+    /** How add() reads titles and the like, which is analysis::readTags. Without one, titles come from file names. */
+    using TagReader = std::function<Result<analysis::TagData> (const std::string& file)>;
+    void setTagReader (TagReader);
 
     TrackRef find (TrackId) const override;
     TrackRef findPath (const std::string& path) const;
@@ -66,12 +93,17 @@ public:
 
     /** Reads the tags of files, and adds those that are new. Folders are searched for audio files. */
     ImportReport add (const std::vector<std::string>& paths, const std::function<bool (double)>& keepGoing = {});
+    /** Adds tracks that are new, fills in what isn't known of the others, and makes or renews the lists. */
+    ImportReport merge (const Collection&, const std::function<bool (double)>& keepGoing = {});
     Status update (const Track&);               // titles, rating, tags, cues, lock: whatever a person can edit
     Status setAnalysis (TrackId, std::shared_ptr<const TrackAnalysis>);
+    Status setGrid (TrackId, const BeatGrid&);  // by a person's hand; the rest of the analysis stays as it is
     Status setHasStems (TrackId, bool);
     Status remove (TrackId);                    // from the library, never from the disk
     Status relocate (TrackId, const std::string& newPath);
     int relocateFolder (const std::string& oldPrefix, const std::string& newPrefix);
+    /** Looks which files are still there, and marks the tracks. Slow on network drives. Returns how many are missing. */
+    int findMissing (const std::function<bool (double)>& keepGoing = {});
 
     std::vector<Crate> crates() const;
     std::vector<TrackRef> tracksIn (CrateId) const;
