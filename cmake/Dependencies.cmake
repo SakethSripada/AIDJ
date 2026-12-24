@@ -95,6 +95,15 @@ FetchContent_Declare(utf8proc
     SYSTEM EXCLUDE_FROM_ALL)
 FetchContent_MakeAvailable(taglib expat utf8proc)
 
+# TagLib only tells where its headers are once it is installed.
+add_library(aidj_taglib INTERFACE)
+target_link_libraries(aidj_taglib INTERFACE tag)
+target_compile_definitions(aidj_taglib INTERFACE TAGLIB_STATIC)
+target_include_directories(aidj_taglib SYSTEM INTERFACE ${taglib_BINARY_DIR} ${taglib_SOURCE_DIR}/taglib)
+foreach(folder toolkit mpeg mpeg/id3v1 mpeg/id3v2 mpeg/id3v2/frames mp4 flac ogg ogg/vorbis ogg/flac ogg/opus riff riff/aiff riff/wav)
+    target_include_directories(aidj_taglib SYSTEM INTERFACE ${taglib_SOURCE_DIR}/taglib/${folder})
+endforeach()
+
 if(NOT AIDJ_CORE_ONLY)
     FetchContent_MakeAvailable(JUCE)
 endif()
