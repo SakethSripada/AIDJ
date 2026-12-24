@@ -207,6 +207,16 @@ FetchContent_MakeAvailable(r8brain)
 add_library(aidj_r8brain INTERFACE)
 target_include_directories(aidj_r8brain SYSTEM INTERFACE ${r8brain_SOURCE_DIR})
 
+# Recognizes files by their content. BSD.
+FetchContent_Declare(xxhash
+    GIT_REPOSITORY https://github.com/Cyan4973/xxHash.git
+    GIT_TAG c87183a77d67f7d37e3d2d1b7eaac5e7c695e4f0    # 0.8.4
+    SOURCE_SUBDIR none
+    EXCLUDE_FROM_ALL)
+FetchContent_MakeAvailable(xxhash)
+add_library(aidj_xxhash INTERFACE)
+target_include_directories(aidj_xxhash SYSTEM INTERFACE ${xxhash_SOURCE_DIR})
+
 # Runs the models that find beats and separate stems. MIT. Microsoft's own builds, which don't exist for Macs
 # with Intel processors.
 option(AIDJ_WITH_MODELS "Find beats and separate stems with neural networks" ON)

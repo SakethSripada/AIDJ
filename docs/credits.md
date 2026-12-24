@@ -16,9 +16,11 @@
 | [FLAC](https://github.com/xiph/flac), [Ogg](https://github.com/xiph/ogg), [Vorbis](https://github.com/xiph/vorbis), [Opus](https://github.com/xiph/opus) and [opusfile](https://github.com/xiph/opusfile) | Reading these formats, and stems on disk | BSD |
 | [FFmpeg](https://ffmpeg.org) | AAC and Apple Lossless on Linux, if it is installed | LGPL 2.1 |
 | [r8brain](https://github.com/avaneev/r8brain-free-src) | Converting between sample rates. Designed by Aleksey Vaneev of Voxengo | MIT |
+| [xxHash](https://github.com/Cyan4973/xxHash) | Recognizing files by their content | BSD |
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime) | Running the models that find beats and separate stems | MIT |
 | [stb_image_write](https://github.com/nothings/stb) | Pictures of mixes for agents | MIT or public domain |
 | [Signalsmith Stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) and [Linear](https://github.com/Signalsmith-Audio/linear) | Changing tempo without the pitch, and the pitch without the tempo | MIT |
 | [JUCE](https://juce.com) | Windows, drawing, audio devices, plugins | AGPL 3.0 |
 | [IBM Plex Sans](https://github.com/IBM/plex) | The typeface of the window | OFL 1.1 |
 | [Lucide](https://lucide.dev) | Icons | ISC |
+| [Mixxx](https://mixxx.org) and the authors of its mappings | The numbers that controllers send. No code | GPL 2.0 or later |
