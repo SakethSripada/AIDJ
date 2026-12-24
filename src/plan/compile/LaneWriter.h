@@ -31,6 +31,9 @@ private:
     double start = 0;
 };
 
+/** Everything on a deck is set this long before a track starts there, or its first kick would be smoothed away. */
+Frame lanesReadyBefore (double sampleRate);
+
 /** All lanes of the decks. */
 std::vector<engine::Lane> writeLanes (const Draft&, const TempoMap&);
 }

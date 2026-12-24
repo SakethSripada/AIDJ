@@ -25,6 +25,8 @@ public:
     bool sings (double startBar, double endBar) const;
     /** The phrase that is being sung at a bar, or an empty one there. */
     BeatSpan phraseAt (double bar) const;       // in bars
+    /** Where the first phrase begins that starts at a bar or after it; infinity if there is none. */
+    double nextPhrase (double bar) const;
     /** 0 to 1, how much of its usual level a stem has there; 1 if nobody knows. */
     float activity (Stem, double startBar, double endBar) const;
     /** Until the track runs out. */
@@ -78,6 +80,9 @@ struct Pair
     void enterAt (double bar)                   { in ("vol", off).at (bar, 0); }
     /** The low end changes hands within the last beat before a bar. */
     void swapLows (double bar);
+    /** Where the new voice comes in if the new track is there from `bar` on: with the pickup of its line if
+        that is at most `early` bars long and nobody else sings by then, and never for the last words of one. */
+    double voiceEntersAt (double bar, double early) const;
     /** One lead voice at a time, for tracks that have stems. */
     void keepOneVoice();
     bool bothSing (double startBar, double endBar) const { return from.sings (startBar, endBar) && to.sings (startBar, endBar); }

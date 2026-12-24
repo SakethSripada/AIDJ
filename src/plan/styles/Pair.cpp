@@ -49,6 +49,16 @@ BeatSpan Side::phraseAt (double bar) const
     return { bar, bar };
 }
 
+double Side::nextPhrase (double bar) const
+{
+    if (analysis != nullptr)
+        for (const auto& v : analysis->vocals)
+            if (v.start >= toTrack (bar) - tiny)
+                return toMix (v.start);
+
+    return std::numeric_limits<double>::infinity();
+}
+
 float Side::activity (Stem stem, double startBar, double endBar) const
 {
     if (analysis == nullptr) return 1;
@@ -106,18 +116,20 @@ void Pair::swapLows (double bar)
     in ("low", off).at (bar, 0);
 }
 
+double Pair::voiceEntersAt (double bar, double early) const
+{
+    const auto line = to.phraseAt (bar);
+    if (line.start > 0 && bar - line.start <= early && ! from.sings (line.start, bar)) return line.start;
+    const bool isNearlyOver = line.end > bar && line.end - bar < 1;
+    return isNearlyOver ? line.end : bar;
+}
+
 void Pair::keepOneVoice()
 {
     constexpr double beat = 0.25;
 
     if (to.hasStems() && bothSing (0, change))
-    {
-        // A line that has begun is let through from its start if nobody else is singing by then.
-        const auto line = to.phraseAt (change);
-        const bool fits = line.start > 0 && ! from.sings (line.start, change);
-        const bool isNearlyOver = line.end > change && line.end - change < 1;
-        in ("vocals", off).at (fits ? line.start : isNearlyOver ? line.end : change, 0);
-    }
+        in ("vocals", off).at (voiceEntersAt (change, bars), 0);
 
     if (from.hasStems() && bothSing (change, bars))
     {

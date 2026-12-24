@@ -28,6 +28,8 @@ Fight settle (Pair& p)
     return { any && ! p.from.hasStems(), any && ! p.to.hasStems() };
 }
 
+/** Mids and highs of the new track are there from the start, as loud as can be under the old one: a track
+    that nobody hears yet isn't being mixed, and one that suddenly appears at the switch is a cut. */
 void blend (Pair& p)
 {
     const auto fight = settle (p);
@@ -38,13 +40,13 @@ void blend (Pair& p)
     if (fight.out)  outMid.glide (s - 0.25, s, -15).glide (s, n, off);
     else            outMid.glide (0, s, -4).glide (s, late, -9).glide (late, n, off);
 
-    p.out ("high", 0).glide (0, half, -3).glide (half, s, -8).glide (s, n, off);
+    p.out ("high", 0).glide (0, half, -2).glide (half, s, -5).glide (s, late, -9).glide (late, n, off);
 
-    auto inMid = p.in ("mid", -15);
+    auto inMid = p.in ("mid", fight.in ? -15.0f : -12.0f);
     if (fight.in)   inMid.at (s, 0);
-    else            inMid.glide (0, half, -6).glide (half, s, 0);
+    else            inMid.glide (0, half, -5).glide (half, s, 0);
 
-    p.in ("high", -18).glide (0, half, -6).glide (half, s, -1).glide (s, std::min (s + 1, n), 0);
+    p.in ("high", -11).glide (0, half, -5).glide (half, s, -1).glide (s, std::min (s + 1, n), 0);
 }
 }
 
@@ -68,11 +70,11 @@ void longBlend (Mix& mix, const Track& from, const Track& to, const SetPlan& pla
     p.swapLows (s);
 
     // Hats first, then mids, then the low end: three small steps instead of one that is noticed.
-    p.in ("high", -18).glide (0, half, -6).glide (half, s, -1).glide (s, std::min (s + 1, n), 0);
+    p.in ("high", -14).glide (0, half, -5).glide (half, s, -1).glide (s, std::min (s + 1, n), 0);
 
     auto inMid = p.in ("mid", off);
     if (fight.in)   inMid.at (s, 0);
-    else            inMid.at (half, -15).glide (half, s, 0);
+    else            inMid.at (half, -12).glide (half, s, 0);
 
     auto outMid = p.out ("mid", 0);
     if (fight.out)  outMid.glide (s - 0.25, s, -15).glide (s, n, off);

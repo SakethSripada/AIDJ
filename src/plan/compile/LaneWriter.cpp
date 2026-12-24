@@ -13,7 +13,6 @@ using engine::DeckParam;
 using engine::LanePoint;
 
 constexpr double tiny = 1.0e-7;
-constexpr double readyBefore = 0.05;            // seconds
 constexpr int piecesOfGlide = 16;
 
 float gainOf (float decibels)       { return std::pow (10.0f, decibels * 0.05f); }
@@ -146,6 +145,8 @@ void ParamCourse::write (std::vector<LanePoint>& points, const TempoMap& tempo, 
     }
 }
 
+Frame lanesReadyBefore (double sampleRate)      { return (Frame) (0.05 * sampleRate); }
+
 std::vector<engine::Lane> writeLanes (const Draft& draft, const TempoMap& tempo)
 {
     std::vector<engine::Lane> lanes;
@@ -170,9 +171,8 @@ std::vector<engine::Lane> writeLanes (const Draft& draft, const TempoMap& tempo)
 
             for (std::size_t i = 0; i < courses.size(); ++i)
             {
-                // Everything is set before the deck starts, or the first kick would be smoothed away.
                 const auto start = (Frame) std::llround (tempo.frameAt (voices[i]->start));
-                const auto ready = std::max (free, start - (Frame) (readyBefore * tempo.sampleRate()));
+                const auto ready = std::max (free, start - lanesReadyBefore (tempo.sampleRate()));
                 courses[i].write (lane.points, tempo, ready);
                 free = std::max (lane.points.back().at, (Frame) std::llround (tempo.frameAt (voices[i]->end)));
             }

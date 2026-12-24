@@ -1,52 +1,15 @@
-#include "Invented.h"
-#include "engine/Renderer.h"
+#include "Sounds.h"
 #include <algorithm>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <cmath>
+#include <numbers>
 
 /** Plans as the engine plays them. */
 namespace aidj::plan::test
 {
 namespace
 {
-/** A short burst on every beat of a grid. */
-class Clicks : public PcmAsset
-{
-public:
-    explicit Clicks (BeatGrid g) : grid (std::move (g)) {}
-    Frame frames() const override           { return 44100 * 300; }
-    int stems() const override              { return 1; }
-
-    bool read (int, Frame start, std::span<float> l, std::span<float> r) const noexcept override
-    {
-        for (std::size_t i = 0; i < l.size(); ++i)
-        {
-            const double seconds = (double) (start + (Frame) i) / 44100, beat = std::floor (grid.beatAt (seconds) + 1.0e-6);
-            const double since = seconds - grid.secondsAt (beat);
-            l[i] = r[i] = since >= 0 && since < 0.01 ? (float) (0.5 * std::exp (-since * 500) * std::cos (since * 9000)) : 0.0f;
-        }
-        return true;
-    }
-
-private:
-    BeatGrid grid;
-};
-
-/** One note without an end. */
-class Note : public PcmAsset
-{
-public:
-    Frame frames() const override           { return 44100 * 300; }
-    int stems() const override              { return 1; }
-
-    bool read (int, Frame start, std::span<float> l, std::span<float> r) const noexcept override
-    {
-        for (std::size_t i = 0; i < l.size(); ++i) l[i] = r[i] = 0.3f * (float) std::sin ((double) (start + (Frame) i) * 0.05);
-        return true;
-    }
-};
-
 Shelf plainPair()
 {
     return { { .id = 1, .bpm = 120, .hasStems = false, .firstDownbeat = 0.31 }, { .id = 2, .bpm = 123, .hasStems = false, .firstDownbeat = 0.77 } };
@@ -54,24 +17,7 @@ Shelf plainPair()
 
 CompileOptions withClicks (const Shelf& shelf)
 {
-    // The same sound each time it is asked for, as a cache would give it.
-    const std::array<AssetRef, 2> sounds { std::make_shared<const Clicks> (shelf.find (1)->analysis->grid), std::make_shared<const Clicks> (shelf.find (2)->analysis->grid) };
-    CompileOptions o;
-    o.asset = [sounds] (TrackId id) { return sounds[(std::size_t) id - 1]; };
-    return o;
-}
-
-/** Where the middle of the energy of a click near a frame is; -1 if nothing is heard there. */
-double clickNear (const std::vector<float>& x, Frame at)
-{
-    double energy = 0, moment = 0;
-    for (Frame i = std::max<Frame> (0, at - 1500); i < std::min<Frame> ((Frame) x.size(), at + 1500); ++i)
-    {
-        const double e = (double) x[(std::size_t) i] * x[(std::size_t) i];
-        energy += e;
-        moment += e * (double) i;
-    }
-    return energy > 0.01 ? moment / energy : -1;
+    return playing ([] (const Track& t) { return clicks (t.analysis->grid); }, shelf, { 1, 2 });
 }
 }
 
@@ -80,11 +26,7 @@ TEST_CASE ("the engine puts both beats of a mix on the beat of the set", "[plan]
     const auto shelf = plainPair();
     const auto c = compiled (pairOf ("", 8, 8, 4, shelf), shelf, withClicks (shelf));
 
-    engine::RenderRequest request;
-    request.plan = c.plan;
-    request.to = c.timeline->mixes[0].end + 44100;
-    request.withDecks = true;
-    const auto sound = engine::render (request);
+    const auto sound = rendered (c, 0, c.timeline->mixes[0].end + 44100);
 
     for (double beat = 34; beat < 62; ++beat)
     {
@@ -158,37 +100,52 @@ TEST_CASE ("an edit of the future can't be heard at the fence", "[plan][sound]")
 TEST_CASE ("a brake grips without a hole or a click", "[plan][sound]")
 {
     const auto shelf = plainPair();
-    CompileOptions options;
-    options.asset = [note = std::make_shared<const Note>()] (TrackId) { return note; };
-    const auto c = compiled (pairOf ("brake", 8, 2, 2, shelf), shelf, options);
+    const auto c = compiled (pairOf ("brake", 8, 2, 2, shelf), shelf, playing ([] (const Track&) { return note(); }, shelf, { 1, 2 }));
     REQUIRE (c.plan->decks[0].size() == 2);
     const Frame joint = c.plan->decks[0][1].start;
 
-    engine::RenderRequest request;
-    request.plan = c.plan;
-    request.to = joint + 44100;
-    request.withDecks = true;
-    const auto sound = engine::render (request);
+    const auto sound = rendered (c, 0, joint + 44100);
     const auto& x = sound.decks[0][0];
 
-    const auto level = [&] (Frame from)
-    {
-        double sum = 0;
-        for (Frame i = from; i < from + 441; ++i) sum += (double) x[(std::size_t) i] * x[(std::size_t) i];
-        return std::sqrt (sum / 441);
-    };
-
-    const double usual = level (joint - 22050);
+    const double usual = levelOf (x, joint - 22050, 441);
     for (Frame at = joint - 2205; at < joint + 4410; at += 110)
     {
         INFO ((double) (at - joint) / 44.1 << " ms from where it grips");
-        CHECK (level (at) > 0.7 * usual);
-        CHECK (level (at) < 1.4 * usual);
+        CHECK (levelOf (x, at, 441) > 0.7 * usual);
+        CHECK (levelOf (x, at, 441) < 1.4 * usual);
     }
 
     // A sine never moves faster than its own steepest place; a click would.
     float steepest = 0;
     for (Frame i = joint - 2205; i < joint + 4410; ++i) steepest = std::max (steepest, std::abs (x[(std::size_t) i] - x[(std::size_t) i - 1]));
-    CHECK (steepest < 0.05 * 1.5 * std::sqrt (2.0) * usual);
+    const double perFrame = 2 * std::numbers::pi / notePeriod;
+    CHECK (steepest < perFrame * 1.5 * std::sqrt (2.0) * usual);
+}
+
+TEST_CASE ("no style clicks", "[plan][sound][style]")
+{
+    // On a lasting note there is nothing for a step to hide behind.
+    for (const bool hasStems : { false, true })
+        for (const auto& style : styles())
+        {
+            const std::vector<BeatSpan> song { { 0, 60 }, { 64, 124 } };
+            const Shelf shelf { { .id = 1, .bpm = 120, .hasStems = hasStems, .vocals = song }, { .id = 2, .bpm = 123, .hasStems = hasStems, .vocals = song } };
+            const double bars = std::max (style.shortestBars, std::min (4.0, style.usualBars));
+            const auto c = compiled (pairOf (std::string (style.name), 8, bars, bars * style.switchAt, shelf), shelf,
+                                     playing ([&] (const Track&) { return note (hasStems ? numStems : 1); }, shelf, { 1, 2 }));
+            const auto sound = rendered (c, c.timeline->mixes[0].start - 4410, c.timeline->mixes[0].end + 22050);
+
+            for (std::size_t deck = 0; deck < 2; ++deck)
+            {
+                const auto& x = sound.decks[deck][0];
+                float sharpest = 0;
+                std::size_t where = 0;
+                for (std::size_t i = 2; i < x.size(); ++i)
+                    if (const float bend = std::abs (x[i] - 2 * x[i - 1] + x[i - 2]); bend > sharpest) { sharpest = bend; where = i; }
+
+                INFO (style.name << ", stems " << hasStems << ", deck " << deck << ", beat " << c.plan->tempo.beatAt ((double) where + (double) sound.from) - c.timeline->mixes[0].startBeat << " of the mix");
+                CHECK (sharpest < 0.012);       // the note itself bends 0.0008, and 0.009 when it spins back
+            }
+        }
 }
 }

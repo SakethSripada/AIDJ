@@ -242,6 +242,33 @@ TEST_CASE ("items of the past can be taken off the plan", "[plan][edit]")
     CHECK (second.timeline->find (6)->startBeat == Approx (first.timeline->find (6)->startBeat));
 }
 
+TEST_CASE ("a voice that is taken away doesn't leave as a whole track", "[plan][edit]")
+{
+    const Shelf shelf { { .id = 1 }, { .id = 2 }, { .id = 3 } };
+    auto plan = pairOf ("bass swap", 96, 16, 8, shelf);
+    plan.layers = { Layer { 7, 1, 40, 3, 32, 16, maskOf (Stem::vocals), {}, 2, 0, 1, {}, {}, {} } };
+    const auto first = compiled (plan, shelf);
+    const int deck = first.timeline->find (7)->deck;
+
+    // Another one comes later on the same deck, whole.
+    plan.layers = { Layer { 8, 1, 64, 2, 32, 16, allStems, {}, 0, 0, 1, {}, {}, {} } };
+    const auto second = compiled (plan, shelf, editedAt (first, (Frame) first.plan->tempo.frameAt (45 * 4)));
+    const Frame fence = second.plan->validFrom, next = second.timeline->find (8)->start;
+    REQUIRE (second.timeline->find (8)->deck == deck);
+    REQUIRE (second.plan->decks[(std::size_t) deck].front().end == fence);
+
+    // The engine fades it out from the fence on, and until then it is still a voice.
+    CHECK (valueOn (second, deck, "drums", fence + 4410) == 0);
+    CHECK (valueOn (second, deck, "vocals", fence + 4410) == 1);
+    CHECK (valueOn (second, deck, "key", fence + 4410) == 2);
+    CHECK (valueOn (second, deck, "drums", next - 1000) == 1);
+    CHECK (valueOn (second, deck, "key", next - 1000) == 0);
+
+    plan.layers.clear();
+    const auto third = compiled (plan, shelf, editedAt (first, fence));
+    CHECK (valueOn (third, deck, "drums", fence + 44100 * 20) == 0);
+}
+
 TEST_CASE ("random edits never touch what has been heard", "[plan][edit]")
 {
     const auto shelf = fourTracks();

@@ -1,7 +1,9 @@
 #include "plan/compile/Splice.h"
+#include "plan/compile/LaneWriter.h"
 #include "plan/compile/Tape.h"
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <numbers>
 
 namespace aidj::plan
@@ -13,6 +15,7 @@ using engine::Segment;
 using Native = LanePoint::Curve;
 
 constexpr int piecesOfGlide = 16;
+constexpr Frame never = std::numeric_limits<Frame>::max();
 
 bool isSame (const LanePoint& a, const LanePoint& b)    { return a.at == b.at && a.value == b.value && a.curve == b.curve; }
 
@@ -54,7 +57,8 @@ void writePart (std::vector<LanePoint>& points, const LanePoint& a, const LanePo
     points.push_back ({ until, at (until), Native::hold });
 }
 
-std::vector<LanePoint> joined (const std::vector<LanePoint>& past, const std::vector<LanePoint>& next, Frame fence)
+/** `takesOver` is at the fence or later: until then the past keeps its last value. */
+std::vector<LanePoint> joined (const std::vector<LanePoint>& past, const std::vector<LanePoint>& next, Frame fence, Frame takesOver)
 {
     const auto isLater = [fence] (const LanePoint& p) { return p.at >= fence; };
     const auto pastEnd = std::find_if (past.begin(), past.end(), isLater), nextStart = std::find_if (next.begin(), next.end(), isLater);
@@ -73,6 +77,16 @@ std::vector<LanePoint> joined (const std::vector<LanePoint>& past, const std::ve
         const auto a = result.back();
         result.pop_back();
         writePart (result, a, *pastEnd, a.at, fence);
+    }
+
+    if (takesOver > fence)
+    {
+        const auto rest = std::find_if (nextStart, next.end(), [takesOver] (const LanePoint& p) { return p.at >= takesOver; });
+        if (takesOver == never) return result;
+        if (const float value = laneValueAt (next, takesOver); laneValueAt (result, takesOver) != value && (rest == next.end() || rest->at > takesOver))
+            result.push_back ({ takesOver, value, Native::hold });
+        result.insert (result.end(), rest, next.end());
+        return result;
     }
 
     if (nextStart != next.begin() && nextStart != next.end() && std::prev (nextStart)->curve != Native::hold && nextStart->at > fence)
@@ -101,6 +115,19 @@ bool playsTheSame (const Segment& a, const TempoMap& tempoA, const Segment& b, c
     }
 
     return true;
+}
+
+/** When the lanes of a deck begin to belong to the new plan. If what played there is taken away, it still
+    fades out after the fence, and without its lanes a voice would come back as a whole track for that time. */
+Frame lanesTakeOver (const engine::CompiledPlan& next, std::uint8_t scope, Frame fence)
+{
+    if (scope >= next.decks.size()) return fence;
+
+    for (const auto& s : next.decks[scope])
+        if (s.end > fence)
+            return std::max (fence, s.start - lanesReadyBefore (next.tempo.sampleRate()));
+
+    return never;
 }
 
 std::string nameOfOwner (const Segment& s)      { return "the track t" + std::to_string (s.track); }
@@ -198,12 +225,12 @@ void keepPast (engine::CompiledPlan& next, const engine::CompiledPlan& current, 
     for (auto& lane : next.lanes)
     {
         const auto* old = laneFor (current.lanes, lane.id);
-        lane.points = joined (old != nullptr ? old->points : untouched (lane.id), lane.points, fence);
+        lane.points = joined (old != nullptr ? old->points : untouched (lane.id), lane.points, fence, lanesTakeOver (next, lane.id.scope, fence));
     }
 
     for (const auto& old : current.lanes)
         if (laneFor (next.lanes, old.id) == nullptr)
-            next.lanes.push_back ({ old.id, joined (old.points, untouched (old.id), fence) });
+            next.lanes.push_back ({ old.id, joined (old.points, untouched (old.id), fence, lanesTakeOver (next, old.id.scope, fence)) });
 
     std::erase_if (next.hits, [fence] (auto& h) { return h.at < fence; });
     for (const auto& h : current.hits) if (h.at < fence) next.hits.push_back (h);

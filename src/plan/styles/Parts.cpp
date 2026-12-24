@@ -19,7 +19,7 @@ void drumsOnly (Mix& mix, const Track& from, const Track& to, const SetPlan& pla
         auto melody = p.in ("melody", off);
         if (! p.keysClash) melody.at (half, -12).glide (half, s, 0);
         melody.at (s, 0);
-        p.in ("vocals", off).at (s, 0);
+        p.in ("vocals", off).at (p.voiceEntersAt (s, 1), 0);
     }
     else
     {
@@ -63,7 +63,8 @@ void drumBridge (Mix& mix, const Track& from, const Track& to, const SetPlan& pl
     if (p.to.hasStems())
     {
         p.in ("drums", off).at (half, 0);
-        for (const auto* part : { "bass", "melody", "vocals" }) p.in (part, off).at (s, 0);
+        for (const auto* part : { "bass", "melody" }) p.in (part, off).at (s, 0);
+        p.in ("vocals", off).at (p.voiceEntersAt (s, std::min (2.0, half)), 0);
     }
     else
     {
@@ -116,7 +117,7 @@ void vocalHandOff (Mix& mix, const Track& from, const Track& to, const SetPlan& 
     const auto line = p.from.phraseAt (half);
     const double hands = std::min (line.end, s);
     p.out ("vocals", 0).glide (hands - 0.25, hands, off);
-    p.in ("vocals", off).at (hands, 0);
+    p.in ("vocals", off).at (std::min (p.to.phraseAt (hands).start < hands ? p.to.nextPhrase (hands) : hands, s), 0);
 
     p.swapLows (s);
     for (const auto* part : { "drums", "bass" })
@@ -157,7 +158,7 @@ void vocalBridge (Mix& mix, const Track& from, const Track& to, const SetPlan& p
     p.out ("vol", 0).at (s, off);
     p.in ("low", off).at (s, 0);
     p.inValue ("highpass", 600).glide (0, s, 20);
-    p.in ("vol", -15).glide (0, silence, -3).at (silence, off).at (s, 0);
+    p.in ("vol", -10).glide (0, silence, 0).at (silence, off).at (s, 0);
     if (p.to.hasStems()) p.in ("vocals", off).at (s, 0);
 }
 
