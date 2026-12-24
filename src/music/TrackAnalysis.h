@@ -67,4 +67,8 @@ struct TrackAnalysis
 
     bool operator== (const TrackAnalysis&) const = default;
 };
+
+/** The gain that brings the loud parts of a track to the level that all tracks share. That is -14 LUFS, which
+    leaves room for two of them at once below the limiter. */
+float matchingGain (const TrackAnalysis&);
 }
