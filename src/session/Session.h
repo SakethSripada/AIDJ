@@ -7,9 +7,12 @@
 #include "library/Library.h"
 #include "plan/Compile.h"
 #include "session/AudioLoop.h"
+#include <functional>
 #include <map>
 #include <memory>
-#include <mutex>
+#include <optional>
+#include <string>
+#include <vector>
 
 /** Everything that runs while music plays, apart from the window: the engine, the library, the plan with its
     history, the autopilot and whoever is connected. The interface and the agent tools are two views of it. */
@@ -115,6 +118,11 @@ struct Options
     std::string libraryFile, cacheFolder, sampleFolder, recordingFolder, modelFolder;
     engine::Config engine {};
     bool startsThreads = true;                  // false in tests, which call step() themselves
+
+    /** For tests: where the sound of a track comes from, if not from its file, and what time it is, in Unix
+        milliseconds. */
+    std::function<Result<AssetRef> (const Track&)> loadSound {};
+    std::function<std::int64_t()> clock {};
 };
 
 class Session
@@ -160,6 +168,8 @@ public:
     int addRequest (std::string);
     Status answerRequest (int, std::string);
     Status record (bool, const Actor&);
+    /** Where recordings go from now on, and whether as FLAC and not WAV. */
+    void setRecording (std::string folder, bool isFlac);
 
     // Slow things run as jobs --------------------------------------------------------------------
     int import (std::vector<std::string> paths, const Actor&);
@@ -168,6 +178,7 @@ public:
     int exportSet (std::string file, const Actor&);
     void cancelJob (int);
     void openFolder (std::string);
+    void setOpenFolders (std::vector<std::string>);
 
     /** Renders and judges mixes of the plan, or of other versions of it. Blocks, so call it from a worker. */
     Result<critic::Audition> audition (int mix, const std::string& script = {}, bool keepAudio = false,
