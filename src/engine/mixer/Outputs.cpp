@@ -1,6 +1,6 @@
 #include "engine/mixer/Outputs.h"
 
-namespace aidj::engine
+namespace aidj::engine::mix
 {
 namespace
 {

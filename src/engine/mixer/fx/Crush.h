@@ -3,7 +3,7 @@
 #include "dsp/devices/crush/CrushDevice.h"
 #include "engine/mixer/fx/Insert.h"
 
-namespace aidj::engine
+namespace aidj::engine::mix
 {
 /** Samples the sound again, coarsely. The device works ten samples behind, so the whole sound moves
     back by a fifth of a millisecond while this is on. */

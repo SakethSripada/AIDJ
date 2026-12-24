@@ -1,5 +1,4 @@
 #include "Measure.h"
-#include "engine/mixer/Tone.h"
 #include <catch2/catch_test_macros.hpp>
 
 using namespace aidj;

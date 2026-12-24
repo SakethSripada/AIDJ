@@ -5,7 +5,7 @@
 #include "dsp/dynamics/PeakLimiter.h"
 #include "engine/mixer/Blocks.h"
 
-namespace aidj::engine
+namespace aidj::engine::mix
 {
 /** A limiter that is always on and lets nothing past -1 dBTP, whatever comes in. Its delay is the same
     for every bus, so that they can be mixed again afterwards. */

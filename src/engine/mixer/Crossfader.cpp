@@ -1,7 +1,7 @@
 #include "engine/mixer/Crossfader.h"
 #include "dsp/core/Math.h"
 
-namespace aidj::engine
+namespace aidj::engine::mix
 {
 Crossfader::Sides Crossfader::gains (float position, float curve, float likeness)
 {

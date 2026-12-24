@@ -9,6 +9,8 @@
 
 namespace aidj::engine
 {
+using namespace mix;
+
 struct Mixer::Impl
 {
     explicit Impl (const Config& config)

@@ -134,6 +134,11 @@ TEST_CASE ("The time of the echo can be moved without clicks or a change of pitc
 
     CHECK (loudestClick (rig.takeDeck (0).left()) < -80);
 
+    // A lane that moves it all the time goes from one to the next as fast as the fades allow.
+    rig.set (fxSetting (0, Fx::echo, 0), 0.25f, 2);
+    rig.advance (2 * second);
+    CHECK (loudestClick (rig.takeDeck (0).left()) < -80);
+
     // The tempo glides by 10 % over eight beats.
     for (int i = 0; i < 400; ++i) { rig.bpm = 120 + 12.0 * i / 400; rig.advanceBeats (0.02); }
     CHECK (loudestClick (rig.takeDeck (0).left()) < -80);
@@ -191,7 +196,7 @@ TEST_CASE ("The reverb takes as long as it says and keeps out of the bass")
 TEST_CASE ("Effects with tails are about as loud as the track at full amount", "[levels]")
 {
     // Shaped like music: falling by 3 dB per octave.
-    const auto pink = [] (std::uint64_t) -> Source
+    const auto pink = []() -> Source
     {
         auto state = std::make_shared<std::array<std::array<double, 3>, 2>>();
         return [state] (Frame n, int, int c)
@@ -210,14 +215,14 @@ TEST_CASE ("Effects with tails are about as loud as the track at full amount", "
         const auto level = [&] (float amount)
         {
             MixerRig rig;
-            rig.play (0, pink (1));
+            rig.play (0, pink());
             rig.snap (fxAmount (0, effect), amount);
             rig.advance (6 * second);
             return db (rms (part (rig.takeDeck (0).left(), 3 * second, 6 * second)));
         };
 
         const double rise = level (1) - level (0), half = level (0.5f) - level (0);
-        WARN (nameOf (effect) << " adds " << rise << " dB at full and " << half << " dB at half amount");
+        INFO (nameOf (effect) << " adds " << rise << " dB at full and " << half << " dB at half amount");
         CHECK (rise > 1.0);
         CHECK (rise < 3.5);
     }

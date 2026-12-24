@@ -5,7 +5,7 @@
 #include <cmath>
 
 /** What the parts of the mixer share: ramps over one quantum and sums of blocks. */
-namespace aidj::engine
+namespace aidj::engine::mix
 {
 using Ramp = ParamBlock::Ramp;
 

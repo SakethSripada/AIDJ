@@ -3,7 +3,7 @@
 #include "dsp/filter/Crossover.h"
 #include "engine/mixer/Blocks.h"
 
-namespace aidj::engine
+namespace aidj::engine::mix
 {
 /** Three bands that add up to a flat response, each with a gain down to true silence.
 

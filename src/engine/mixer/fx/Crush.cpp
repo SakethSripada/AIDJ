@@ -1,6 +1,6 @@
 #include "engine/mixer/fx/Crush.h"
 
-namespace aidj::engine
+namespace aidj::engine::mix
 {
 Crush::Crush (double sampleRate)
 {

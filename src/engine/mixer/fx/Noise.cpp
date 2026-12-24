@@ -2,7 +2,7 @@
 #include "dsp/core/Math.h"
 #include "dsp/core/Random.h"
 
-namespace aidj::engine
+namespace aidj::engine::mix
 {
 namespace
 {

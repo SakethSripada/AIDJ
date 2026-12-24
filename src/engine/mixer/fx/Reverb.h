@@ -4,7 +4,7 @@
 #include "engine/mixer/fx/Insert.h"
 #include "engine/mixer/fx/Tail.h"
 
-namespace aidj::engine
+namespace aidj::engine::mix
 {
 /** A hall. */
 class Reverb

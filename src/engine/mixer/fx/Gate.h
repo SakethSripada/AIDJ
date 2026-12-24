@@ -2,7 +2,7 @@
 
 #include "engine/mixer/fx/Insert.h"
 
-namespace aidj::engine
+namespace aidj::engine::mix
 {
 /** Opens and shuts in a pattern of sixteen steps that hangs on the beat of the set, not on when it was
     switched on. It is fully open where a step begins, so that a kick there keeps its attack. */

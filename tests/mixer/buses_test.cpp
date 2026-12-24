@@ -42,22 +42,22 @@ TEST_CASE ("The crossfader closes fully at its ends and keeps the power even bet
     {
         for (float end : { 0.965f, 1.0f })
         {
-            CHECK (Crossfader::gains (end, curve, 0).left == 0);
-            CHECK (Crossfader::gains (end, curve, 0).right == 1);
-            CHECK (Crossfader::gains (-end, curve, 0).right == 0);
-            CHECK (Crossfader::gains (-end, curve, 0).left == 1);
+            CHECK (mix::Crossfader::gains (end, curve, 0).left == 0);
+            CHECK (mix::Crossfader::gains (end, curve, 0).right == 1);
+            CHECK (mix::Crossfader::gains (-end, curve, 0).right == 0);
+            CHECK (mix::Crossfader::gains (-end, curve, 0).left == 1);
         }
     }
 
     for (float x = -1; x <= 1; x += 0.05f)
     {
-        const auto even = Crossfader::gains (x, 0, 0), same = Crossfader::gains (x, 0, 1);
+        const auto even = mix::Crossfader::gains (x, 0, 0), same = mix::Crossfader::gains (x, 0, 1);
         CHECK (std::abs (even.left * even.left + even.right * even.right - 1) < 1.0e-5);
         CHECK (std::abs (same.left + same.right - 1) < 1.0e-5);
     }
 
-    CHECK (Crossfader::gains (0, 1, 0).left == 1);
-    CHECK (Crossfader::gains (0, 1, 0).right == 1);
+    CHECK (mix::Crossfader::gains (0, 1, 0).left == 1);
+    CHECK (mix::Crossfader::gains (0, 1, 0).right == 1);
 }
 
 TEST_CASE ("In the middle of the crossfader the same track on both sides is as loud as one")
@@ -148,6 +148,7 @@ TEST_CASE ("The music makes room for a voice, through its pauses, and the booth 
     // 300 ms of voice, 200 ms of pause.
     rig.mic = [] (Frame n, int, int) { return n < 4 * second && n % (second / 2) < second * 3 / 10 ? 0.2f * (float) std::sin (0.2 * (double) n) : 0.0f; };
     rig.advance (8 * second);
+    CHECK (rig.allocations == 0);
     const auto booth = rig.takeBooth().left(), master = rig.takeMaster().left();
     const auto level = [&] (double from, double to) { return db (toneLevel (part (booth, from * second, to * second), 440) / 0.2); };
 
@@ -299,4 +300,24 @@ TEST_CASE ("Everything at once: repeatable, without allocations, and at a reason
 
     const auto first = play(), second = play();
     CHECK (first.channels == second.channels);
+}
+
+TEST_CASE ("The same holds at other sample rates")
+{
+    for (double rate : { 48000.0, 96000.0 })
+    {
+        MixerRig rig (rate, 2);
+        rig.play (0, sine (1000, 0.25f, rate));
+        rig.snap (deckParam (0, DeckParam::low), 0);
+        rig.advance ((Frame) rate / 2);
+        auto out = rig.takeMaster().left();
+        CHECK (std::abs (db (toneLevel (part (out, rate / 4, rate / 2), 1000, rate) / 0.25)) < 0.3);
+
+        for (int f = 0; f < numFx; ++f) rig.set (fxAmount (0, (Fx) f), 1);
+        rig.play (1, noise (2));
+        rig.advance ((Frame) rate);
+        out = rig.takeMaster().left();
+        CHECK (dsp::test::truePeakDb (out) <= -1.0);
+        CHECK (rig.allocations == 0);
+    }
 }

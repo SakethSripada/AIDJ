@@ -6,7 +6,7 @@
 #include "engine/mixer/fx/Roll.h"
 #include <bit>
 
-namespace aidj::engine
+namespace aidj::engine::mix
 {
 namespace
 {

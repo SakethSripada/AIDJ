@@ -1,6 +1,6 @@
 #include "engine/mixer/fx/Gate.h"
 
-namespace aidj::engine
+namespace aidj::engine::mix
 {
 namespace
 {

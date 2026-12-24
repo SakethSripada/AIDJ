@@ -3,7 +3,7 @@
 #include "engine/mixer/Blocks.h"
 #include "media/PcmAsset.h"
 
-namespace aidj::engine
+namespace aidj::engine::mix
 {
 /** Plays short sounds on top of the decks: pads, and the one-shots of a plan. */
 class Sampler

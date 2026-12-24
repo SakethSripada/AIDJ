@@ -2,7 +2,7 @@
 
 #include "engine/mixer/Blocks.h"
 
-namespace aidj::engine
+namespace aidj::engine::mix
 {
 /** The gain that the crossfader gives to each deck.
 

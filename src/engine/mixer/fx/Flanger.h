@@ -5,7 +5,7 @@
 #include "engine/mixer/fx/Insert.h"
 #include "engine/mixer/fx/LowKeeper.h"
 
-namespace aidj::engine
+namespace aidj::engine::mix
 {
 /** The sound and a copy of it that comes 0.4 to 8 ms later, moving in time with the set. Both sides move
     together, so that nothing is lost where a club plays in mono. */

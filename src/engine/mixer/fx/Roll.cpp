@@ -3,7 +3,7 @@
 #include <bit>
 #include <utility>
 
-namespace aidj::engine
+namespace aidj::engine::mix
 {
 namespace
 {
