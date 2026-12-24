@@ -74,7 +74,7 @@ struct Clumsy
 
 TEST_CASE ("Whatever is pressed, the decks end up in order", "[booth][fuzz]")
 {
-    for (unsigned seed = 1; seed <= 40; ++seed)
+    for (unsigned seed = 1; seed <= 25; ++seed)
     {
         BoothStage s;
         for (int d = 0; d < 2; ++d)
@@ -95,9 +95,18 @@ TEST_CASE ("Whatever is pressed, the decks end up in order", "[booth][fuzz]")
         }
 
         Clumsy hands (s, seed);
-        for (int round = 0; round < 6; ++round)
+        for (int round = 0; round < 10; ++round)
         {
-            for (int i = 0; i < 12; ++i)
+            // Most of what can go wrong needs decks that play.
+            for (int d = 0; d < 2; ++d)
+            {
+                if (s.deck (d).isPlaying || hands.below (5) == 0) continue;
+                s.booth.seek (d, 10 + hands.below (60));
+                s.tap (d, Button::play);
+                hands.note ("seek and play", d);
+            }
+
+            for (int i = 0; i < 6; ++i)
             {
                 hands.act();
                 if (hands.below (3) != 0) s.runFrames (blockFrames * (1 + hands.below (12)));
@@ -123,7 +132,8 @@ TEST_CASE ("Whatever is pressed, the decks end up in order", "[booth][fuzz]")
                 // Nobody holds a loop any more, so if there is one, it's the one that RELOOP goes to.
                 if (deck.loopBeats > 0) CHECK (std::abs (status.loopInSeconds * status.track->analysis->grid.bpmAt (0) / 60 - deck.loopStart) < 1.0e-4);
 
-                if (deck.isPlaying && deck.locksPhase)
+                // A loop that isn't of whole beats has none in common with the set as long as it is on.
+                if (deck.isPlaying && deck.locksPhase && std::abs (std::remainder (deck.loopBeats, 1.0)) < 1.0e-9)
                 {
                     const double off = std::remainder (deck.beat - deck.phaseOffset - s.engine.snapshot().beat, 1.0);
                     CHECK (std::abs (off) < 1.0e-6);

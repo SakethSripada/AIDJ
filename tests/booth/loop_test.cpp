@@ -58,8 +58,16 @@ TEST_CASE ("A loop begins at the closest beat, also ahead", "[booth][loop]")
         CHECK (std::abs (std::remainder (s.beat (1) - before - blockFrames / rate * 2, row.beats)) < exactly);
         s.run (4);
         CHECK (s.beat (1) < row.start + row.beats + exactly);
-        // Loops of whole beats keep the clicks together.
-        if (row.beats >= 1) CHECK (s.isInTime());
+        // Loops of whole beats keep the clicks together, and after shorter ones they are together again.
+        if (row.beats < 1)
+        {
+            s.run (0.13);
+            if (row.press < 9.5)    s.tap (1, Button::loop, row.argument);
+            else                    for (double b = row.beats; b < 1; b *= 2) s.tap (1, Button::loopDouble);
+            s.start = s.now();
+            s.run (3);
+        }
+        CHECK (s.isInTime());
     }
 
     LoopStage s;
