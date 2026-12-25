@@ -46,6 +46,9 @@ void* operator new (std::size_t n)                                          { re
 void* operator new[] (std::size_t n)                                        { return allocate (n); }
 void* operator new (std::size_t n, std::align_val_t a)                      { return allocate (n, (std::size_t) a); }
 void* operator new[] (std::size_t n, std::align_val_t a)                    { return allocate (n, (std::size_t) a); }
+// These call the ones above, except with a sanitizer. Sorting uses them.
+void* operator new (std::size_t n, const std::nothrow_t&) noexcept          { try { return allocate (n); } catch (...) { return nullptr; } }
+void* operator new[] (std::size_t n, const std::nothrow_t&) noexcept        { try { return allocate (n); } catch (...) { return nullptr; } }
 void operator delete (void* p) noexcept                                     { release (p); }
 void operator delete[] (void* p) noexcept                                   { release (p); }
 void operator delete (void* p, std::size_t) noexcept                        { release (p); }

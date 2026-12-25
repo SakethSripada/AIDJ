@@ -1,12 +1,49 @@
 #include "Allocations.h"
 #include "ClickDetector.h"
 #include "EngineTests.h"
+#include "engine/deck/TapeReader.h"
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
 using namespace spritz;
 using namespace spritz::engine;
 using namespace spritz::engine::test;
+
+TEST_CASE ("the tape is read in one go, also before the track begins", "[engine][deck]")
+{
+    struct Straight : Course
+    {
+        double tapeAt (double ahead) const noexcept override    { return ahead; }
+        Piece pieceAt (Frame) const noexcept override           { return {}; }
+    } course;
+
+    struct Counted : PcmAsset
+    {
+        mutable int reads = 0;
+        Frame frames() const override                           { return 1000; }
+        int stems() const override                              { return 1; }
+        bool read (int, Frame start, std::span<float> left, std::span<float> right) const noexcept override
+        {
+            ++reads;
+            for (std::size_t i = 0; i < left.size(); ++i) left[i] = right[i] = (float) (start + (Frame) i);
+            return true;
+        }
+    } asset;
+
+    std::array<float, 256> left, right;
+    ChannelPointers out {};
+    out[0] = left.data(); out[1] = right.data();
+
+    for (const Frame start : { (Frame) -5000, (Frame) -100, (Frame) 0, (Frame) 700 })
+    {
+        TapeReader reader;
+        asset.reads = 0;
+        CHECK (reader.read (course, asset, start, 256, out));
+        CHECK (asset.reads == 1);
+        CHECK (left[0] == (float) start);
+        CHECK (right[255] == (float) (start + 255));
+    }
+}
 
 TEST_CASE ("At its own tempo a record comes out bit for bit", "[engine]")
 {

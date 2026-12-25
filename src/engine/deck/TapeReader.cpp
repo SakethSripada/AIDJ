@@ -55,7 +55,9 @@ bool TapeReader::read (const Course& course, const PcmAsset& asset, Frame start,
         const Frame tape = start + done;
         auto piece = course.pieceAt (tape);
         piece.fadeFrames = std::min (piece.fadeFrames, longestFade);
-        const auto count = (int) std::min<Frame> (frames - done, std::max<Frame> (1, piece.end - tape));
+        // The last piece never ends, and what is before the track has a negative place: the difference might not fit.
+        const int wanted = frames - done;
+        const int count = piece.end - wanted > tape ? wanted : (int) std::max<Frame> (1, piece.end - tape);
 
         for (int stem = 0; stem < asset.stems(); ++stem)
         {
