@@ -27,9 +27,10 @@ FetchContent_Declare(asio
     GIT_TAG 231cb29bab30f82712fcd54faaea42424cc6e710    # 1.36.0
     EXCLUDE_FROM_ALL)
 
-# One header out of a repository of many. Writes PNG.
+# One header out of a repository of many. Writes PNG. GitHub sometimes turns away its own runners, so there is a mirror.
 FetchContent_Declare(stb_image_write
     URL https://raw.githubusercontent.com/nothings/stb/21866938dc8288aec83f31bb02e655a0d3847cd7/stb_image_write.h
+        https://cdn.jsdelivr.net/gh/nothings/stb@21866938dc8288aec83f31bb02e655a0d3847cd7/stb_image_write.h
     URL_HASH SHA256=5d89edc8bffd848f3e138b2a1dbec67aadbed591894bde16ade7c83dc233af9b
     DOWNLOAD_NO_EXTRACT ON)
 
