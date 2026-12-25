@@ -5,7 +5,7 @@
 #include "engine/Telemetry.h"
 #include <memory>
 
-namespace aidj::engine
+namespace spritz::engine
 {
 struct Config
 {

@@ -1,6 +1,6 @@
 #include "Pictures.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 namespace
 {

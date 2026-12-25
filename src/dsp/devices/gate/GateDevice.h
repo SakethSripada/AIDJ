@@ -5,7 +5,7 @@
 #include "dsp/devices/gate/GateParameters.h"
 #include "dsp/dynamics/DynamicsCore.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Turns down what is quiet: a gate that a level or notes open, a downward expander, or an
     upward one that lifts the hits instead. Both channels always move together. */

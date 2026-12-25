@@ -4,7 +4,7 @@
 #include "booth/Desk.h"
 #include "booth/Loading.h"
 
-namespace aidj::booth
+namespace spritz::booth
 {
 /** The rules of the buttons of one deck, as they are written down in docs/decks.md. Each group of them has a file
     of its own: Transport, Cues, Loops, Sync, Platter and Loading. Times are seconds of the track, and beats those of

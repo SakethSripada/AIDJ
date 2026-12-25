@@ -4,9 +4,9 @@
 #include <algorithm>
 #include <cmath>
 
-using namespace aidj;
-using namespace aidj::midi;
-using namespace aidj::midi::test;
+using namespace spritz;
+using namespace spritz::midi;
+using namespace spritz::midi::test;
 using Shine = booth::DeckStatus::Lamp;
 
 namespace

@@ -2,7 +2,7 @@
 
 #include "autopilot/Autopilot.h"
 
-namespace aidj::autopilot
+namespace spritz::autopilot
 {
 /** When an item should give way to the next, in bars of its track. */
 struct Leaving

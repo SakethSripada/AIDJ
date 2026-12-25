@@ -4,7 +4,7 @@
 #include "dsp/control/Meter.h"
 #include "dsp/devices/saturator/SaturatorEngine.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** A saturator and clipper with a choice of curves. */
 class SaturatorDevice final : public Processor

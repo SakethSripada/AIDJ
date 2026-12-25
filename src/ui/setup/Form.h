@@ -2,7 +2,7 @@
 
 #include "ui/theme/Text.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Rows of settings: a label, a control, and under it a note where the choice needs one. */
 class Form : public juce::Component

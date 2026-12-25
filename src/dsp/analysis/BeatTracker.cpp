@@ -5,7 +5,7 @@
 #include <numeric>
 #include <optional>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 namespace
 {

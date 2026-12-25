@@ -1,13 +1,13 @@
 #include "control/script/Statements.h"
 #include "control/tools/Tool.h"
 
-namespace aidj::control
+namespace spritz::control
 {
 Status mustBeAllowed (const session::Actor& by, session::Permission needed, std::string_view what)
 {
     if (by.permission >= needed) return Ok {};
     return Error { std::string (what) + " needs the permission " + std::string (nameOf (needed)) + ", and you have " + std::string (nameOf (by.permission))
-                   + ". Only the human can change that, in AIDJ under the agent's name" };
+                   + ". Only the human can change that, in Spritz DJ under the agent's name" };
 }
 
 Result<TrackRef> trackFor (const Call& c, std::string_view ref)

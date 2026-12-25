@@ -12,7 +12,7 @@
  #include <unistd.h>
 #endif
 
-namespace aidj::devices
+namespace spritz::devices
 {
 #if JUCE_MAC
 struct StaysAwake::Hold
@@ -41,7 +41,7 @@ struct StaysAwake::Hold                         // belongs to the thread, so it 
     Systems without it have no such lock to ask for. */
 struct StaysAwake::Hold
 {
-    Hold()      { process.start (juce::StringArray { "systemd-inhibit", "--what=idle:sleep", "--who=AIDJ", "--why=Music is playing", "tail", "-f", "/dev/null", "--pid=" + juce::String (getpid()) }, 0); }
+    Hold()      { process.start (juce::StringArray { "systemd-inhibit", "--what=idle:sleep", "--who=Spritz DJ", "--why=Music is playing", "tail", "-f", "/dev/null", "--pid=" + juce::String (getpid()) }, 0); }
     ~Hold()     { process.kill(); }
     juce::ChildProcess process;
 };

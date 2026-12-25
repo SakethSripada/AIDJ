@@ -4,7 +4,7 @@
 #include "ui/support/Hint.h"
 #include <juce_gui_basics/juce_gui_basics.h>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** What is on a deck: number, picture, title, and in fixed columns the time, the key and the tempo. When it gets
     narrow the title gives way, never a number. */

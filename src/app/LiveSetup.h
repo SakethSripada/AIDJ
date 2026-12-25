@@ -3,7 +3,7 @@
 #include "app/FileDialog.h"
 #include "app/Program.h"
 
-namespace aidj::app
+namespace spritz::app
 {
 /** The settings of the running program. */
 class LiveSetup final : public ui::SetupHost

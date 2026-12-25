@@ -5,7 +5,7 @@
 #include "mcp/protocol/Json.h"
 
 /** The tools, one function each. Every one gets the same picture of the program and answers with text. */
-namespace aidj::control
+namespace spritz::control
 {
 struct Call
 {

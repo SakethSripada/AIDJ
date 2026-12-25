@@ -7,7 +7,7 @@
 #include <cmath>
 
 /** Hearing mixes before the audience does. All of it runs on whatever thread asks, never on the session's. */
-namespace aidj::session
+namespace spritz::session
 {
 using control::refOf;
 

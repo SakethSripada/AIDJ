@@ -22,7 +22,7 @@
 
     Everything is written under "unfinished" first and then moved to its place in one step, so whatever is in its
     place is whole, even if the program was ended in the middle. */
-namespace aidj::analysis
+namespace spritz::analysis
 {
 namespace fs = std::filesystem;
 

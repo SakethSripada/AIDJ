@@ -3,7 +3,7 @@
 #include "analysis/beats/OnsetCurve.h"
 #include "music/BeatGrid.h"
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** What drums say about a grid that was found without the model, which tends to be right about the pulse
     and wrong about which part of it is the beat. */

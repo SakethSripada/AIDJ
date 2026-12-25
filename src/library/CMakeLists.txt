@@ -1,1 +1,1 @@
-aidj_module(aidj_library LINK aidj_music PRIVATE_LINK aidj_sqlite aidj_taglib expat utf8proc)
+spritz_module(spritz_library LINK spritz_music PRIVATE_LINK spritz_sqlite spritz_taglib expat utf8proc)

@@ -8,7 +8,7 @@
 #include <fstream>
 
 /** Lists of tracks as files that other programs and people can read. */
-namespace aidj::library
+namespace spritz::library
 {
 namespace
 {

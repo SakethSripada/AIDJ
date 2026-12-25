@@ -6,7 +6,7 @@
 #include "ui/theme/Text.h"
 #include <cmath>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 namespace
 {

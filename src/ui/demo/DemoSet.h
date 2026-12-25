@@ -3,7 +3,7 @@
 #include "session/Session.h"
 #include <vector>
 
-namespace aidj::ui::demo
+namespace spritz::ui::demo
 {
 /** A set of five mixed tracks with an agent at work on it. The plan and its timeline are written by hand here,
     so that the window can be drawn without the compiler of plans. */

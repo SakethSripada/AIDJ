@@ -5,7 +5,7 @@
 #include "engine/mixer/fx/Noise.h"
 #include <utility>
 
-namespace aidj::engine::mix
+namespace spritz::engine::mix
 {
 /** The way of one deck through the mixer, from its stems to what it adds to the master. */
 class Strip

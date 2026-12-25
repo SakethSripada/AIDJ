@@ -7,7 +7,7 @@
 #include <string_view>
 
 /** Everything in the mixer that can be moved: by the plan, by a hand, or by a live action. */
-namespace aidj::engine
+namespace spritz::engine
 {
 inline constexpr int maxDecks = 8;              // the interface shows four; a plan may layer more
 inline constexpr int numSampleSlots = 16;

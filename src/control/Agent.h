@@ -4,7 +4,7 @@
 #include "mcp/protocol/Protocol.h"
 #include <map>
 
-namespace aidj::control
+namespace spritz::control
 {
 /** One connected agent, as long as it is connected. */
 struct Agent

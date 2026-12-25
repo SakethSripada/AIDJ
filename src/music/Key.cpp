@@ -3,7 +3,7 @@
 #include <cctype>
 #include <utility>
 
-namespace aidj
+namespace spritz
 {
 namespace
 {

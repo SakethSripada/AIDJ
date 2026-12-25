@@ -4,7 +4,7 @@
 #include <array>
 #include <vector>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Delays a stereo signal by a fixed number of samples, a block at a time. Use it to line up
     a signal with another that went through something with latency. */

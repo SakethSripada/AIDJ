@@ -4,8 +4,8 @@
 #include <ctime>
 #include <functional>
 
-using namespace aidj;
-using namespace aidj::critic::test;
+using namespace spritz;
+using namespace spritz::critic::test;
 using critic::Finding;
 
 namespace

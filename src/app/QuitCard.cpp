@@ -1,6 +1,6 @@
 #include "QuitCard.h"
 
-namespace aidj::app
+namespace spritz::app
 {
 using namespace ui;
 

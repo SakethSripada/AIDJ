@@ -1,7 +1,7 @@
 #include "ConvolutionKernel.h"
 #include <algorithm>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 ConvolutionKernel::ConvolutionKernel (std::span<const float> left, std::span<const float> right)
     : ConvolutionKernel (std::array<std::span<const float>, numPaths> { left, right, {}, {} })

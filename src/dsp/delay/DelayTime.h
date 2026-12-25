@@ -2,7 +2,7 @@
 
 #include "dsp/core/Math.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Moves a delay time to a new value in one of two ways: by gliding, which bends the pitch
     like a tape machine, or by fading between two read positions, which doesn't. */

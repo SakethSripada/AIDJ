@@ -3,7 +3,7 @@
 #include "analysis/key/KeyModel.h"
 #include <optional>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 struct FoundKey
 {

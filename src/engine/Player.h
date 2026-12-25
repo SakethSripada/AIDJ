@@ -5,7 +5,7 @@
 #include "engine/time/Automation.h"
 #include <deque>
 
-namespace aidj::engine
+namespace spritz::engine
 {
 /** Plays one-shot sounds. The mixer does, behind this. */
 class SamplePlayer

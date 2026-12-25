@@ -1,6 +1,6 @@
 #include "MessageStream.h"
 
-namespace aidj::mcp
+namespace spritz::mcp
 {
 MessageStream::MessageStream (LocalSocket s) : socket (std::move (s)) {}
 

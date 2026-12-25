@@ -6,7 +6,7 @@
 #include <string_view>
 
 /** Single words of the notation: values with their units. */
-namespace aidj::plan
+namespace spritz::plan
 {
 Result<float> parseValue (std::string_view word, const engine::ParamInfo&);
 

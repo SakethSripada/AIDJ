@@ -2,7 +2,7 @@
 #include <cstdlib>
 #include <filesystem>
 
-namespace aidj::host
+namespace spritz::host
 {
 namespace fs = std::filesystem;
 
@@ -20,7 +20,7 @@ std::string textOf (const fs::path& path)
 std::string usualHome()
 {
     const auto variable = [] (const char* name) { const auto* value = std::getenv (name); return fs::path (value != nullptr ? value : ""); };
-    if (const auto wanted = variable ("AIDJ_HOME"); wanted.is_absolute()) return textOf (wanted);
+    if (const auto wanted = variable ("SPRITZ_DJ_HOME"); wanted.is_absolute()) return textOf (wanted);
    #if defined (_WIN32)
     const auto base = variable ("APPDATA");
    #elif defined (__APPLE__)
@@ -28,7 +28,7 @@ std::string usualHome()
    #else
     const auto base = ! variable ("XDG_CONFIG_HOME").empty() ? variable ("XDG_CONFIG_HOME") : variable ("HOME").empty() ? fs::path() : variable ("HOME") / ".config";
    #endif
-    return base.empty() ? "" : textOf (base / "AIDJ");
+    return base.empty() ? "" : textOf (base / "Spritz DJ");
 }
 }
 

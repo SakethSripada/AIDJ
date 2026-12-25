@@ -5,7 +5,7 @@
 #include "dsp/control/TickSmoother.h"
 #include "dsp/core/Double2.h"
 
-namespace aidj::dsp::filter
+namespace spritz::dsp::filter
 {
 inline constexpr int tickLength = 16;
 

@@ -3,7 +3,7 @@
 #include <cmath>
 #include <string>
 
-namespace aidj
+namespace spritz
 {
 TempoMap::TempoMap() : segments { { 0, 0, 120.0 / (60.0 * 44100.0), 0 } }, given { Point {} } {}
 

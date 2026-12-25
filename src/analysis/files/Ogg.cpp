@@ -8,7 +8,7 @@
 #define OV_EXCLUDE_STATIC_CALLBACKS
 #include <vorbis/vorbisfile.h>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 namespace
 {

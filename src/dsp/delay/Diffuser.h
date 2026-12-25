@@ -3,7 +3,7 @@
 #include "dsp/delay/LaneBlock.h"
 #include "dsp/delay/ReverbDecay.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Turns one click into thousands of echoes before it reaches the reverb's feedback loop.
 

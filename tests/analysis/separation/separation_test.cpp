@@ -9,8 +9,8 @@
 #include <filesystem>
 #include <fstream>
 
-using namespace aidj;
-using namespace aidj::analysis;
+using namespace spritz;
+using namespace spritz::analysis;
 
 namespace
 {
@@ -74,8 +74,8 @@ struct Halves : Separator
 /** A folder with the models; tools/models makes them. */
 std::string modelFolder()
 {
-    const auto* folder = std::getenv ("AIDJ_TEST_MODELS");
-    if (folder == nullptr || ! hasModels (folder, ModelSet::spleeter)) SKIP ("AIDJ_TEST_MODELS isn't set to a folder with the models");
+    const auto* folder = std::getenv ("SPRITZ_TEST_MODELS");
+    if (folder == nullptr || ! hasModels (folder, ModelSet::spleeter)) SKIP ("SPRITZ_TEST_MODELS isn't set to a folder with the models");
     return folder;
 }
 }
@@ -135,7 +135,7 @@ TEST_CASE ("A separation can be stopped, and says so when the models are missing
 
 TEST_CASE ("Models are known by name and size, and damaged ones by their hash")
 {
-    const auto folder = std::filesystem::temp_directory_path() / "aidj-model-test";
+    const auto folder = std::filesystem::temp_directory_path() / "spritz-model-test";
     std::filesystem::create_directories (folder);
     const auto offered = std::ranges::count_if (modelFiles(), &ModelFile::isOffered);
     CHECK (missingModels (folder.string()).size() == (std::size_t) offered);

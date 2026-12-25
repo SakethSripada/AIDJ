@@ -3,7 +3,7 @@
 #include <juce_core/juce_core.h>
 
 /** Measures that the painting of the wave zone shares between its files. */
-namespace aidj::ui::wave
+namespace spritz::ui::wave
 {
 constexpr int laneForNames = 80, moveBar = 13, handle = 9;
 

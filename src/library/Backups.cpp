@@ -8,7 +8,7 @@
 #include <sqlite3.h>
 #include <vector>
 
-namespace aidj::library
+namespace spritz::library
 {
 namespace
 {
@@ -28,7 +28,7 @@ std::vector<fs::path> copiesIn (const fs::path& folder, const std::string& libra
     std::vector<fs::path> copies;
     std::error_code problem;
     for (fs::directory_iterator at (folder, problem), end; ! problem && at != end; at.increment (problem))
-        if (at->path().extension() == ".aidjlibrary" && fromPath (at->path().filename()).starts_with (library + " ")) copies.push_back (at->path());
+        if (at->path().extension() == ".spritzdjlibrary" && fromPath (at->path().filename()).starts_with (library + " ")) copies.push_back (at->path());
     std::sort (copies.begin(), copies.end());
     return copies;
 }
@@ -70,7 +70,7 @@ std::string Backups::folderFor (const std::string& file)
 
 void Backups::makeNow (const std::string& file, const std::string& note)
 {
-    copyTo (file, toPath (folderFor (file)) / toPath (fileStem (file) + " " + today() + " " + note + ".aidjlibrary"), nullptr);
+    copyTo (file, toPath (folderFor (file)) / toPath (fileStem (file) + " " + today() + " " + note + ".spritzdjlibrary"), nullptr);
 }
 
 Backups::Backups (std::string file)
@@ -78,7 +78,7 @@ Backups::Backups (std::string file)
     const auto folder = toPath (folderFor (file));
     const auto name = fileStem (file);
     const auto copies = copiesIn (folder, name);
-    const auto target = folder / (name + " " + today() + ".aidjlibrary");
+    const auto target = folder / (name + " " + today() + ".spritzdjlibrary");
 
     std::error_code problem;
     if (fs::exists (target, problem)) return;

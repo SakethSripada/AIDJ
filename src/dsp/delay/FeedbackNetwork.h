@@ -4,7 +4,7 @@
 #include "dsp/delay/LaneBlock.h"
 #include "dsp/delay/ReverbDecay.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Sixteen delay lines that feed each other: the part of a reverb that makes the tail.
 

@@ -4,8 +4,8 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 
-using namespace aidj;
-using namespace aidj::analysis;
+using namespace spritz;
+using namespace spritz::analysis;
 using Catch::Matchers::WithinAbs;
 
 namespace

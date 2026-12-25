@@ -3,7 +3,7 @@
 #include "dsp/sample/SampleBuffer.h"
 #include <optional>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 struct KeyEstimate
 {

@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** The color of a transformer. The magnetic flux in its core is the voltage added up over
     time, so low notes reach the limits of the iron long before high ones do. For a sine the

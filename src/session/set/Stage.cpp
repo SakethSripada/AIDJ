@@ -3,7 +3,7 @@
 #include <cmath>
 #include <limits>
 
-namespace aidj::session
+namespace spritz::session
 {
 using engine::CompiledPlan;
 using engine::quantum;

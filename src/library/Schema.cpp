@@ -2,7 +2,7 @@
 #include <SQLiteCpp/Transaction.h>
 #include <array>
 
-namespace aidj::library
+namespace spritz::library
 {
 namespace
 {

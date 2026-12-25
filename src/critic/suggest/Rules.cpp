@@ -5,7 +5,7 @@
 #include <cmath>
 #include <optional>
 
-namespace aidj::critic
+namespace spritz::critic
 {
 namespace
 {

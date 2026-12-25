@@ -1,6 +1,6 @@
 #include "dsp/control/Envelope.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 int Envelope::lengthOf (Stage stage, const EnvelopeSettings& settings)
 {

@@ -2,7 +2,7 @@
 #include "ui/agent/AgentLine.h"
 #include "ui/theme/Surface.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 NextPanel::NextPanel (Source& s, const PlannedMoves& m) : source (s), moves (m)
 {

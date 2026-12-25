@@ -1,6 +1,6 @@
 #include "HintBar.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 namespace
 {

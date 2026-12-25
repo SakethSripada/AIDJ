@@ -4,7 +4,7 @@
 #include <mutex>
 #include <vector>
 
-namespace aidj::booth
+namespace spritz::booth
 {
 struct LoadRequest
 {

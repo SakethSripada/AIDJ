@@ -1,6 +1,6 @@
 #include "SoundCard.h"
 
-namespace aidj::devices
+namespace spritz::devices
 {
 namespace
 {

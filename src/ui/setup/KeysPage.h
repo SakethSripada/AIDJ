@@ -2,7 +2,7 @@
 
 #include "ui/setup/Page.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** What the keys of the keyboard do. */
 class KeysPage final : public SetupPage

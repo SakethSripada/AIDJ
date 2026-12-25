@@ -2,7 +2,7 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
-namespace aidj::test
+namespace spritz::test
 {
 /** Notes which parts of a view were marked for repainting, as its window would. */
 class PaintMarks

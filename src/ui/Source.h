@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Everything that the window sees and does goes through here. LiveSource is the running session;
     DemoSource makes it all up, for pictures, tests and work on the window without any music.

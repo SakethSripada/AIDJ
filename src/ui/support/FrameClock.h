@@ -2,7 +2,7 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Calls everything in the program that moves on its own, once per screen refresh.
 

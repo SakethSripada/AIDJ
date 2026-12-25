@@ -11,7 +11,7 @@
 #include <new>
 #include <set>
 
-namespace aidj::dsp::test
+namespace spritz::dsp::test
 {
 namespace
 {
@@ -139,7 +139,7 @@ void checkRealtimeSafety (const Factory& create)
         device->reset();
     };
 
-    CHECK (aidj::test::allocationsIn (work) == 0);
+    CHECK (spritz::test::allocationsIn (work) == 0);
 }
 
 void checkBadInput (const Factory& create)
@@ -177,7 +177,7 @@ void checkRandomSettings (const Factory& create)
             if (! p.automatable)
                 continue;
 
-            const float value = aidj::test::between (random, p.min, p.max);
+            const float value = spritz::test::between (random, p.min, p.max);
             device->setParameter (i, p.choices.empty() ? value : std::round (value));
         }
 
@@ -317,8 +317,8 @@ Stereo noise (float amplitude, std::size_t n, unsigned seed)
 
     for (std::size_t i = 0; i < n; ++i)
     {
-        s.left[i] = aidj::test::between (random, -amplitude, amplitude);
-        s.right[i] = aidj::test::between (random, -amplitude, amplitude);
+        s.left[i] = spritz::test::between (random, -amplitude, amplitude);
+        s.right[i] = spritz::test::between (random, -amplitude, amplitude);
     }
 
     return s;

@@ -6,7 +6,7 @@
 #include <span>
 #include <vector>
 
-namespace aidj::critic
+namespace spritz::critic
 {
 /** Third octaves from 200 Hz to 8 kHz, where instruments cover each other. */
 inline constexpr int numBands = 17;

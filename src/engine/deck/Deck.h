@@ -4,7 +4,7 @@
 #include "engine/deck/Strand.h"
 #include "engine/core/SpscQueue.h"
 
-namespace aidj::engine
+namespace spritz::engine
 {
 using EventQueue = SpscQueue<Event, 4096>;
 

@@ -5,7 +5,7 @@
 #include <functional>
 #include <vector>
 
-namespace aidj::autopilot
+namespace spritz::autopilot
 {
 /** The order in which to go through a number of things, when each step from one to another has a price and
     each thing would like to be at certain places. */

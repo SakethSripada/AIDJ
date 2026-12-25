@@ -2,7 +2,7 @@
 
 #include "ui/controls/Button.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Pages by their names. The chosen one is bright, with a line under it. */
 class TextTabs final : public juce::Component, public HintSource

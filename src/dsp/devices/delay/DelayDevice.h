@@ -9,7 +9,7 @@
 #include "dsp/filter/BandLimiter.h"
 #include "dsp/nonlinear/LoopSaturator.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** A stereo echo with filters, saturation and diffusion inside the feedback loop.
 

@@ -1,6 +1,6 @@
 #pragma once
 
-namespace aidj::dsp::eq
+namespace spritz::dsp::eq
 {
 inline constexpr int numBands = 24;
 

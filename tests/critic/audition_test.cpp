@@ -6,7 +6,7 @@
 #include <cmath>
 
 /** What the critic says about mixes that are fine and about ones that are broken in one way. */
-namespace aidj::critic::test
+namespace spritz::critic::test
 {
 namespace
 {

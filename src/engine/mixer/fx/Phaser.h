@@ -4,7 +4,7 @@
 #include "engine/mixer/fx/Insert.h"
 #include "engine/mixer/fx/LowKeeper.h"
 
-namespace aidj::engine::mix
+namespace spritz::engine::mix
 {
 /** Six all-pass stages, whose three notches wander in time with the set. */
 class Phaser final : public Insert

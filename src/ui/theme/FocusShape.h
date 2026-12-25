@@ -2,7 +2,7 @@
 
 #include "ui/theme/Theme.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** For a control whose focus ring should follow something other than its bounds, such as the
     circle of a knob. Others get a ring with the corners of a button. */

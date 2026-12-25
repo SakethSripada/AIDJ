@@ -1,7 +1,7 @@
 #include "engine/deck/StretchVoice.h"
 #include <algorithm>
 
-namespace aidj::engine
+namespace spritz::engine
 {
 bool StretchVoice::start (int channels, Frame clock, Frame audibleAt) noexcept
 {

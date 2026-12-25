@@ -5,7 +5,7 @@
 #include <string>
 
 /** A small band that plays club music to order, so that tests need no files and know everything. */
-namespace aidj::critic::test
+namespace spritz::critic::test
 {
 struct Song
 {

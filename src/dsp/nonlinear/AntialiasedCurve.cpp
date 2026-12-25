@@ -1,6 +1,6 @@
 #include "AntialiasedCurve.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 namespace
 {

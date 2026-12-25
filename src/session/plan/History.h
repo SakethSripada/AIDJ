@@ -4,7 +4,7 @@
 #include "session/Session.h"
 #include <deque>
 
-namespace aidj::session
+namespace spritz::session
 {
 /** The plan after every change, with who made it and why. */
 class History

@@ -2,7 +2,7 @@
 
 #include "analysis/key/KeyModel.h"
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** The notes of a track compared with what belongs to each key. */
 struct ScaleMatch

@@ -5,7 +5,7 @@
 #include <bungee/Bungee.h>
 #include <cmath>
 
-namespace aidj::engine
+namespace spritz::engine
 {
 namespace
 {

@@ -1,6 +1,6 @@
 #include "StemsPage.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 StemsPage::StemsPage (SetupHost& h) : SetupPage (h)
 {

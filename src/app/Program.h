@@ -12,7 +12,7 @@
 #include "midi/ports/Ports.h"
 #include "ui/live/LiveSource.h"
 
-namespace aidj::app
+namespace spritz::app
 {
 /** Everything that runs behind the window: the session, the sound card, controllers, and the door for agents. */
 class Program final : private juce::Timer

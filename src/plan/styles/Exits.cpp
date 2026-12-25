@@ -3,7 +3,7 @@
 #include <cmath>
 
 /** Styles in which the old track ends and the new one begins. They work for any two tracks. */
-namespace aidj::plan::writing
+namespace spritz::plan::writing
 {
 void cut (Mix& mix, const Track& from, const Track& to, const SetPlan& plan)
 {

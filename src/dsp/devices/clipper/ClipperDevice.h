@@ -6,7 +6,7 @@
 #include "dsp/nonlinear/AntialiasedCurve.h"
 #include "dsp/resample/Oversampler.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Cuts peaks off at a ceiling. With several bands each is cut first, and then their sum. The
     oversampling filters are linear in phase, so what isn't cut comes out as it went in. */

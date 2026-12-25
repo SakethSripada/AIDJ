@@ -3,8 +3,8 @@
 #include <catch2/catch_test_macros.hpp>
 #include <ctime>
 
-using namespace aidj::dsp;
-using aidj::dsp::test::SyntheticSong;
+using namespace spritz::dsp;
+using spritz::dsp::test::SyntheticSong;
 
 namespace
 {

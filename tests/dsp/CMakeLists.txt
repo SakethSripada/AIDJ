@@ -1,1 +1,1 @@
-aidj_tests(aidj_dsp_tests LINK aidj_dsp)
+spritz_tests(spritz_dsp_tests LINK spritz_dsp)

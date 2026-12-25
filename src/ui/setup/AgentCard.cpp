@@ -2,7 +2,7 @@
 #include "ui/setup/Page.h"
 #include "ui/setup/PermissionText.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 namespace
 {

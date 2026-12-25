@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cctype>
 
-namespace aidj::mcp
+namespace spritz::mcp
 {
 namespace
 {
@@ -18,7 +18,7 @@ constexpr const char* serverKey = "io.modelcontextprotocol/serverInfo";
 
 constexpr int parseError = -32700, invalidRequest = -32600, methodNotFound = -32601, invalidParams = -32602, unsupportedVersion = -32022;
 
-Json serverInfo()       { return { { "name", "aidj" }, { "version", AIDJ_VERSION } }; }
+Json serverInfo()       { return { { "name", "spritz-dj" }, { "version", SPRITZ_VERSION } }; }
 Json capabilities()     { return { { "tools", Json::object() } }; }
 
 /** A member that is an object, or an empty object. */
@@ -62,7 +62,7 @@ std::string safeName (std::string_view given)
     }
 
     // Compared without punctuation, so that "You." is one of them too.
-    constexpr std::string_view reserved[] { "", "you", "user", "human", "person", "autopilot", "auto", "aidj", "system" };
+    constexpr std::string_view reserved[] { "", "you", "user", "human", "person", "autopilot", "auto", "spritz", "spritzdj", "system" };
     return std::find (std::begin (reserved), std::end (reserved), letters) != std::end (reserved) ? "agent" : name;
 }
 

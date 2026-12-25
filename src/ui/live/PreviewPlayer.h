@@ -5,7 +5,7 @@
 #include <atomic>
 #include <juce_core/juce_core.h>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Plays a track into the headphones, next to whatever the decks do. The engine knows nothing of it. */
 class PreviewPlayer

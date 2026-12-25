@@ -2,9 +2,9 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
-using namespace aidj;
-using namespace aidj::booth;
-using namespace aidj::booth::test;
+using namespace spritz;
+using namespace spritz::booth;
+using namespace spritz::booth::test;
 using Catch::Approx;
 
 namespace

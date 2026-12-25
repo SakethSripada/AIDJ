@@ -15,7 +15,7 @@
     #include <unistd.h>
 #endif
 
-namespace aidj::session
+namespace spritz::session
 {
 namespace
 {

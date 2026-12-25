@@ -9,9 +9,9 @@
 #include <numbers>
 #include <thread>
 
-using namespace aidj;
-using namespace aidj::session;
-using namespace aidj::session::test;
+using namespace spritz;
+using namespace spritz::session;
+using namespace spritz::session::test;
 
 namespace
 {
@@ -130,7 +130,7 @@ TEST_CASE ("the audio callback allocates nothing")
     buses.master = { a.data(), b.data() };
     buses.cue = { c.data(), d.data() };
     for (int i = 0; i < 50; ++i) loop.process (buses, 512, 0);
-    CHECK (aidj::test::allocationsIn ([&] { for (int i = 0; i < 500; ++i) loop.process (buses, 512, 0); }) == 0);
+    CHECK (spritz::test::allocationsIn ([&] { for (int i = 0; i < 500; ++i) loop.process (buses, 512, 0); }) == 0);
 }
 
 TEST_CASE ("a recording is what was heard")

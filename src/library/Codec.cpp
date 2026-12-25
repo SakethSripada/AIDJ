@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace aidj::library
+namespace spritz::library
 {
 namespace
 {

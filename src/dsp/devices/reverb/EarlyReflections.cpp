@@ -1,6 +1,6 @@
 #include "dsp/devices/reverb/EarlyReflections.h"
 
-namespace aidj::dsp::reverb
+namespace spritz::dsp::reverb
 {
 namespace
 {

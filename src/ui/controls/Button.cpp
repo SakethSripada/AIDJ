@@ -1,6 +1,6 @@
 #include "Button.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 Button::Button (juce::String name, Icon i, juce::String l, Face f)
     : juce::Button (name), icon (i), label (std::move (l)), face (f)

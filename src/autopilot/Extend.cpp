@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace aidj::autopilot
+namespace spritz::autopilot
 {
 namespace
 {

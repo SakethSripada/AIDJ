@@ -5,7 +5,7 @@
 #include "plan/compile/Route.h"
 #include <string>
 
-namespace aidj::plan
+namespace spritz::plan
 {
 /** An item or a layer on its way from the document to a deck. Places are in beats of the set. */
 struct Voice

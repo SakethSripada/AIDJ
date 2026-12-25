@@ -8,9 +8,9 @@
 #include <fstream>
 #include <sstream>
 
-using namespace aidj;
-using namespace aidj::control;
-using namespace aidj::control::test;
+using namespace spritz;
+using namespace spritz::control;
+using namespace spritz::control::test;
 using session::Permission;
 using Catch::Matchers::ContainsSubstring;
 namespace fs = std::filesystem;
@@ -19,7 +19,7 @@ namespace
 {
 struct TempFolder
 {
-    fs::path path = fs::temp_directory_path() / ("aidj-control-" + std::to_string (std::chrono::steady_clock::now().time_since_epoch().count()));
+    fs::path path = fs::temp_directory_path() / ("spritz-control-" + std::to_string (std::chrono::steady_clock::now().time_since_epoch().count()));
     TempFolder()    { fs::create_directories (path); }
     ~TempFolder()   { std::error_code e; fs::remove_all (path, e); }
 };

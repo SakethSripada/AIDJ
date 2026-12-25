@@ -3,7 +3,7 @@
 #include <array>
 #include <string_view>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Text assembled at compile time, so the table needs no storage of its own to manage. */
 struct LabelText

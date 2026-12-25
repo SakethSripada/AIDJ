@@ -6,8 +6,8 @@
 #include <catch2/catch_test_macros.hpp>
 #include <limits>
 
-using namespace aidj::dsp;
-using namespace aidj::dsp::test;
+using namespace spritz::dsp;
+using namespace spritz::dsp::test;
 using Catch::Approx;
 
 namespace
@@ -255,7 +255,7 @@ TEST_CASE ("the ladder solves its feedback loop", "[dsp][filter]")
 
 TEST_CASE ("no model blows up when its cutoff moves at audio rate", "[dsp][filter]")
 {
-    using namespace aidj::dsp::filter;
+    using namespace spritz::dsp::filter;
     constexpr double rate = 48000;
     const auto loudest = [&] (auto& model, float type, double internalRate, double modulationHz, double toneHz)
     {

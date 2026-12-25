@@ -4,7 +4,7 @@
 #include <array>
 #include <span>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** How StagedConvolver cuts a response into pieces. The first taps are applied directly, which
     is what makes the output immediate. The rest is transformed in partitions that get longer

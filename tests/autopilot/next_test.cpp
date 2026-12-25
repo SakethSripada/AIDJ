@@ -7,9 +7,9 @@
 #include <numeric>
 #include <set>
 
-using namespace aidj;
-using namespace aidj::autopilot;
-using namespace aidj::autopilot::test;
+using namespace spritz;
+using namespace spritz::autopilot;
+using namespace spritz::autopilot::test;
 
 namespace
 {

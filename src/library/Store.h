@@ -5,7 +5,7 @@
 #include <memory>
 
 /** The library's file. Every statement of SQL is here and in Schema.cpp. Throws SQLite::Exception. */
-namespace aidj::library
+namespace spritz::library
 {
 /** Changes that are saved together or not at all. */
 struct Batch

@@ -1,7 +1,7 @@
 #include "Program.h"
 #include "ui/setup/Page.h"
 
-namespace aidj::app
+namespace spritz::app
 {
 namespace
 {
@@ -21,9 +21,9 @@ juce::File resources()
 juce::File bridge()
 {
    #if JUCE_WINDOWS
-    const auto name = "aidj-mcp.exe";
+    const auto name = "spritz-dj-mcp.exe";
    #else
-    const auto name = "aidj-mcp";
+    const auto name = "spritz-dj-mcp";
    #endif
     return juce::File::getSpecialLocation (juce::File::currentExecutableFile).getSiblingFile (name);
 }

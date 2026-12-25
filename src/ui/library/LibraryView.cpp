@@ -1,7 +1,7 @@
 #include "LibraryView.h"
 #include "ui/support/Format.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 namespace { constexpr int barHeight = 30; }
 

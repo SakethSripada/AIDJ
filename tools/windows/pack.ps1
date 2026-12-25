@@ -10,8 +10,8 @@ $ErrorActionPreference = 'Stop'
 if (Test-Path $to) { Remove-Item -Recurse -Force $to }
 New-Item -ItemType Directory $to | Out-Null
 
-$built = Join-Path $build 'src/app/AIDJ_artefacts/Release'
-foreach ($name in 'AIDJ.exe', 'aidj-mcp.exe', 'Samples') { Copy-Item -Recurse (Join-Path $built $name) $to }
+$built = Join-Path $build 'src/app/SpritzDJ_artefacts/Release'
+foreach ($name in 'Spritz DJ.exe', 'spritz-dj-mcp.exe', 'Samples') { Copy-Item -Recurse (Join-Path $built $name) $to }
 Get-ChildItem $built -Filter '*.dll' | Copy-Item -Destination $to
 if ($models) { Copy-Item -Recurse $models (Join-Path $to 'Models') }
 

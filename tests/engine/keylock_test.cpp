@@ -4,9 +4,9 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
-using namespace aidj;
-using namespace aidj::engine;
-using namespace aidj::engine::test;
+using namespace spritz;
+using namespace spritz::engine;
+using namespace spritz::engine::test;
 
 namespace
 {
@@ -172,7 +172,7 @@ TEST_CASE ("Nothing allocates while a deck is played", "[engine]")
 
     const auto render = [&] (int quanta)
     {
-        return aidj::test::allocationsIn ([&]
+        return spritz::test::allocationsIn ([&]
         {
             for (int i = 0; i < quanta; ++i)
             {

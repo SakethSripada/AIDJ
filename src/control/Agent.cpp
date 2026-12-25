@@ -6,7 +6,7 @@
 #include <fstream>
 #include <sstream>
 
-namespace aidj::control
+namespace spritz::control
 {
 using session::Permission;
 

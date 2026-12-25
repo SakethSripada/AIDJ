@@ -7,7 +7,7 @@
 #include <cmath>
 #include <numbers>
 
-using namespace aidj::analysis;
+using namespace spritz::analysis;
 using Catch::Approx;
 
 TEST_CASE ("The mel spectrogram has the values that the beat model was trained with", "[beats]")

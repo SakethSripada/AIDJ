@@ -5,7 +5,7 @@
 #include <span>
 #include <vector>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** How loud 128 bands of pitch are, 50 times a second: what the beat model listens to. The numbers are
     the ones it was trained with (Foscarin et al., "Beat This!", ISMIR 2024). */

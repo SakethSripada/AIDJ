@@ -2,7 +2,7 @@
 #include "ui/theme/Surface.h"
 #include "ui/theme/Text.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 void TrackDrag::begin (juce::Component& from, const juce::MouseEvent& e, const juce::String& title, const juce::String& tempo) const
 {

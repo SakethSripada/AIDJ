@@ -1,7 +1,7 @@
 #include "SincTable.h"
 #include "dsp/core/Kaiser.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 namespace
 {

@@ -4,7 +4,7 @@
 #include <span>
 #include <vector>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** How much more the sound changes at each beat than at the beats around it, if one or two bars before it are
     compared with as many after it. Chords, basses and sections begin on downbeats, in almost all music that

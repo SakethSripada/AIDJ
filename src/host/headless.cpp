@@ -11,15 +11,15 @@
 
 namespace
 {
-using namespace aidj;
+using namespace spritz;
 
 std::atomic<bool> isOver { false };
 static_assert (std::atomic<bool>::is_always_lock_free);
 
-constexpr const char* help = R"(aidj-headless plays a set without a window and without a sound card, and lets agents work on it.
+constexpr const char* help = R"(spritz-dj-headless plays a set without a window and without a sound card, and lets agents work on it.
 
   --home FOLDER         library, cache and models; the application's if it isn't given
-  --address ADDRESS     where agents connect, if not where aidj-mcp looks
+  --address ADDRESS     where agents connect, if not where spritz-dj-mcp looks
   --permission LEVEL    what every agent may do: observe, suggest, perform or full. Otherwise what was decided before
   --open FOLDER         agents may import from here and export to here
   --start               begins the set at once, by the plan that is there or by the autopilot
@@ -31,7 +31,7 @@ constexpr const char* help = R"(aidj-headless plays a set without a window and w
 
 int fail (const std::string& message)
 {
-    std::cerr << "aidj-headless: " << message << '\n';
+    std::cerr << "spritz-dj-headless: " << message << '\n';
     return EXIT_FAILURE;
 }
 

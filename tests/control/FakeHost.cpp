@@ -7,7 +7,7 @@
 #include <stdexcept>
 #include <thread>
 
-namespace aidj::control::test
+namespace spritz::control::test
 {
 using namespace session;
 using Kind = LogEntry::Kind;

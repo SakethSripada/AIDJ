@@ -1,6 +1,6 @@
 #include "RecordingPage.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 RecordingPage::RecordingPage (SetupHost& h) : SetupPage (h)
 {

@@ -3,7 +3,7 @@
 #include "dsp/Processor.h"
 #include <array>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Sends the notes that a note effect makes, now or later, and sees to it that each of them ends.
 

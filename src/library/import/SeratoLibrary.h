@@ -2,7 +2,7 @@
 
 #include "library/Library.h"
 
-namespace aidj::library
+namespace spritz::library
 {
 /** Reads "database V2" and the crates in a folder that is called _Serato_. Serato 4 still writes them, each time
     it is closed. Cues aren't in there but in the audio files, see SeratoTags.h. */

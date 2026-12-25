@@ -12,7 +12,7 @@
 #include <propvarutil.h>
 #include <wrl/client.h>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 namespace
 {

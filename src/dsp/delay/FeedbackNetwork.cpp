@@ -1,6 +1,6 @@
 #include "dsp/delay/FeedbackNetwork.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 void FeedbackNetwork::prepare (double rate, const LaneLengths& longest)
 {

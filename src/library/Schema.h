@@ -3,7 +3,7 @@
 #include <SQLiteCpp/Database.h>
 #include <string>
 
-namespace aidj::library
+namespace spritz::library
 {
 /** Opens the file with the settings that every connection needs. */
 SQLite::Database connect (const std::string& file, bool readOnly = false);

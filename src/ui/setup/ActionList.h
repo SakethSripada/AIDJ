@@ -2,7 +2,7 @@
 
 #include "ui/controls/Button.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Things that can be done, one below the other: what it is, a line about how it stands, and a button.
     Used where each has a state of its own: imports, agents to connect, models to download. */

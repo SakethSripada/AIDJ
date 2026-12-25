@@ -4,7 +4,7 @@
 #include "dsp/filter/Svf.h"
 #include <array>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Shapes what a compressor's detector hears: a 24 dB/oct high-pass, a bell and a 12 dB/oct
     low-pass. Each stage is skipped while it has no effect. */

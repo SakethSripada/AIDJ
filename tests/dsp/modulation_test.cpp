@@ -5,9 +5,9 @@
 #include <catch2/catch_test_macros.hpp>
 #include <iostream>
 
-using namespace aidj::dsp;
-using namespace aidj::dsp::test;
-using namespace aidj::dsp::modulation;
+using namespace spritz::dsp;
+using namespace spritz::dsp::test;
+using namespace spritz::dsp::modulation;
 using Catch::Approx;
 
 namespace

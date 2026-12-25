@@ -1,6 +1,6 @@
 #include "WindowLayout.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 WindowLayout WindowLayout::make (juce::Rectangle<int> window, const Wishes& wishes)
 {

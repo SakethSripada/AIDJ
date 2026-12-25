@@ -4,7 +4,7 @@
 #include <optional>
 #include <vector>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** A beat grid while somebody corrects it by hand. Nothing changes for the engine or the library until it is
     saved, so lines can be moved while the track is on air. Places are seconds of the track. */

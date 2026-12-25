@@ -6,7 +6,7 @@
 
 /** Motion of the interface: one table of times and one kind of movement. It knows nothing of
     windows, so all of it can be tested with made-up times. */
-namespace aidj::ui::motion
+namespace spritz::ui::motion
 {
 /** How long things take, in seconds until 99 % of the way is done. No view has a time of its own. */
 namespace time

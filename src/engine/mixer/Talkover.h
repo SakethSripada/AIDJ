@@ -4,7 +4,7 @@
 #include "dsp/filter/StereoSection.h"
 #include "engine/mixer/Blocks.h"
 
-namespace aidj::engine::mix
+namespace spritz::engine::mix
 {
 /** The microphone, and how far the music steps back for it. It stays back through the pauses between
     words, or the music would pump. */

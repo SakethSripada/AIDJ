@@ -7,7 +7,7 @@
 #include "ui/setup/SettingsPanel.h"
 #include "ui/shell/MainView.h"
 
-namespace aidj::app
+namespace spritz::app
 {
 /** What lies in the window: the view, and above it the few things that ask something. */
 class Shell final : public juce::Component

@@ -10,7 +10,7 @@
  #include <unistd.h>
 #endif
 
-namespace aidj::app
+namespace spritz::app
 {
 namespace
 {

@@ -1,6 +1,6 @@
 #pragma once
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** One press of the mouse that can turn into a drag. After Escape the button is still held, and neither moving it
     nor letting go may do anything until the next press. */

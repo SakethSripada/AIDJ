@@ -9,7 +9,7 @@
 
 /** Describing one sound, a note or a hit, in numbers, for those who can't listen to it.
     Not for the audio thread. */
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** A slow, regular change. */
 struct SoundMovement

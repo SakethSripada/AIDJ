@@ -3,7 +3,7 @@
 #include "engine/mixer/fx/Insert.h"
 #include <vector>
 
-namespace aidj::engine::mix
+namespace spritz::engine::mix
 {
 /** Repeats a slice of the sound that was cut on the beat of the set.
 

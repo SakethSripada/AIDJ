@@ -4,7 +4,7 @@
 #include <cmath>
 #include <vector>
 
-namespace aidj::library
+namespace spritz::library
 {
 namespace
 {

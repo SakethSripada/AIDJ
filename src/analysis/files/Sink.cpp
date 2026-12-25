@@ -4,7 +4,7 @@
 #include <numbers>
 #include <span>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 namespace
 {

@@ -1,7 +1,7 @@
 #include "PeakLimiter.h"
 #include <utility>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 namespace
 {

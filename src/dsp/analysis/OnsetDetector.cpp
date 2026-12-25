@@ -4,7 +4,7 @@
 #include "dsp/spectral/Fft.h"
 #include <bit>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 namespace
 {

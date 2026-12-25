@@ -5,9 +5,9 @@
 #include <filesystem>
 #include <fstream>
 
-using namespace aidj;
-using namespace aidj::midi;
-using namespace aidj::midi::test;
+using namespace spritz;
+using namespace spritz::midi;
+using namespace spritz::midi::test;
 using Catch::Matchers::ContainsSubstring;
 
 namespace
@@ -80,7 +80,7 @@ TEST_CASE ("Later lines replace earlier ones")
 TEST_CASE ("Changed mappings are kept in a folder, and the originals come back")
 {
     namespace fs = std::filesystem;
-    const auto folder = fs::temp_directory_path() / fs::path (u8"aidj midi t\u00e4st");
+    const auto folder = fs::temp_directory_path() / fs::path (u8"spritz midi t\u00e4st");
     fs::remove_all (folder);
     const auto name = folder.u8string();
     const std::string utf8 (name.begin(), name.end());

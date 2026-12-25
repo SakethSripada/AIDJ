@@ -3,7 +3,7 @@
 #include "engine/deck/VinylVoice.h"
 #include <memory>
 
-namespace aidj::engine
+namespace spritz::engine
 {
 /** Changes tempo and pitch independently of each other.
 

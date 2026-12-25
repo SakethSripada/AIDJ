@@ -3,7 +3,7 @@
 #include <cmath>
 
 /** The CUE button, hot cues, and hearing them as long as they are held. */
-namespace aidj::booth
+namespace spritz::booth
 {
 namespace
 {

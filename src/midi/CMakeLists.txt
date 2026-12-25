@@ -1,8 +1,8 @@
 # Without JUCE. What opens the ports is in the folder ports, a library of its own that the full build adds.
-aidj_module(aidj_midi LINK aidj_engine $<TARGET_NAME_IF_EXISTS:aidj_booth> PRIVATE_LINK nlohmann_json::nlohmann_json)
-get_target_property(sources aidj_midi SOURCES)
+spritz_module(spritz_midi LINK spritz_engine $<TARGET_NAME_IF_EXISTS:spritz_booth> PRIVATE_LINK nlohmann_json::nlohmann_json)
+get_target_property(sources spritz_midi SOURCES)
 list(FILTER sources EXCLUDE REGEX "/midi/ports/")
-set_property(TARGET aidj_midi PROPERTY SOURCES ${sources})
+set_property(TARGET spritz_midi PROPERTY SOURCES ${sources})
 
 # The mappings become part of the program, so that there is no folder to lose. As numbers, because compilers
 # limit how long a text may be.
@@ -22,7 +22,7 @@ endforeach()
 file(CONFIGURE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/BuiltIn.cpp @ONLY CONTENT [[
 #include "midi/BuiltIn.h"
 
-namespace aidj::midi
+namespace spritz::midi
 {
 namespace
 {
@@ -37,4 +37,4 @@ std::vector<std::pair<std::string_view, std::string_view>> builtInMappings()
 }
 }
 ]])
-target_sources(aidj_midi PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/BuiltIn.cpp)
+target_sources(spritz_midi PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/BuiltIn.cpp)

@@ -1,7 +1,7 @@
 #include "ScriptEdit.h"
 #include "control/script/PlanEditor.h"
 
-namespace aidj::control
+namespace spritz::control
 {
 Result<EditedPlan> edit (const ScriptEdit& e)
 {

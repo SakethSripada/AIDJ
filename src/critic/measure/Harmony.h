@@ -2,7 +2,7 @@
 
 #include "critic/measure/Heard.h"
 
-namespace aidj::critic
+namespace spritz::critic
 {
 /** How well the notes of the two tracks go together where both are heard. */
 struct Harmony

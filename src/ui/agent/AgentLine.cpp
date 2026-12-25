@@ -2,7 +2,7 @@
 #include "ui/support/Format.h"
 #include <bit>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 namespace
 {

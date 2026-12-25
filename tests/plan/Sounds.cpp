@@ -4,7 +4,7 @@
 #include <map>
 #include <numbers>
 
-namespace aidj::plan::test
+namespace spritz::plan::test
 {
 namespace
 {

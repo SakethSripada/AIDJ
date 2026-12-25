@@ -6,11 +6,11 @@
 
 namespace
 {
-using namespace aidj;
+using namespace spritz;
 
-constexpr const char* help = R"(aidj import FOLDER...          adds music to the library and analyzes it
-aidj list [SEARCH]             what is in the library, such as aidj list "bpm=122..128 energy>=6"
-aidj mix FOLDER... [-o FILE]   makes a set of a folder and prints its plan; with a file, renders it to WAV or FLAC
+constexpr const char* help = R"(spritz import FOLDER...          adds music to the library and analyzes it
+spritz list [SEARCH]             what is in the library, such as spritz list "bpm=122..128 energy>=6"
+spritz mix FOLDER... [-o FILE]   makes a set of a folder and prints its plan; with a file, renders it to WAV or FLAC
     --energy 4,6,9,7           the way of the set, from 1 to 10
     --bars 64                  how long tracks stay
     --stems                    separates tracks first, so that voices and drums can be mixed one by one
@@ -20,7 +20,7 @@ aidj mix FOLDER... [-o FILE]   makes a set of a folder and prints its plan; with
 
 int fail (const std::string& message)
 {
-    std::cerr << "aidj: " << message << '\n';
+    std::cerr << "spritz: " << message << '\n';
     return EXIT_FAILURE;
 }
 

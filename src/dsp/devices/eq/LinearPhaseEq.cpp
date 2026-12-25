@@ -1,6 +1,6 @@
 #include "LinearPhaseEq.h"
 
-namespace aidj::dsp::eq
+namespace spritz::dsp::eq
 {
 namespace
 {

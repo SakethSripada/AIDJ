@@ -6,7 +6,7 @@
 #include <array>
 #include <cmath>
 
-namespace aidj::dsp::test
+namespace spritz::dsp::test
 {
 /** Drums, a bass, chords and a tune whose beats and key are known. */
 struct SyntheticSong

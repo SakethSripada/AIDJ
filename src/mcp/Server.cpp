@@ -3,7 +3,7 @@
 #include <map>
 #include <thread>
 
-namespace aidj::mcp
+namespace spritz::mcp
 {
 namespace
 {
@@ -81,7 +81,7 @@ private:
     bool acceptHello (std::string_view message)
     {
         const auto json = parse (message);
-        if (! json.is_object() || json.value ("method", Json()) != "aidj/hello") return false;
+        if (! json.is_object() || json.value ("method", Json()) != "spritz-dj/hello") return false;
 
         const auto params = json.value ("params", Json());
         const auto textAt = [&] (const char* name)

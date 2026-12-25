@@ -1,1 +1,1 @@
-aidj_tests(aidj_music_tests LINK aidj_music aidj_media)
+spritz_tests(spritz_music_tests LINK spritz_music spritz_media)

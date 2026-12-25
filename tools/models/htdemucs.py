@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Converts Hybrid Transformer Demucs into the ONNX file that AIDJ separates tracks with.
+"""Converts Hybrid Transformer Demucs into the ONNX file that Spritz DJ separates tracks with.
 
 The weights have no license that allows passing them on (see the README of github.com/adefossez/demucs), so
-AIDJ doesn't come with them, and whoever uses them does so on their own account.
+Spritz DJ doesn't come with them, and whoever uses them does so on their own account.
 
     pip install torch demucs onnx onnxruntime
     python htdemucs.py 955717e8-8726e21a.th htdemucs.onnx

@@ -9,7 +9,7 @@
 #include <optional>
 #include <string>
 
-namespace aidj::session
+namespace spritz::session
 {
 /** The sound of tracks in memory: loads what is needed soon, and lets go of what isn't when there is too much
     of it. Any thread but the audio thread. */

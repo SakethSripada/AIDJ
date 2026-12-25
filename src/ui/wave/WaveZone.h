@@ -11,7 +11,7 @@
 #include "ui/wave/WaveLane.h"
 #include <juce_gui_basics/juce_gui_basics.h>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** The scrolling waves of all decks on one musical axis. What is heard now is at the playhead; what the plan
     will do comes toward it from the right. One opaque component that writes all of its pixels in every frame. */

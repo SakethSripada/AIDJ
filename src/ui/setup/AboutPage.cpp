@@ -1,6 +1,6 @@
 #include "AboutPage.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 AboutPage::AboutPage (SetupHost& h) : SetupPage (h)
 {
@@ -26,7 +26,7 @@ void AboutPage::paint (juce::Graphics& g)
 {
     auto area = getLocalBounds();
     g.setColour (color::text);
-    drawText (g, "AIDJ", TextStyle::number, area.removeFromTop (30));
+    drawText (g, "Spritz DJ", TextStyle::number, area.removeFromTop (30));
     g.setColour (color::text2);
     drawText (g, "Version " + text (host.version()), TextStyle::body, area.removeFromTop (20));
     area.removeFromTop (14);

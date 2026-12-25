@@ -14,7 +14,7 @@
 
     A curve is a first value and then `bar:value` to jump or `bar-bar:value` to glide, reaching the value at
     the second bar. ~s starts and ends slowly, ~exp bends the other way. 17.3 is the third beat of bar 17. */
-namespace aidj::plan
+namespace spritz::plan
 {
 /** `param` decides how values are read: decibels or `off` for gains, Hz, %, st, beats. */
 Result<Curve> parseCurve (std::string_view text, const engine::ParamInfo& param);

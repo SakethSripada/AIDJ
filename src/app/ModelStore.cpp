@@ -5,7 +5,7 @@
 #include <map>
 #include <mutex>
 
-namespace aidj::app
+namespace spritz::app
 {
 namespace fs = std::filesystem;
 using State = ui::ModelInfo::State;

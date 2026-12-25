@@ -4,7 +4,7 @@
 #include <bit>
 #include <cmath>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 SelfSimilarity::SelfSimilarity (std::size_t windowLength, std::size_t longestLag)
     : window (windowLength), fft ((int) std::bit_ceil (std::max<std::size_t> (windowLength + longestLag, 32))),

@@ -5,7 +5,7 @@
 #include "ui/theme/LookAndFeel.h"
 #include <catch2/catch_test_macros.hpp>
 
-using namespace aidj;
+using namespace spritz;
 using Tab = ui::SettingsPanel::Tab;
 
 namespace
@@ -104,7 +104,7 @@ TEST_CASE ("every page can be shown and reached with the arrows", "[setup]")
 
 TEST_CASE ("a control is learned from what it sends", "[setup]")
 {
-    const auto folder = juce::File::getSpecialLocation (juce::File::tempDirectory).getNonexistentChildFile ("aidj-learn", {});
+    const auto folder = juce::File::getSpecialLocation (juce::File::tempDirectory).getNonexistentChildFile ("spritz-learn", {});
     ui::DemoSetup demo;
     test::SilentDesk desk;
     midi::Controllers controllers (desk, folder.getFullPathName().toStdString());

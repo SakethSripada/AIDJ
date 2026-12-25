@@ -3,8 +3,8 @@
 #include "app/Store.h"
 #include <catch2/catch_test_macros.hpp>
 
-using namespace aidj;
-using namespace aidj::app;
+using namespace spritz;
+using namespace spritz::app;
 using State = devices::CardStatus::State;
 using Does = Notice::Does;
 

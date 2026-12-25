@@ -9,7 +9,7 @@
 #include <ctime>
 #include <filesystem>
 
-namespace aidj::session
+namespace spritz::session
 {
 using control::refOf;
 
@@ -298,7 +298,7 @@ Status Session::Impl::record (bool on, const Actor& by)
     std::error_code problem;
     std::filesystem::create_directories (folder, problem);
 
-    const auto name = "AIDJ " + dateAndTime (clock());
+    const auto name = "Spritz DJ " + dateAndTime (clock());
     const std::string extension = recordsFlac ? ".flac" : ".wav";
     auto file = folder / (name + extension);
     for (int i = 2; std::filesystem::exists (file, problem); ++i) file = folder / (name + " " + std::to_string (i) + extension);

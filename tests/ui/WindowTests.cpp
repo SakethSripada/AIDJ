@@ -3,8 +3,8 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 
-using namespace aidj;
-using namespace aidj::ui;
+using namespace spritz;
+using namespace spritz::ui;
 
 TEST_CASE ("Zones never overlap and leave nothing out of the window")
 {

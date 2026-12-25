@@ -3,7 +3,7 @@
 #include "dsp/spectral/MinimumPhaseFilter.h"
 #include <vector>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Turns down whatever sticks out of the spectrum around it: rings, whistles and harsh notes.
     It compares each narrow band with the octave around it, so it acts the same however loud

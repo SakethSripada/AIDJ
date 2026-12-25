@@ -6,7 +6,7 @@
 #include "engine/deck/StretchVoice.h"
 #include "engine/mixer/Mixer.h"
 
-namespace aidj::engine
+namespace spritz::engine
 {
 /** The sound of a track, and what keeps it in memory. */
 struct Sound

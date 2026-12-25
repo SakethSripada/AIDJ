@@ -5,7 +5,7 @@
 #include <array>
 #include <functional>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** The engine as it is heard now. What it reports lies ahead of that by the latency of the sound card, and comes in
     steps as long as a device block, which would make waveforms shake. So the reports are kept for a while, and the

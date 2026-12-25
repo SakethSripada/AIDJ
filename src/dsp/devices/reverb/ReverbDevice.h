@@ -9,7 +9,7 @@
 #include "dsp/dynamics/Ducker.h"
 #include "dsp/filter/BandLimiter.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Room, hall, plate and ambient reverb.
 

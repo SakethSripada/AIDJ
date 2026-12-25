@@ -3,7 +3,7 @@
 #include "dsp/sample/SampleBuffer.h"
 #include <vector>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** How loud each quarter tone is, five times a second: a constant-Q transform, whose windows are as long as
     a tone needs, longer for low ones. Made as the key model was trained (librosa.cqt, 24 bins an octave from

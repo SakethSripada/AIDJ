@@ -2,7 +2,7 @@
 #include <algorithm>
 
 /** The effect sections of a Controller, which play one effect at a time on the decks that are chosen. */
-namespace aidj::midi
+namespace spritz::midi
 {
 /** Those that the section can choose, or all if it can't. */
 std::array<bool, 4> Controller::decksOfEffects() const

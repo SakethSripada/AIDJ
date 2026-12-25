@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace aidj::engine
+namespace spritz::engine
 {
 Automation::Automation (double rate) : sampleRate (rate)
 {

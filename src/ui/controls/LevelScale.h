@@ -3,7 +3,7 @@
 #include <array>
 #include <algorithm>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** The travel of a fader in decibels. Meters use the same scale so that cap and level line up. */
 struct LevelScale

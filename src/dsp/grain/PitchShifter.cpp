@@ -2,7 +2,7 @@
 #include "dsp/grain/Grains.h"
 #include <cmath>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 namespace
 {

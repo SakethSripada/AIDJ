@@ -2,7 +2,7 @@
 
 #include "music/BeatGrid.h"
 
-namespace aidj::library
+namespace spritz::library
 {
 /** A grid from the beats that another program has marked. Marks that a steady tempo passes anyway are left out,
     because some programs write one for every beat. Beat 0 becomes the first downbeat of the file. */

@@ -4,7 +4,7 @@
 #include <string>
 #include <string_view>
 
-namespace aidj
+namespace spritz
 {
 /** A major or minor key. */
 struct Key

@@ -4,7 +4,7 @@
 #include "dsp/core/Simd.h"
 #include <array>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Estimates the peak of the continuous waveform between samples. It interpolates at eight
     points per sample with 64-tap filters and fits a parabola around the highest, without which

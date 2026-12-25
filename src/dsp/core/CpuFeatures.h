@@ -5,7 +5,7 @@
  #include <intrin.h>
 #endif
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** True when both the processor and the operating system support AVX2 and FMA. */
 inline bool hasAvx2()

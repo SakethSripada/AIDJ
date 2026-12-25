@@ -5,9 +5,9 @@
 #include <random>
 
 /** Times what has to be fast with a large library. Not part of the tests, because it depends on the machine. */
-using namespace aidj;
-using namespace aidj::library;
-using namespace aidj::library::tests;
+using namespace spritz;
+using namespace spritz::library;
+using namespace spritz::library::tests;
 
 namespace
 {

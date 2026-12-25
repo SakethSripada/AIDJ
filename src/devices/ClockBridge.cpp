@@ -3,7 +3,7 @@
 #include <bit>
 #include <cmath>
 
-namespace aidj::devices
+namespace spritz::devices
 {
 void ClockBridge::prepare (double w, int wBlock, double r, int rBlock)
 {

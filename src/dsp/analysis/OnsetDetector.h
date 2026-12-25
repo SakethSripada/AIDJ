@@ -2,7 +2,7 @@
 
 #include "dsp/sample/SampleBuffer.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 struct Onset
 {

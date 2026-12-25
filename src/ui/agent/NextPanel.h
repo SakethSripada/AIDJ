@@ -6,7 +6,7 @@
 #include "ui/controls/SearchField.h"
 #include "ui/controls/TextTabs.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** What the agent is about to do and why, the tracks to come, and what was changed by whom. */
 class NextPanel final : public juce::Component, public HintSource

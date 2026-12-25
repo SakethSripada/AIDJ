@@ -3,7 +3,7 @@
 #include "devices/ClockBridge.h"
 #include "devices/DeviceTypes.h"
 
-namespace aidj::devices
+namespace spritz::devices
 {
 /** Headphones on a card of their own, such as the laptop's socket next to a USB interface. It plays what the
     first card puts into the bridge. */

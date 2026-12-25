@@ -6,7 +6,7 @@
 #include "dsp/core/Denormals.h"
 #include "dsp/Processor.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** What stands around the signal path of an effect: clean input, meters, mix, output level and
     bypass. It hands the audio on in short chunks, so that devices can keep ramps on the stack. */

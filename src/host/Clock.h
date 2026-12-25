@@ -3,7 +3,7 @@
 #include "session/Session.h"
 #include <atomic>
 
-namespace aidj::host
+namespace spritz::host
 {
 /** Stands in for a sound card: asks the session for sound at the pace of a card, or as fast as it comes. */
 class Clock

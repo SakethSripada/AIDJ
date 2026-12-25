@@ -2,7 +2,7 @@
 
 #include "ui/theme/Theme.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Where the zones of the window are. Only numbers, so that its rules can be tested. */
 struct WindowLayout

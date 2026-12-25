@@ -2,7 +2,7 @@
 #include <cmath>
 
 // What the decks of the demonstration do when somebody plays them. The real rules are in booth::.
-namespace aidj::ui
+namespace spritz::ui
 {
 using booth::Button;
 using engine::DeckParam;

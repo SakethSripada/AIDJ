@@ -1,6 +1,6 @@
 #include "FilterModels.h"
 
-namespace aidj::dsp::filter
+namespace spritz::dsp::filter
 {
 namespace
 {

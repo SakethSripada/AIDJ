@@ -3,7 +3,7 @@
 #include <array>
 #include <cmath>
 
-namespace aidj::dsp::eq
+namespace spritz::dsp::eq
 {
 namespace
 {

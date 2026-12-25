@@ -5,7 +5,7 @@
 #include <string_view>
 #include <vector>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** A curve through points, written as "0=-1 .25=1~.5 3/4=.2_ 1=-1": a place from 0 to 1 and a value
     for each point, where ~ bends the way to the next point and _ holds the value until then. The same

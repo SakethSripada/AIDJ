@@ -6,7 +6,7 @@
  #include <xmmintrin.h>
 #endif
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Flushes denormal numbers to zero for the lifetime of the object. */
 class ScopedNoDenormals

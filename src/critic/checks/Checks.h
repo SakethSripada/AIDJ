@@ -6,7 +6,7 @@
 
 /** What can go wrong with a mix, one function for each fault. All of them say something about a clean mix
     too, except where there is nothing to measure. Beats and bars are those of the mix. */
-namespace aidj::critic
+namespace spritz::critic
 {
 /** Everything that was measured. */
 struct Evidence

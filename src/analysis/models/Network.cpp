@@ -1,19 +1,19 @@
 #include "analysis/models/Network.h"
 
-#if AIDJ_WITH_MODELS
+#if SPRITZ_WITH_MODELS
 
 #include <algorithm>
 #include <filesystem>
 #include <onnxruntime_cxx_api.h>
 #include <thread>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 namespace
 {
 Ort::Env& environment()
 {
-    static Ort::Env env (ORT_LOGGING_LEVEL_ERROR, "aidj");
+    static Ort::Env env (ORT_LOGGING_LEVEL_ERROR, "spritz");
     return env;
 }
 
@@ -95,7 +95,7 @@ Result<std::vector<Tensor>> Network::run (std::initializer_list<Input> inputs, s
 
 #else
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 struct Network::Impl {};
 
@@ -106,12 +106,12 @@ Network::~Network() = default;
 
 Result<Network> Network::load (const std::string&, Options)
 {
-    return Error { "This build of AIDJ has no neural networks, because ONNX Runtime doesn't exist for this processor." };
+    return Error { "This build of Spritz DJ has no neural networks, because ONNX Runtime doesn't exist for this processor." };
 }
 
 Result<std::vector<Tensor>> Network::run (std::initializer_list<Input>, std::initializer_list<const char*>)
 {
-    return Error { "This build of AIDJ has no neural networks." };
+    return Error { "This build of Spritz DJ has no neural networks." };
 }
 }
 

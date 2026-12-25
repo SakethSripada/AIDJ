@@ -1,1 +1,1 @@
-aidj_module(aidj_midi_ports JUCE LINK aidj_midi)
+spritz_module(spritz_midi_ports JUCE LINK spritz_midi)

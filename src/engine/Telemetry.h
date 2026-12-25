@@ -5,7 +5,7 @@
 #include <array>
 #include <cstdint>
 
-namespace aidj::engine
+namespace spritz::engine
 {
 struct DeckState
 {

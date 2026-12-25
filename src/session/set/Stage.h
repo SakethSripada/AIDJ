@@ -7,7 +7,7 @@
 #include <mutex>
 #include <optional>
 
-namespace aidj::session
+namespace spritz::session
 {
 /** Brings plans to the engine that plays them, in time. Knows which one it is playing, where in it the music is,
     and what can't be changed any more. One thread at a time. */

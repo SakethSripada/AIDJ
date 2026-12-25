@@ -2,7 +2,7 @@
 
 #include "critic/Critic.h"
 
-namespace aidj::control
+namespace spritz::control
 {
 /** One mix as a picture for a model that can see: how loud each stem of both tracks is in every bar, the lanes
     that make it so, how energetic the result is, and what the critic found, all over the same bars.

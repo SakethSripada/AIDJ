@@ -5,7 +5,7 @@
 #include <span>
 #include <string_view>
 
-namespace aidj::plan
+namespace spritz::plan
 {
 /** How the set gets from one track's tempo to the other's when the mix doesn't say. */
 enum class TempoMove : std::uint8_t

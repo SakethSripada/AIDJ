@@ -6,7 +6,7 @@
 #include <regex>
 
 /** The tools over the session that plays, and not over the stand-in for it. */
-using namespace aidj;
+using namespace spritz;
 using control::SessionHost;
 using control::test::Desk;
 using session::Permission;

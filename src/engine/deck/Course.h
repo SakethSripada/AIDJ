@@ -4,7 +4,7 @@
 #include <cmath>
 #include <limits>
 
-namespace aidj::engine
+namespace spritz::engine
 {
 /** Rounds in a way that a sum of beats never lands on the border: lengths of loops are often an odd
     multiple of half a frame, and would otherwise go up or down by chance. */

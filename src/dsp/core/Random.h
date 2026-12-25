@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** A small seeded generator (splitmix64), so renders repeat exactly. */
 class Random

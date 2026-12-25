@@ -1,7 +1,7 @@
 #include "HilbertPair.h"
 #include "dsp/resample/HalfbandDesign.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 void HilbertPair::prepare (double sampleRate)
 {

@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace aidj::library
+namespace spritz::library
 {
 BeatGrid gridFromMarks (std::vector<BeatGrid::Anchor> marks, int beatsPerBar)
 {

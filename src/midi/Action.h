@@ -7,7 +7,7 @@
 #include <vector>
 
 /** What a control does, in the words of mappings: "play", "hotCue 3", "loop 1/2", "low", "echo.time". */
-namespace aidj::midi
+namespace spritz::midi
 {
 enum class Does : unsigned char
 {

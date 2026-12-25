@@ -6,7 +6,7 @@
 #include <string>
 #include <string_view>
 
-namespace aidj::library
+namespace spritz::library
 {
 /** What Serato keeps in the tags of audio files. Hot cues have the slots 0 to 7, saved loops come after them. */
 struct SeratoMarks

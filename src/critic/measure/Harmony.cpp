@@ -2,7 +2,7 @@
 #include "dsp/core/Math.h"
 #include <algorithm>
 
-namespace aidj::critic
+namespace spritz::critic
 {
 namespace
 {

@@ -6,7 +6,7 @@
 #include <map>
 #include <mutex>
 
-namespace aidj::control::test
+namespace spritz::control::test
 {
 /** A track with a known answer for everything. */
 struct Sketch

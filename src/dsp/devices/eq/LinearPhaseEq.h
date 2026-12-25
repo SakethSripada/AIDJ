@@ -4,7 +4,7 @@
 #include "dsp/spectral/MatrixConvolver.h"
 #include <vector>
 
-namespace aidj::dsp::eq
+namespace spritz::dsp::eq
 {
 /** Applies the bands' magnitudes with no phase shift, by convolution.
 

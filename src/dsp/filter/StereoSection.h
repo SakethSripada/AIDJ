@@ -3,7 +3,7 @@
 #include "dsp/core/Double2.h"
 #include <cmath>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** The state-variable filter of Svf.h for two channels, written as a state-space update.
 

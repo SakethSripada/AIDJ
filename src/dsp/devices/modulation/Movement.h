@@ -5,7 +5,7 @@
 #include "dsp/core/Sine.h"
 #include <utility>
 
-namespace aidj::dsp::modulation
+namespace spritz::dsp::modulation
 {
 /** Movement is worked out once per tick and drawn through as a smooth curve in between. */
 inline constexpr int tickLength = 16;

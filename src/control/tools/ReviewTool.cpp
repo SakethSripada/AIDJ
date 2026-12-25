@@ -11,7 +11,7 @@
 #include <ctime>
 
 /** What a listener with a notebook would say about the whole set. It judges what can be counted. */
-namespace aidj::control
+namespace spritz::control
 {
 using plan::Item;
 using plan::Mix;

@@ -2,7 +2,7 @@
 
 #include "dsp/devices/reverb/ReverbSpaces.h"
 
-namespace aidj::dsp::reverb
+namespace spritz::dsp::reverb
 {
 /** The first echoes off the walls: twelve per side, denser and quieter as they go on. */
 class EarlyReflections

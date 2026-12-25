@@ -2,7 +2,7 @@
 
 #include "analysis/Analyzer.h"
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** Called with how much is done, from 0 to 1. Returning false stops the work. */
 using Progress = std::function<bool (double)>;

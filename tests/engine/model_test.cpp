@@ -7,9 +7,9 @@
 #include <string>
 #include <utility>
 
-using namespace aidj;
-using namespace aidj::engine;
-using namespace aidj::engine::test;
+using namespace spritz;
+using namespace spritz::engine;
+using namespace spritz::engine::test;
 
 namespace
 {

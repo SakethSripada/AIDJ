@@ -1,7 +1,7 @@
 #include "engine/deck/Motion.h"
 #include <algorithm>
 
-namespace aidj::engine
+namespace spritz::engine
 {
 namespace
 {

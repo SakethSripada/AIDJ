@@ -5,7 +5,7 @@
 #include <memory>
 #include <utility>
 
-namespace aidj::engine
+namespace spritz::engine
 {
 /** Whatever owns memory and is handed to the audio thread: a plan, a track for a deck, or the sound
     of a track. Only one of them is filled in. */

@@ -4,7 +4,7 @@
 
 /** A jog wheel. Touched on top it holds the record, which then goes exactly where the hand turns it; turned otherwise
     it pushes a playing deck forward or back in time, and looks for a place on one that stands. */
-namespace aidj::midi
+namespace spritz::midi
 {
 class Wheel
 {

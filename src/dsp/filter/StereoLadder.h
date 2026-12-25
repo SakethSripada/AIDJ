@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <array>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Four one-pole low-passes in a feedback loop, solved without a delay in the loop, with
     saturation where the feedback meets the input. From a feedback of 4 it oscillates by

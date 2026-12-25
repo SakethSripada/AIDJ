@@ -6,7 +6,7 @@
 #include <numbers>
 
 /** Plans as the engine plays them. */
-namespace aidj::plan::test
+namespace spritz::plan::test
 {
 namespace
 {

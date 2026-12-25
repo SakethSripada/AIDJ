@@ -2,7 +2,7 @@
 #include "ui/controls/LevelScale.h"
 #include "ui/theme/Surface.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 namespace
 {

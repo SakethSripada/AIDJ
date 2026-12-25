@@ -4,7 +4,7 @@
 #include "dsp/delay/SincDelayLine.h"
 #include <array>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Two all-pass filters in series that smear a sound without changing its tone. The amount
     sets how far apart their reflections are, so small amounts blur an attack and large ones

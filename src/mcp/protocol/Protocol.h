@@ -9,7 +9,7 @@
 #include <string_view>
 #include <vector>
 
-namespace aidj::mcp
+namespace spritz::mcp
 {
 struct ToolResult
 {

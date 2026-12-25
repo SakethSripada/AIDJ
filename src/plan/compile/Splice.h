@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-namespace aidj::plan
+namespace spritz::plan
 {
 /** Gives `next` the past of `current`: up to its validFrom it plays exactly the same. What has changed there
     nevertheless takes effect at validFrom, in the middle of whatever it is. */

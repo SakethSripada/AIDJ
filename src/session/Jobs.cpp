@@ -5,7 +5,7 @@
 #include <cmath>
 
 /** Slow work beside the music: visible, cancelable, and giving way to the audio thread. */
-namespace aidj::session
+namespace spritz::session
 {
 using control::refOf;
 

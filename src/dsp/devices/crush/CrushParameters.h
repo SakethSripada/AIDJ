@@ -3,7 +3,7 @@
 #include "dsp/devices/CommonParameters.h"
 #include <array>
 
-namespace aidj::dsp::crush
+namespace spritz::dsp::crush
 {
 enum Parameter : std::size_t
 {

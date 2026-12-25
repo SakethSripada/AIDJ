@@ -7,7 +7,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace aidj::autopilot
+namespace spritz::autopilot
 {
 /** What the audience has heard or is about to: the plan, and before it what the history says about tonight.
     The session takes the past off a plan now and then, so the plan alone isn't enough. */

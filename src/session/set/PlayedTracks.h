@@ -5,7 +5,7 @@
 #include <array>
 #include <vector>
 
-namespace aidj::session
+namespace spritz::session
 {
 /** Notices which tracks the audience hears, on any deck and by whatever hand. A track counts as played after
     half a minute, or half of it if it is shorter. */

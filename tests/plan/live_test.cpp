@@ -5,7 +5,7 @@
 #include <random>
 
 /** Plans that change while they play, as the audience hears it. */
-namespace aidj::plan::test
+namespace spritz::plan::test
 {
 namespace
 {

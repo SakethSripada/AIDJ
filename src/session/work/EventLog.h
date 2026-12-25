@@ -5,7 +5,7 @@
 #include <condition_variable>
 #include <deque>
 
-namespace aidj::session
+namespace spritz::session
 {
 /** What has happened, numbered. The latest ten thousand are kept. Any thread. */
 class EventLog

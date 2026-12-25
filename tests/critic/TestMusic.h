@@ -7,9 +7,9 @@
 #include <vector>
 
 /** The tracks of tools/music/generate.py, about which everything is known. */
-namespace aidj::critic::test
+namespace spritz::critic::test
 {
-/** Where the environment variable AIDJ_TEST_MUSIC points to, or empty. */
+/** Where the environment variable SPRITZ_TEST_MUSIC points to, or empty. */
 std::string musicFolder();
 
 class TestMusic : public TrackSource

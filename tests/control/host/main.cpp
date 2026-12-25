@@ -6,16 +6,16 @@
 #include <string>
 #include <thread>
 
-/** aidj_control_host <address> <decisions>: the real tools and server over a set without sound,
+/** spritz_control_host <address> <decisions>: the real tools and server over a set without sound,
     which plays in real time until the input ends. For the end-to-end test. */
 int main (int count, char** given)
 {
-    using namespace aidj::control;
+    using namespace spritz::control;
     if (count < 3) return EXIT_FAILURE;
 
     test::FakeHost host;
     Tools tools (host, given[2]);
-    aidj::mcp::Server server (tools);
+    spritz::mcp::Server server (tools);
     if (const auto started = server.start (given[1]); ! started)
     {
         std::cerr << started.error().message << '\n';
@@ -30,7 +30,7 @@ int main (int count, char** given)
     for (std::string line; std::getline (std::cin, line);)
     {
         if (const auto p = findPermission (line)) host.allow (*p);
-        else if (line.starts_with ("request ")) host.log (aidj::session::LogEntry::Kind::request, "", line.substr (8));
+        else if (line.starts_with ("request ")) host.log (spritz::session::LogEntry::Kind::request, "", line.substr (8));
         std::cout << "done" << std::endl;
     }
 

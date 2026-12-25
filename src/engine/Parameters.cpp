@@ -2,7 +2,7 @@
 #include <array>
 #include <cassert>
 
-namespace aidj::engine
+namespace spritz::engine
 {
 namespace
 {

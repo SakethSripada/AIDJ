@@ -2,7 +2,7 @@
 #include "dsp/core/Math.h"
 #include "dsp/core/Simd.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 namespace
 {

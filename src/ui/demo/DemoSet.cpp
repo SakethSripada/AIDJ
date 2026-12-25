@@ -1,7 +1,7 @@
 #include "DemoSet.h"
 #include <juce_core/juce_core.h>
 
-namespace aidj::ui::demo
+namespace spritz::ui::demo
 {
 namespace
 {

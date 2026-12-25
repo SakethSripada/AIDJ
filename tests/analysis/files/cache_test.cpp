@@ -4,8 +4,8 @@
 #include <chrono>
 #include <thread>
 
-using namespace aidj;
-using namespace aidj::analysis;
+using namespace spritz;
+using namespace spritz::analysis;
 
 namespace
 {

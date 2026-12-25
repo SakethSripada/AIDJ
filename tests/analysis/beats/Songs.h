@@ -8,7 +8,7 @@
 #include <random>
 #include <vector>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** Plays dance music in which every beat is known to the sample. */
 class Song

@@ -5,7 +5,7 @@
 #include "ui/theme/Surface.h"
 #include "ui/theme/Text.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** A push button or toggle with an icon, a word or both. Active toggles turn bone. */
 class Button : public juce::Button, public HintSource

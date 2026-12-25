@@ -5,7 +5,7 @@
 #include <string_view>
 #include <vector>
 
-namespace aidj::control
+namespace spritz::control
 {
 struct Color { std::uint8_t r = 0, g = 0, b = 0; };
 

@@ -4,7 +4,7 @@
 #include "engine/mixer/Mixer.h"
 #include "engine/time/PlanView.h"
 
-namespace aidj::engine
+namespace spritz::engine
 {
 /** What every parameter is: the plan's lanes, or a hand that holds it. Whatever changes from one to
     the other glides. */

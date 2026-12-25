@@ -5,7 +5,7 @@
 #include "plan/SetPlan.h"
 #include <functional>
 
-namespace aidj::plan
+namespace spritz::plan
 {
 /** Where everything in a plan ends up. Made together with the engine's version, and enough by itself to
     draw a plan or talk about it, also before any sound is loaded. */

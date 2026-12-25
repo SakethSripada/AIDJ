@@ -56,7 +56,7 @@ def decode(path):
 
 
 class Bars:
-    """The seconds at which bars begin. Bars are told to people from 1, as everywhere in AIDJ."""
+    """The seconds at which bars begin. Bars are told to people from 1, as everywhere in Spritz DJ."""
 
     def __init__(self, starts):
         self.starts = np.asarray(starts, dtype=np.float64)

@@ -5,8 +5,8 @@
 #include <cstdlib>
 #include <fstream>
 
-using namespace aidj;
-using namespace aidj::control;
+using namespace spritz;
+using namespace spritz::control;
 
 TEST_CASE ("a canvas draws what it is told and nothing outside")
 {
@@ -31,8 +31,8 @@ TEST_CASE ("the picture of a mix")
     CHECK (png.substr (1, 3) == "PNG");
     CHECK (png.size() < 200000);
 
-    // To look at it: AIDJ_PICTURE=/tmp/mix.png
-    if (const auto* file = std::getenv ("AIDJ_PICTURE")) std::ofstream (file, std::ios::binary) << png;
+    // To look at it: SPRITZ_PICTURE=/tmp/mix.png
+    if (const auto* file = std::getenv ("SPRITZ_PICTURE")) std::ofstream (file, std::ios::binary) << png;
 
     heard->report.mix = 99;
     CHECK (mixPicture (*host.state()->plan, *heard, host.tracks()).empty());

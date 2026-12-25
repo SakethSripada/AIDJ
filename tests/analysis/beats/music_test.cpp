@@ -11,8 +11,8 @@
 #include <optional>
 #include <sstream>
 
-using namespace aidj;
-using namespace aidj::analysis;
+using namespace spritz;
+using namespace spritz::analysis;
 
 namespace
 {
@@ -46,8 +46,8 @@ Truth readTruth (const std::filesystem::path& file)
 
 TEST_CASE ("The beats and keys of the test music are found", "[beats][music]")
 {
-    const auto *music = std::getenv ("AIDJ_TEST_MUSIC"), *models = std::getenv ("AIDJ_TEST_MODELS");
-    if (music == nullptr) SKIP ("AIDJ_TEST_MUSIC isn't set");
+    const auto *music = std::getenv ("SPRITZ_TEST_MUSIC"), *models = std::getenv ("SPRITZ_TEST_MODELS");
+    if (music == nullptr) SKIP ("SPRITZ_TEST_MUSIC isn't set");
 
     // A plain one, one in half time, one that starts late and one with a swing.
     for (const char* name : { "house_am_124", "trap_ebm_140", "dnb_bb_172", "hiphop_csharpm_90" })

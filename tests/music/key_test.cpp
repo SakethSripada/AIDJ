@@ -3,7 +3,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <set>
 
-using namespace aidj;
+using namespace spritz;
 
 namespace
 {

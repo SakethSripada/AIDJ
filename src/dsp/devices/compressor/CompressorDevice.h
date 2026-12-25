@@ -5,7 +5,7 @@
 #include "dsp/devices/compressor/CompressorParameters.h"
 #include "dsp/dynamics/DynamicsCore.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** A compressor that works in decibels, with its detector before the gain. The styles are
     settings of one engine. */

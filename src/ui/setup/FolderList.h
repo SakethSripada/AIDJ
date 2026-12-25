@@ -2,7 +2,7 @@
 
 #include "ui/controls/Button.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Folders with a button to remove each and one to add more. */
 class FolderList final : public juce::Component

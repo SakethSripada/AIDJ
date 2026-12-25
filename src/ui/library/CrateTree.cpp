@@ -6,11 +6,11 @@
 #include "ui/theme/Surface.h"
 #include "ui/theme/Text.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 using library::Crate;
 
-namespace { constexpr int rowHeight = size::tableRow, indent = 14, top = 6; const juce::String crateMark ("aidj-crate:"); }
+namespace { constexpr int rowHeight = size::tableRow, indent = 14, top = 6; const juce::String crateMark ("spritz-crate:"); }
 
 CrateTree::CrateTree (Source& s) : source (s)
 {

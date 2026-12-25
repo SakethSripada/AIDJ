@@ -1,7 +1,7 @@
 #include "plan/Song.h"
 #include <catch2/catch_test_macros.hpp>
 
-namespace aidj::plan
+namespace spritz::plan
 {
 TEST_CASE ("versions of a song are the same song", "[plan]")
 {

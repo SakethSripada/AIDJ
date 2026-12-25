@@ -2,7 +2,7 @@
 
 #include "analysis/parts/BarFeatures.h"
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** From 1, a pad on its own, to 10, a peak-time drop. The same scale for all tracks. */
 struct Energy

@@ -3,7 +3,7 @@
 #include "analysis/parts/SoundFrames.h"
 #include "music/BeatGrid.h"
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** What can be said about one bar without knowing the others. Levels are in dB. */
 struct BarFeatures

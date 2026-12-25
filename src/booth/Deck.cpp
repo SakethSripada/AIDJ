@@ -4,7 +4,7 @@
 #include <cmath>
 
 /** What is pressed and let go of, and what the deck looks like from outside. */
-namespace aidj::booth
+namespace spritz::booth
 {
 namespace
 {

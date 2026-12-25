@@ -4,7 +4,7 @@
 #include <new>
 #include <string_view>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 namespace
 {
@@ -48,12 +48,12 @@ Result<Audio> decodeOpened (InputFile& file, const std::string& path, const std:
     file.seek (0);
 
     if (isForSystem && ! systemCanDecode())
-        return Error { quoteText (path) + " is an AAC or Apple Lossless file. To play those on Linux, AIDJ has to be built with FFmpeg's libraries installed." };
+        return Error { quoteText (path) + " is an AAC or Apple Lossless file. To play those on Linux, Spritz DJ has to be built with FFmpeg's libraries installed." };
 
     const bool isKnown = isForSystem ? decodeWithSystem (file, path, sink) : decoder != nullptr && decoder (file, sink);
 
     if (sink.wasCancelled())        return Error { "Decoding was stopped." };
-    if (! isKnown)                  return Error { quoteText (path) + " isn't a sound file that AIDJ can read, or it is damaged or protected." };
+    if (! isKnown)                  return Error { quoteText (path) + " isn't a sound file that Spritz DJ can read, or it is damaged or protected." };
     if (audio.frames() == 0)        return Error { quoteText (path) + " contains no sound." };
 
     for (auto& c : audio.channels)

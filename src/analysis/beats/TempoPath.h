@@ -3,7 +3,7 @@
 #include "analysis/beats/SteadyGrid.h"
 #include "music/BeatGrid.h"
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** When each beat is, for music at any tempo. */
 struct TempoPath

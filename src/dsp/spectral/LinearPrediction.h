@@ -4,7 +4,7 @@
 #include <array>
 #include <span>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** The shape of a throat and mouth, as the coefficients of a lattice filter. Any mixture of two
     shapes gives a filter that stays stable. */

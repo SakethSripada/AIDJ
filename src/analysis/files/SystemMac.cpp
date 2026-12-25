@@ -3,7 +3,7 @@
 #include <AudioToolbox/AudioToolbox.h>
 #include <memory>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 namespace
 {

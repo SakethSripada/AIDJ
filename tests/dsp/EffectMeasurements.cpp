@@ -3,7 +3,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <chrono>
 
-namespace aidj::dsp::test
+namespace spritz::dsp::test
 {
 namespace
 {

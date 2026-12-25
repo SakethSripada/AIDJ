@@ -6,8 +6,8 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
-using namespace aidj;
-using namespace aidj::ui;
+using namespace spritz;
+using namespace spritz::ui;
 using Fixture = test::UiFixture;
 
 namespace

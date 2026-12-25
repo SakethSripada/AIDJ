@@ -2,7 +2,7 @@
 
 #include "dsp/control/Smoother.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Turns an effect's wet signal down while the dry signal plays, and lets it back up in the
     gaps. The reduction reaches its full depth for material peaking above about -18 dBFS. */

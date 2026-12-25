@@ -3,7 +3,7 @@
 #include "ui/demo/DemoTracks.h"
 #include <cmath>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 using engine::DeckParam;
 using engine::MasterParam;

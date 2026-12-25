@@ -5,7 +5,7 @@
 #include <vector>
 
 /** Checks that apply to every device. Call them from each device's own test file. */
-namespace aidj::dsp::test
+namespace spritz::dsp::test
 {
 using Factory = std::function<std::unique_ptr<Processor>()>;
 

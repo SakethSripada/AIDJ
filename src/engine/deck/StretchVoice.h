@@ -4,7 +4,7 @@
 #include "engine/deck/Stretcher.h"
 #include "engine/deck/VinylVoice.h"
 
-namespace aidj::engine
+namespace spritz::engine
 {
 /** Plays the tape with a pitch of its own, at the position that the course has when the sound comes out.
 

@@ -5,7 +5,7 @@
 #define DR_WAV_NO_STDIO
 #include <dr_wav.h>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 namespace
 {

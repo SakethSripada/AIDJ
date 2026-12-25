@@ -4,7 +4,7 @@
 #include <utility>
 #include <vector>
 
-namespace aidj::midi
+namespace spritz::midi
 {
 /** The files of assets/controllers with their names, as they were when the program was built. */
 std::vector<std::pair<std::string_view, std::string_view>> builtInMappings();

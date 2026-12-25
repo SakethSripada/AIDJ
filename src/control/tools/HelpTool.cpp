@@ -7,7 +7,7 @@
 #include "plan/Words.h"
 #include <algorithm>
 
-namespace aidj::control
+namespace spritz::control
 {
 namespace
 {

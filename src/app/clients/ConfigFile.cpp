@@ -3,7 +3,7 @@
 #include <nlohmann/json.hpp>
 #include <sstream>
 
-namespace aidj::app
+namespace spritz::app
 {
 namespace fs = std::filesystem;
 
@@ -28,8 +28,8 @@ Status replaceFile (const fs::path& given, const std::string& text)
     fs::create_directories (file.parent_path(), error);
 
     auto backup = file, draft = file;
-    backup += ".before-aidj";
-    draft += ".aidj-new";
+    backup += ".before-spritz-dj";
+    draft += ".spritz-new";
     if (fs::exists (file, error) && ! fs::exists (backup, error)) fs::copy_file (file, backup, error);
 
     {

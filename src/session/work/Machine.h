@@ -3,7 +3,7 @@
 #include <cstdint>
 
 /** The few things about the computer that C++ has no words for. */
-namespace aidj::session
+namespace spritz::session
 {
 /** Of all memory that is built in, or 8 GB if the system doesn't say. */
 std::int64_t memoryBytes();

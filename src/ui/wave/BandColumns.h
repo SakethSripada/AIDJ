@@ -4,7 +4,7 @@
 #include <span>
 #include <vector>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** How much of a track is heard, by band and by stem. */
 struct SoundGains

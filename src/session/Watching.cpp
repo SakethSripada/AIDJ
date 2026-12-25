@@ -6,7 +6,7 @@
 
 /** What the session does by itself, fifty times a second: it follows the music, and sees to it that what comes is
     there in time. */
-namespace aidj::session
+namespace spritz::session
 {
 using control::refOf;
 

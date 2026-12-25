@@ -3,7 +3,7 @@
 #include "critic/Critic.h"
 #include "engine/Engine.h"
 
-namespace aidj::session
+namespace spritz::session
 {
 /** Renders a whole set to a WAV or FLAC file with the engine that plays it live, however long it is: only the
     tracks that are heard and the next ones are in memory. `sources.asset` may take its time. */

@@ -4,7 +4,7 @@
 #include "ui/controls/Meter.h"
 #include "ui/controls/TextTabs.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** What holds for the whole set: its tempo and place at the left, who plays in the middle, and at the
     right the layout, the recording and the level that goes out. */

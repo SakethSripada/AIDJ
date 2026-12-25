@@ -7,7 +7,7 @@
 #include <unordered_map>
 
 /** The whole library in memory, which is what makes reading fast. The database is only read when it is opened. */
-namespace aidj::library
+namespace spritz::library
 {
 /** What words are searched in, in the order they are kept in an entry. */
 enum class Field : std::uint8_t { title, artist, album, genre, label, comment, tags, file };

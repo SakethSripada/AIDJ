@@ -1,7 +1,7 @@
 #include "critic/measure/Spectra.h"
 #include "dsp/core/Math.h"
 
-namespace aidj::critic
+namespace spritz::critic
 {
 namespace
 {

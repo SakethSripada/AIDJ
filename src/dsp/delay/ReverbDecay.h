@@ -3,7 +3,7 @@
 #include "dsp/core/Math.h"
 #include <array>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** How long a reverb takes to fall by 60 dB, across the spectrum. */
 struct DecayTimes

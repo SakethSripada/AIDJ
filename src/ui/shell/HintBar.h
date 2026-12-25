@@ -4,7 +4,7 @@
 #include "ui/support/Hint.h"
 #include "ui/theme/Text.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Says what the pointer can do to the thing under it, and how the audio device is doing.
 

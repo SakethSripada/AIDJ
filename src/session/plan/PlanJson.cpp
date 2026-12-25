@@ -3,7 +3,7 @@
 
 /** The library's macros write both directions from one list of names, so they can't come apart. What is missing
     in a file keeps its default, so older journals can be read. */
-namespace aidj::plan
+namespace spritz::plan
 {
 NLOHMANN_JSON_SERIALIZE_ENUM (Curve::Shape, { { Curve::Shape::jump, "jump" }, { Curve::Shape::glide, "glide" }, { Curve::Shape::smooth, "smooth" }, { Curve::Shape::exponential, "exponential" } })
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT (Curve::Step, startBar, endBar, value, shape)
@@ -45,7 +45,7 @@ static void from_json (const nlohmann::json& j, Mix& m)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT (SetPlan, startBpm, items, mixes, layers, hits, nextId, goal)
 }
 
-namespace aidj::session
+namespace spritz::session
 {
 nlohmann::json toJson (const plan::SetPlan& plan)       { return plan; }
 

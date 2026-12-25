@@ -5,7 +5,7 @@
 #include <memory>
 #include <span>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Convolves stereo audio with a 2x2 matrix of long impulse responses, in equal partitions
     in the frequency domain, and crossfades when the responses are replaced.

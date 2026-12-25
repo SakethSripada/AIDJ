@@ -52,13 +52,13 @@ fi
 
 cd "$(dirname "$0")/../.."
 build=build-mac
-name=AIDJ.app
+name="Spritz DJ.app"
 
-cmake -S . -B $build -G Ninja -DCMAKE_BUILD_TYPE=Release -DAIDJ_BUILD_TESTS=OFF
-cmake --build $build --target AIDJ
+cmake -S . -B $build -G Ninja -DCMAKE_BUILD_TYPE=Release -DSPRITZ_BUILD_TESTS=OFF
+cmake --build $build --target SpritzDJ
 tools/mac/pack.sh $build "$build/$name" ${models:+"$models"}
 
-! pgrep -x AIDJ > /dev/null || stop "It is built. Quit the running AIDJ, then run this again to replace it."
+! pgrep -x "Spritz DJ" > /dev/null || stop "It is built. Quit the running Spritz DJ, then run this again to replace it."
 
 rm -rf "${folder:?}/$name"
 ditto "$build/$name" "$folder/$name"

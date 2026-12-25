@@ -3,7 +3,7 @@
 #include <string>
 #include <string_view>
 
-namespace aidj::library
+namespace spritz::library
 {
 /** Text as search compares it: small letters, no accents, no apostrophes. "Beyoncé's" becomes "beyonces". */
 std::string folded (std::string_view);

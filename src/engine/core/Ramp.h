@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace aidj::engine
+namespace spritz::engine
 {
 /** A value that moves to its target in a straight line, and the area below it: a rate, and the way
     that it covers. */

@@ -5,7 +5,7 @@
 #include <string>
 #include <string_view>
 
-namespace aidj::library
+namespace spritz::library
 {
 /** Serato's own files, "database V2" and crates, are lists of records: four letters, a length, and the content,
     which can be records again. The first letter tells which kind of content it is. */

@@ -9,7 +9,7 @@
 #include <sstream>
 
 /** A desk that writes down what it is asked for and plays along simply: values keep, decks turn as they are told. */
-namespace aidj::midi::test
+namespace spritz::midi::test
 {
 class FakeDesk : public Desk
 {

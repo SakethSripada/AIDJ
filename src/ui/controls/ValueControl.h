@@ -2,7 +2,7 @@
 
 #include "ui/controls/Button.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** What a control edits: its range and how it is written. */
 struct ValueSpec

@@ -8,7 +8,7 @@
 
 /** Branch-free approximations that compilers turn into SIMD when called in a loop. The float
     versions have a relative error below 3e-7, close to the resolution of a float. */
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** x must be a positive, normal number. */
 inline float fastLog2 (float x)

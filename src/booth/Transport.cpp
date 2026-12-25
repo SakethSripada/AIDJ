@@ -3,7 +3,7 @@
 #include <cmath>
 
 /** Playing, stopping and moving the playhead. */
-namespace aidj::booth
+namespace spritz::booth
 {
 namespace { constexpr std::uint8_t number (int deck) { return (std::uint8_t) deck; } }
 

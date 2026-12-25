@@ -6,9 +6,9 @@
 #include <algorithm>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 
-using namespace aidj;
-using namespace aidj::library;
-using namespace aidj::library::tests;
+using namespace spritz;
+using namespace spritz::library;
+using namespace spritz::library::tests;
 using Catch::Matchers::WithinAbs;
 
 namespace

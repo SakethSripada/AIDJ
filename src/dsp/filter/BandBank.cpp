@@ -1,7 +1,7 @@
 #include "BandBank.h"
 #include "dsp/core/Math.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 void BandBank::Design::set (int count, double lowestHz, double highestHz, double sampleRate)
 {

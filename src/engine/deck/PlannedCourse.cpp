@@ -1,7 +1,7 @@
 #include "engine/deck/PlannedCourse.h"
 #include <algorithm>
 
-namespace aidj::engine
+namespace spritz::engine
 {
 PlannedCourse::PlannedCourse (const SetTime& t, ParcelRef plan, const Segment& segment)
     : time (&t), now (partOf (std::move (plan), segment))

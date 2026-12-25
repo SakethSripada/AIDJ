@@ -3,7 +3,7 @@
 #include "dsp/core/Math.h"
 #include <atomic>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Publishes a peak to other threads. It rises at once and falls exponentially, so a
     display that polls slowly still sees short peaks. */

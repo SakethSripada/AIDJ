@@ -4,7 +4,7 @@
 #include "engine/time/SetTime.h"
 #include "music/BeatGrid.h"
 
-namespace aidj::engine
+namespace spritz::engine
 {
 /** How a deck moves while hands play it, and its loop. A plain value: a copy goes on by itself in the
     same way, which is what slip and a sound that fades out need.

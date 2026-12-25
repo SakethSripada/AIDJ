@@ -2,7 +2,7 @@
 
 #include "ui/controls/Button.h"
 
-namespace aidj::app
+namespace spritz::app
 {
 /** Asks once before music that people hear stops. Return and Escape both let it play. */
 class QuitCard final : public juce::Component

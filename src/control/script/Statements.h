@@ -15,7 +15,7 @@
         x7 i7@97 > i8@1 len=32 style='bass swap'        # as plan('x7') prints it
 
     The tools live, session and jobs read their calls with it too. */
-namespace aidj::control
+namespace spritz::control
 {
 struct Argument
 {

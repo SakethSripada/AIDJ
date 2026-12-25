@@ -7,7 +7,7 @@
 #include <iterator>
 #include <numeric>
 
-namespace aidj::control
+namespace spritz::control
 {
 namespace
 {

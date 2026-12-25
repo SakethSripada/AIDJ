@@ -7,7 +7,7 @@
 #include "dsp/devices/timegate/TimeGateParameters.h"
 #include "dsp/filter/BandLimiter.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Half-time, reverse, stutter, tape stop and gating in time with the song.
 

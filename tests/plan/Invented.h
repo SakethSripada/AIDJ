@@ -6,7 +6,7 @@
 #include <string>
 
 /** Tracks that nobody has recorded, with a known answer for everything. */
-namespace aidj::plan::test
+namespace spritz::plan::test
 {
 struct Sketch
 {

@@ -2,7 +2,7 @@
 #include "critic/Score.h"
 #include <algorithm>
 
-namespace aidj::critic
+namespace spritz::critic
 {
 bool Report::hasFault() const
 {

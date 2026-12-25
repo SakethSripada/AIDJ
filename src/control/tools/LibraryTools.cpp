@@ -10,7 +10,7 @@
 #include <map>
 
 /** library and track: what an agent has to know to choose. */
-namespace aidj::control
+namespace spritz::control
 {
 namespace
 {

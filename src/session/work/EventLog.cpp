@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <chrono>
 
-namespace aidj::session
+namespace spritz::session
 {
 std::uint64_t EventLog::add (LogEntry::Kind kind, std::string who, std::string text)
 {

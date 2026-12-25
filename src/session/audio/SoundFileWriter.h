@@ -5,7 +5,7 @@
 #include <memory>
 #include <string>
 
-namespace aidj::session
+namespace spritz::session
 {
 /** Writes stereo sound of any length with 24 bits, as WAV or FLAC by the name's ending. A WAV becomes RF64
     where 4 GB are not enough. */

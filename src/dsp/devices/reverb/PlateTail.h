@@ -4,7 +4,7 @@
 #include "dsp/delay/LaneBlock.h"
 #include "dsp/delay/ReverbDecay.h"
 
-namespace aidj::dsp::reverb
+namespace spritz::dsp::reverb
 {
 /** The plate mode: the figure-of-eight loop and output taps of Jon Dattorro, "Effect Design,
     Part 1" (JAES 45(9), 1997), with two changes.

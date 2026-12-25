@@ -2,7 +2,7 @@
 #include "dsp/core/Kaiser.h"
 #include <utility>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 void TruePeakDetector::reset()
 {

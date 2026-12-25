@@ -21,7 +21,7 @@
 | [Beat This!](https://github.com/CPJKU/beat_this) | The model that finds beats, by Francesco Foscarin, Jan Schlüter and Gerhard Widmer, with the weights from [beat-this-rs](https://github.com/danigb/beat-this-rs) | MIT |
 | [MusicalKeyCNN](https://github.com/a1ex90/MusicalKeyCNN) | The model that finds keys, by Alexander Sommer | MIT |
 | [Spleeter](https://github.com/deezer/spleeter) | The models that separate stems, by Deezer | MIT |
-| [Demucs](https://github.com/adefossez/demucs) | Cleaner stems for whoever converts its weights. They don't come with AIDJ, as their license isn't clear | Code MIT |
+| [Demucs](https://github.com/adefossez/demucs) | Cleaner stems for whoever converts its weights. They don't come with Spritz DJ, as their license isn't clear | Code MIT |
 | [PicoSHA2](https://github.com/okdshin/PicoSHA2) | Checking downloaded models | MIT |
 | [stb_image_write](https://github.com/nothings/stb) | Pictures of mixes for agents | MIT or public domain |
 | [Bungee](https://github.com/bungee-audio-stretch/bungee), changed in one place | Changing tempo without the pitch, and the pitch without the tempo | MPL 2.0 |

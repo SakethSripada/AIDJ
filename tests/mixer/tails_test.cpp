@@ -1,9 +1,9 @@
 #include "Measure.h"
 #include <catch2/catch_test_macros.hpp>
 
-using namespace aidj;
-using namespace aidj::engine;
-using namespace aidj::engine::test;
+using namespace spritz;
+using namespace spritz::engine;
+using namespace spritz::engine::test;
 
 namespace
 {

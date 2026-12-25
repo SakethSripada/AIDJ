@@ -1,6 +1,6 @@
 #include "ValueControl.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 ValueControl::ValueControl (ValueSpec s) : details (std::move (s)), value (details.initial)
 {

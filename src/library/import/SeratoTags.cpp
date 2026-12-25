@@ -16,7 +16,7 @@
 #include <wavfile.h>
 #include <xiphcomment.h>
 
-namespace aidj::library
+namespace spritz::library
 {
 namespace
 {

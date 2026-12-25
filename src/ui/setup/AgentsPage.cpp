@@ -1,7 +1,7 @@
 #include "AgentsPage.h"
 #include "ui/setup/PermissionText.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 void ConnectedAgents::setAgents (std::vector<session::AgentInfo> list)
 {
@@ -95,8 +95,8 @@ void AgentsPage::refresh()
         row.id = c.id;
         row.title = text (c.name);
         row.note = ! c.note.empty()                 ? text (c.note)
-                 : c.state == State::connected      ? "Connected. Restart it once if it doesn't see AIDJ"
-                 : c.state == State::outdated       ? "Connected to a copy of AIDJ in another place"
+                 : c.state == State::connected      ? "Connected. Restart it once if it doesn't see Spritz DJ"
+                 : c.state == State::outdated       ? "Connected to a copy of Spritz DJ in another place"
                  : c.state == State::ready          ? "Not connected"
                                                     : "Not found on this computer";
         row.action = ! c.canConnect ? "Copy" : c.state == State::connected ? "Disconnect" : c.state == State::outdated ? "Connect Again" : "Connect";

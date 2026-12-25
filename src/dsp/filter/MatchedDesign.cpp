@@ -2,7 +2,7 @@
 #include <array>
 #include <cstddef>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 namespace
 {

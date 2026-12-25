@@ -2,7 +2,7 @@
 
 #include <memory>
 
-namespace aidj::devices
+namespace spritz::devices
 {
 /** Keeps the computer and its screen from going to sleep while music plays or is recorded, also when another
     program is in front. */

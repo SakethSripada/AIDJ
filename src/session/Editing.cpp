@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace aidj::session
+namespace spritz::session
 {
 using control::refOf;
 

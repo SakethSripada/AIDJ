@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-namespace aidj::session
+namespace spritz::session
 {
 /** Two sets of changes to the same plan, put together. */
 struct Merged

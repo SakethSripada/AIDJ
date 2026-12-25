@@ -5,7 +5,7 @@
 #include <numbers>
 #include <random>
 
-namespace aidj::critic::test
+namespace spritz::critic::test
 {
 namespace
 {

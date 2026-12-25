@@ -7,8 +7,8 @@
 #include <catch2/catch_test_macros.hpp>
 #include <thread>
 
-using namespace aidj::dsp;
-using namespace aidj::dsp::test;
+using namespace spritz::dsp;
+using namespace spritz::dsp::test;
 using Catch::Approx;
 
 TEST_CASE ("the FFT finds a sine and undoes itself", "[dsp][spectral]")

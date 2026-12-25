@@ -4,7 +4,7 @@
 #include <unordered_set>
 
 /** Keeping up with files that are moved, added and deleted by other programs. */
-namespace aidj::library
+namespace spritz::library
 {
 int Library::relocateFolder (const std::string& oldPrefix, const std::string& newPrefix)
 {

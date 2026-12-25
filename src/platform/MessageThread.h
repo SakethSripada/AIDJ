@@ -6,7 +6,7 @@
 namespace juce { extern void initialiseNSApplication(); }
 #endif
 
-namespace aidj
+namespace spritz
 {
 /** Makes this thread JUCE's message thread, in programs that aren't JUCE applications. */
 class MessageThread

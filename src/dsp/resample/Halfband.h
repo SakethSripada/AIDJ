@@ -6,7 +6,7 @@
 
 /** Stereo 2x resampling of whole blocks. In both, the output of up() followed by down() is the input
     delayed by delay() samples at the lower rate. */
-namespace aidj::dsp
+namespace spritz::dsp
 {
 class HalfbandFir
 {

@@ -1,8 +1,8 @@
 #include "LibraryTestTools.h"
 
-using namespace aidj;
-using namespace aidj::library;
-using namespace aidj::library::tests;
+using namespace spritz;
+using namespace spritz::library;
+using namespace spritz::library::tests;
 
 namespace
 {

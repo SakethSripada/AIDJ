@@ -3,7 +3,7 @@
 #include "engine/deck/TapeReader.h"
 #include <span>
 
-namespace aidj::engine
+namespace spritz::engine
 {
 /** Reads sound between its samples, at any speed. */
 namespace sinc

@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 
-namespace aidj::devices
+namespace spritz::devices
 {
 /** What a person chose for the sound card. Empty names and zeros leave the choice to the program. */
 struct CardSettings

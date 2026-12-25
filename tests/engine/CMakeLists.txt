@@ -1,1 +1,1 @@
-aidj_tests(aidj_engine_tests LINK aidj_engine)
+spritz_tests(spritz_engine_tests LINK spritz_engine)

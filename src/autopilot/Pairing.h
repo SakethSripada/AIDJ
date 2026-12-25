@@ -4,7 +4,7 @@
 #include "plan/SetPlan.h"
 
 /** library::weigh for tracks that are in a set, where one may be transposed or counted at half its tempo. */
-namespace aidj::autopilot
+namespace spritz::autopilot
 {
 /** Beyond this nobody stretches a track by choice. The new one keeps its own tempo and the old one leaves first. */
 inline constexpr double farthestStretch = 0.08;

@@ -5,7 +5,7 @@
 #include "ui/plan/PlannedMoves.h"
 #include <functional>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** A line of the panel beside the library. */
 struct PanelRow

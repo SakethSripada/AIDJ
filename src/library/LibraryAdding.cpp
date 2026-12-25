@@ -8,7 +8,7 @@
 #include <cmath>
 #include <unordered_map>
 
-namespace aidj::library
+namespace spritz::library
 {
 namespace
 {

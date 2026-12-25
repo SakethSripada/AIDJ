@@ -4,7 +4,7 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
-using namespace aidj;
+using namespace spritz;
 using Catch::Approx;
 
 namespace

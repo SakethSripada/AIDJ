@@ -3,7 +3,7 @@
 #include "dsp/control/Smoother.h"
 #include "dsp/filter/Svf.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** A stereo low cut and high cut, 12 dB per octave each. At the end of its range a cut is
     switched out completely, which matters inside a feedback loop. */

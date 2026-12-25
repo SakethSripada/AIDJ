@@ -3,7 +3,7 @@
 #include "dsp/core/Math.h"
 #include <span>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** A tuned feedback comb. The delay is shortened by what the loop's damping filter adds, so
     the lowest resonance stays on pitch. Memory belongs to the caller.

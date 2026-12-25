@@ -2,7 +2,7 @@
 
 #include "Movement.h"
 
-namespace aidj::dsp::modulation
+namespace spritz::dsp::modulation
 {
 /** The level goes up and down, on both sides together or by turns. The harmonic kind moves the lows
     and the highs against each other instead, as some old amplifiers do. */

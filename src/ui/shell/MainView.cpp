@@ -2,7 +2,7 @@
 #include "ui/support/Format.h"
 #include "ui/support/TrackDrag.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 MainView::Edge::Edge()                  { setMouseCursor (juce::MouseCursor::UpDownResizeCursor); }
 Hint MainView::Edge::hintAt (juce::Point<int>, juce::ModifierKeys)      { return { "Height", { { "Drag", "Change" }, { "Double click", "Usual height" } } }; }
@@ -11,7 +11,7 @@ MainView::MainView (Source& s, Host h)
     : source (s), host (std::move (h)), topBar (s, moves), setStrip (s, moves), waveZone (s, moves), mixerView (s), libraryView (s, moves), nextPanel (s, moves), trackInfo (s), hints (*this)
 {
     setOpaque (true);
-    setTitle ("AIDJ");
+    setTitle ("Spritz DJ");
     setWantsKeyboardFocus (true);
     wireDecks();
     for (auto* c : std::initializer_list<juce::Component*> { &topBar, &setStrip, &waveZone, &mixerView, &libraryView, &nextPanel, &hints, &underWaves, &underDecks }) addAndMakeVisible (c);

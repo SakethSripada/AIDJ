@@ -1,6 +1,6 @@
 #include "Format.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 juce::String minus()    { return juce::String (juce::CharPointer_UTF8 ("\xe2\x88\x92")); }
 

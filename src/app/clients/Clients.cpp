@@ -2,13 +2,13 @@
 #include <algorithm>
 #include <juce_core/juce_core.h>
 
-namespace aidj::app
+namespace spritz::app
 {
 namespace fs = std::filesystem;
 
 namespace
 {
-constexpr const char* serverName = "aidj";
+constexpr const char* serverName = "spritz-dj";
 
 juce::String toJuce (const std::string& s)      { return juce::String::fromUTF8 (s.data(), (int) s.size()); }
 fs::path pathOf (const juce::File& f)           { return toPath (f.getFullPathName().toStdString()); }
@@ -90,9 +90,9 @@ ServerEntry Clients::entryFor (const Client& c) const   { return { toText (place
 Status Clients::bridgeIsUsable() const
 {
     const auto text = toText (places.bridge);
-    if (! isThere (places.bridge))                                   return Error { "aidj-mcp is missing from this copy of AIDJ" };
-    if (std::find (places.bridge.begin(), places.bridge.end(), "AppTranslocation") != places.bridge.end()) return Error { "Move AIDJ to the Applications folder first, and open it from there" };
-    if (text.rfind ("/Volumes/", 0) == 0)                           return Error { "Copy AIDJ to the Applications folder first, and open it from there" };
+    if (! isThere (places.bridge))                                   return Error { "spritz-dj-mcp is missing from this copy of Spritz DJ" };
+    if (std::find (places.bridge.begin(), places.bridge.end(), "AppTranslocation") != places.bridge.end()) return Error { "Move Spritz DJ to the Applications folder first, and open it from there" };
+    if (text.rfind ("/Volumes/", 0) == 0)                           return Error { "Copy Spritz DJ to the Applications folder first, and open it from there" };
     return Ok {};
 }
 

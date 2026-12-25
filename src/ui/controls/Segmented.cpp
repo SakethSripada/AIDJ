@@ -1,6 +1,6 @@
 #include "Segmented.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 Segmented::Segmented (juce::String name, std::vector<Option> o) : options (std::move (o))
 {

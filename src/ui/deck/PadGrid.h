@@ -3,7 +3,7 @@
 #include "ui/Source.h"
 #include "ui/controls/TextTabs.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Eight pads, and what they do: hot cues, loops, jumps, rolls, or the rest. */
 class PadGrid final : public juce::Component, public HintSource

@@ -5,7 +5,7 @@
 #include <cmath>
 
 /** When the plan runs out and nobody does anything about it, the autopilot adds the next track. */
-namespace aidj::session
+namespace spritz::session
 {
 using control::refOf;
 

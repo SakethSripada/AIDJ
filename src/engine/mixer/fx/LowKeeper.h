@@ -4,7 +4,7 @@
 #include "dsp/core/Math.h"
 #include <array>
 
-namespace aidj::engine::mix
+namespace spritz::engine::mix
 {
 /** Holds the bass back from an effect that would hollow it out. What it takes and what it leaves add
     up to the input exactly, because one is made by subtracting the other. */

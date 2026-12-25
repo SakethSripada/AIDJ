@@ -2,7 +2,7 @@
 
 #include "music/Track.h"
 
-namespace aidj::library
+namespace spritz::library
 {
 /** Programs disagree by up to about 50 ms on where an MP3 or AAC file starts, because some play the silence that
     encoders add and some don't. So cues from another program can be late or early as a whole. The beats that both

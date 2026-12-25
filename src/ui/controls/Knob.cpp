@@ -1,6 +1,6 @@
 #include "Knob.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 namespace
 {

@@ -4,7 +4,7 @@
 #include <juce_events/juce_events.h>
 #include <memory>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Does things for the window that could take a while, one after the other on a thread of their own, and brings what
     comes of them back to the message thread. After it is gone nothing comes back any more. */

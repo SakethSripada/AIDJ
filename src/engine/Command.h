@@ -8,7 +8,7 @@
 /** What a hand, a controller or a live action does to the engine. Takes effect in the next quantum,
     or at the frame it is given. The rules of buttons, such as what CUE does when, are not here but in
     booth::, which turns them into these. */
-namespace aidj::engine
+namespace spritz::engine
 {
 inline constexpr Frame asSoonAsPossible = -1;
 

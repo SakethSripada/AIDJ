@@ -12,7 +12,7 @@
 
 /** Connects Controllers with the MIDI ports of the computer: opens every one of them, also those that are plugged in
     later, and sends the lamps. Message thread, except where it says otherwise. */
-namespace aidj::midi
+namespace spritz::midi
 {
 class Ports
 {

@@ -4,8 +4,8 @@
 #include <cmath>
 #include <numbers>
 
-using namespace aidj;
-using namespace aidj::analysis;
+using namespace spritz;
+using namespace spritz::analysis;
 using Catch::Approx;
 
 namespace

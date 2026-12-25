@@ -6,7 +6,7 @@
 #include "dsp/filter/DcBlocker.h"
 #include "dsp/nonlinear/LoopSaturator.h"
 
-namespace aidj::dsp::modulation
+namespace spritz::dsp::modulation
 {
 /** The sound and a copy of it a few milliseconds late, which cancel at evenly spaced frequencies.
     As the delay moves, so do the notches.

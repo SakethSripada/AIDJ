@@ -5,7 +5,7 @@
 #include <span>
 #include <vector>
 
-namespace aidj
+namespace spritz
 {
 /** Set time is counted in frames at the engine's rate. It starts at 0 and is never reset. */
 using Frame = std::int64_t;

@@ -2,7 +2,7 @@
 
 #include "dsp/core/Math.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Smooths the output of a gain computer with separate attack and release times.
 

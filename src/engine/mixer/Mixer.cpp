@@ -7,7 +7,7 @@
 #include "engine/mixer/Strip.h"
 #include "engine/mixer/Talkover.h"
 
-namespace aidj::engine
+namespace spritz::engine
 {
 using namespace mix;
 

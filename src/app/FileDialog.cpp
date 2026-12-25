@@ -1,6 +1,6 @@
 #include "FileDialog.h"
 
-namespace aidj::app
+namespace spritz::app
 {
 namespace
 {

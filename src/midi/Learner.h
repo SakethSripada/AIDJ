@@ -9,7 +9,7 @@
 /** Finds out what kind of control somebody is moving, from its messages alone. Listens until it is sure enough:
     a button needs a press and a release, a knob a turn. Knobs without ends have to be turned to the right first,
     because nothing else tells which of the two directions a device calls forward. */
-namespace aidj::midi
+namespace spritz::midi
 {
 struct Learned
 {

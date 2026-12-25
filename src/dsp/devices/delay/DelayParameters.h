@@ -4,7 +4,7 @@
 #include "dsp/control/TempoSync.h"
 #include <array>
 
-namespace aidj::dsp::delay
+namespace spritz::dsp::delay
 {
 enum Parameter : std::size_t
 {

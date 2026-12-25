@@ -1,7 +1,7 @@
 #include "FilterDevice.h"
 #include "dsp/core/Denormals.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 using namespace filter;
 

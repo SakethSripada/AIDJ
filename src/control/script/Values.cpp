@@ -5,7 +5,7 @@
 #include "plan/Notation.h"
 #include <cmath>
 
-namespace aidj::control
+namespace spritz::control
 {
 namespace
 {

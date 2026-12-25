@@ -1,7 +1,7 @@
 #include "PreviewPlayer.h"
 #include <algorithm>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 namespace
 {

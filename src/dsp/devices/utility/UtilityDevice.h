@@ -5,7 +5,7 @@
 #include "dsp/filter/Svf.h"
 #include <array>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Level and stereo corrections. Transparent at its defaults. */
 class UtilityDevice final : public Processor

@@ -2,7 +2,7 @@
 
 #include "engine/mixer/Blocks.h"
 
-namespace aidj::engine::mix
+namespace spritz::engine::mix
 {
 /** What an effect knows about the quantum it works on. */
 struct FxInput

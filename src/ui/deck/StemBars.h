@@ -3,7 +3,7 @@
 #include "ui/Source.h"
 #include "ui/controls/ValueControl.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** The four parts of a track, always in view because they are what a mix is made of now. Each bar is as long as its
     part is loud: a click mutes, a drag sets the level, a double click leaves only this one. */

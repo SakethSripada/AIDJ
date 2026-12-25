@@ -23,7 +23,7 @@
     Areas are moved to whole pixels of the screen. fillRounded, drawPill
     and drawDot copy cached pictures and are fast enough for hundreds of things in a
     paint; so are small raised and sunk shapes. Large ones are drawn each time. */
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Which corners are round. */
 enum Corners : juce::uint32

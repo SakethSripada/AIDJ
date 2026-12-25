@@ -4,7 +4,7 @@
 #include <atomic>
 #include <cstddef>
 
-namespace aidj::engine
+namespace spritz::engine
 {
 /** A queue from one thread to one other thread. Neither ever waits. */
 template <typename Item, std::size_t capacity>

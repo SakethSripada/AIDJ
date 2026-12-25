@@ -2,7 +2,7 @@
 #include "ui/support/Format.h"
 
 // How tracks get onto the decks and into the set.
-namespace aidj::ui
+namespace spritz::ui
 {
 void MainView::loadTo (int deck, TrackId id, bool evenIfPlaying)
 {

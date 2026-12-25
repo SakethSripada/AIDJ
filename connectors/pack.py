@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Packs the extension for Claude Desktop: pack.py <file>, such as build/aidj.mcpb.
+"""Packs the extension for Claude Desktop: pack.py <file>, such as build/spritz-dj.mcpb.
 
 It takes its version from CMakeLists.txt. The same source always gives the same file.
 """
@@ -16,7 +16,7 @@ source = here / "claude-desktop"
 if len(sys.argv) != 2:
     sys.exit(__doc__)
 
-version = re.search(r"project\(AIDJ VERSION ([\d.]+)", (here.parent / "CMakeLists.txt").read_text(encoding="utf-8")).group(1)
+version = re.search(r"project\(SpritzDJ VERSION ([\d.]+)", (here.parent / "CMakeLists.txt").read_text(encoding="utf-8")).group(1)
 manifest = json.loads((source / "manifest.json").read_text(encoding="utf-8"))
 manifest["version"] = version
 contents = {"manifest.json": json.dumps(manifest, indent=2) + "\n",

@@ -2,11 +2,11 @@
 #include <catch2/catch_test_macros.hpp>
 #include <ctime>
 
-using namespace aidj;
-using namespace aidj::engine;
-using namespace aidj::engine::test;
+using namespace spritz;
+using namespace spritz::engine;
+using namespace spritz::engine::test;
 
-/** Not run by itself, as it says more about the machine than about the mixer: aidj_mixer_tests "[cost]" */
+/** Not run by itself, as it says more about the machine than about the mixer: spritz_mixer_tests "[cost]" */
 TEST_CASE ("What a deck costs", "[.][cost]")
 {
     // Percent of one core, the least of several tries, since other programs only ever add.

@@ -6,7 +6,7 @@
 #include <array>
 #include <memory>
 
-namespace aidj::engine
+namespace spritz::engine
 {
 /** Stereo sound of one quantum. */
 struct StereoBlock

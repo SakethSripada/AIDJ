@@ -1,5 +1,5 @@
 #!/bin/bash
-# Makes all models that come with AIDJ from what their authors published.
+# Makes all models that come with Spritz DJ from what their authors published.
 #   tools/models/make.sh <folder for the models>
 # Needs git, curl and a Python with requirements.txt. Each script checks what it starts from, and that its result
 # hears the same as the original. The last bits can differ from one processor to another.

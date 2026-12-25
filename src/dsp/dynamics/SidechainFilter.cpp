@@ -1,7 +1,7 @@
 #include "SidechainFilter.h"
 #include <utility>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 void SidechainFilter::prepare (double newSampleRate)
 {

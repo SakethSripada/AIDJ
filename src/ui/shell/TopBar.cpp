@@ -3,7 +3,7 @@
 #include "ui/theme/Surface.h"
 #include <cmath>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 TopBar::TopBar (Source& s, const PlannedMoves& m) : source (s), moves (m), status (s, m)
 {

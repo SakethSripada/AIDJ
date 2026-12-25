@@ -4,7 +4,7 @@
 #include "dsp/devices/CommonParameters.h"
 #include <array>
 
-namespace aidj::dsp::modulation
+namespace spritz::dsp::modulation
 {
 enum Parameter : std::size_t
 {

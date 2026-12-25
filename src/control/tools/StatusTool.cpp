@@ -8,7 +8,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace aidj::control
+namespace spritz::control
 {
 using namespace session;
 
@@ -199,7 +199,7 @@ ToolReply statusTool (const Call& c)
 
     text += "you: " + c.by.name + ", " + std::string (nameOf (c.by.permission)) + (hasBooth ? ", have the booth" : "");
     if (! others.empty()) text += ". also here: " + joined (others);
-    if (c.by.permission == Permission::observe) text += "\nyou can look and listen, but change nothing until the human allows it in AIDJ. Say so to them";
+    if (c.by.permission == Permission::observe) text += "\nyou can look and listen, but change nothing until the human allows it in Spritz DJ. Say so to them";
     text += "\nhuman " + heldText (snapshot, state);
     if (state.mode == Mode::handsOn) text += "\nthe human has taken over everything. The plan waits, and what you change in it becomes a proposal";
     text += "\nattention: " + attention (c);

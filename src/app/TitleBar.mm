@@ -1,7 +1,7 @@
 #include "TitleBar.h"
 #import <AppKit/AppKit.h>
 
-namespace aidj::app
+namespace spritz::app
 {
 void matchTitleBar (juce::Component& window, juce::Colour color)
 {

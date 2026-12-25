@@ -7,7 +7,7 @@
 
 /** Random numbers that are the same everywhere. The standard fixes what std::mt19937 gives but not what
     its distributions make of it, so with those a test would check something else on each system. */
-namespace aidj::test
+namespace spritz::test
 {
 /** From `low` up to but not including `high`. */
 inline float between (std::mt19937& random, float low, float high)

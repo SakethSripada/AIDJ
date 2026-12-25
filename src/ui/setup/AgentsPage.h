@@ -5,7 +5,7 @@
 #include "ui/setup/FolderList.h"
 #include "ui/setup/Page.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** The agents that are connected now, each with what it may do. */
 class ConnectedAgents final : public juce::Component

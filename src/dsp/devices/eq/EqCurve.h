@@ -5,7 +5,7 @@
 #include <array>
 #include <span>
 
-namespace aidj::dsp::eq
+namespace spritz::dsp::eq
 {
 inline constexpr int maxSections = 8;
 

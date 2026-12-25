@@ -3,7 +3,7 @@
 #include "engine/CompiledPlan.h"
 #include "plan/compile/Voice.h"
 
-namespace aidj::plan
+namespace spritz::plan
 {
 /** A time in which the record turns at a speed of its own, from the lane "platter". Beats of the set. */
 struct PlatterRun

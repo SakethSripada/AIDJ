@@ -5,7 +5,7 @@
 #include <array>
 #include <span>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Turns stereo audio into a smoothed spectrum for display, in twelfths of an octave.
 

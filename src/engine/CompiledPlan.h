@@ -7,7 +7,7 @@
 #include <vector>
 
 /** What the audio thread plays. Made by plan::compile from the agent's document, never changed. */
-namespace aidj::engine
+namespace spritz::engine
 {
 /** The engine renders blocks of exactly this many frames, at multiples of it. */
 inline constexpr int quantum = 64;

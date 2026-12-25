@@ -13,7 +13,7 @@
 /** What the buttons of a DJ deck do. The interface, the keyboard, controllers and an agent's live actions all
     press the same buttons here, so the rules of CUE, quantize, sync and loops exist once. They are written down
     in docs/decks.md and tested from one table. */
-namespace aidj::booth
+namespace spritz::booth
 {
 enum class Button : std::uint8_t
 {

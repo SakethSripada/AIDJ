@@ -5,7 +5,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <cmath>
 
-namespace aidj::plan::test
+namespace spritz::plan::test
 {
 using Catch::Approx;
 

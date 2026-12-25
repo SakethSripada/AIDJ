@@ -4,7 +4,7 @@
 #include <array>
 #include <cstdint>
 
-namespace aidj::dsp::eq
+namespace spritz::dsp::eq
 {
 /** Turns the level around a band into the share of its dynamic range to apply, once per tick.
 

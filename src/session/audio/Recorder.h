@@ -8,7 +8,7 @@
 #include <memory>
 #include <thread>
 
-namespace aidj::session
+namespace spritz::session
 {
 /** Takes sound from the audio thread and writes it to a file on a thread of its own. If the disk doesn't keep
     up for more than ten seconds, what is lost becomes silence in the file, so that everything after it stays

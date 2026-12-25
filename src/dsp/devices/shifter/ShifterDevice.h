@@ -12,7 +12,7 @@
 #include "dsp/nonlinear/SoftSaturator.h"
 #include "dsp/resample/Oversampler.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Moves all frequencies by the same amount, which breaks up what made them harmonic, or
     multiplies the sound with a tone.

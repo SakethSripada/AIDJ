@@ -1,7 +1,7 @@
 #include "SpectrumAnalyzer.h"
 #include "dsp/core/Math.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 namespace
 {

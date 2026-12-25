@@ -6,7 +6,7 @@
 #include <array>
 #include <cmath>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Runs part of a device at twice the sample rate, with a few samples of delay. This version
     takes one sample at a time, in double precision, for code whose settings move on every

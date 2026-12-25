@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <numeric>
 
-namespace aidj::library
+namespace spritz::library
 {
 Entry::Entry (TrackRef t, bool aligned) : track (std::move (t)), cuesAreAligned (aligned)
 {

@@ -3,7 +3,7 @@
 #include "EngineTests.h"
 #include <random>
 
-namespace aidj::engine::test
+namespace spritz::engine::test
 {
 /** Dice that fall the same on every system, which the distributions of the standard library don't. */
 class Dice

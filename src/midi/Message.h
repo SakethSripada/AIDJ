@@ -7,7 +7,7 @@
 #include <string_view>
 #include <vector>
 
-namespace aidj::midi
+namespace spritz::midi
 {
 /** What a port sends and gets, whole messages of any kind. */
 using Bytes = std::vector<std::uint8_t>;

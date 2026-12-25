@@ -6,7 +6,7 @@
 #include <deque>
 #include <thread>
 
-namespace aidj::control
+namespace spritz::control
 {
 /** The tools behind the MCP server.
 

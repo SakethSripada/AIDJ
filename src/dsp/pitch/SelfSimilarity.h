@@ -3,7 +3,7 @@
 #include "dsp/spectral/Fft.h"
 #include <vector>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 template <int numTaps> class FixedSincTable;
 

@@ -5,7 +5,7 @@
 #include <memory>
 #include <span>
 
-namespace aidj
+namespace spritz
 {
 /** The sound of a track in memory, at the engine's sample rate. Never changes once it is made, so
     any thread may read it. */

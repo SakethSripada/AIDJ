@@ -3,7 +3,7 @@
 #include "ui/Source.h"
 #include "ui/controls/Button.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Everything about one track that a person can change. It takes the place of the Next panel and never stands in
     front of the decks. What is typed counts when the panel is closed with Done or Enter. */

@@ -3,7 +3,7 @@
 #include "mcp/protocol/MessageStream.h"
 #include "mcp/protocol/Protocol.h"
 
-namespace aidj::mcp
+namespace spritz::mcp
 {
 /** Passes messages between a client and the application.
 

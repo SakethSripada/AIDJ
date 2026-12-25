@@ -1,7 +1,7 @@
 #include "MainView.h"
 
 // The keys of the window. Those that are held, such as Cue, need to know when they are let go.
-namespace aidj::ui
+namespace spritz::ui
 {
 void MainView::press (int deck, booth::Button button, int argument, bool isDown)
 {

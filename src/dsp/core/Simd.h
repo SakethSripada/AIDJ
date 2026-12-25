@@ -9,7 +9,7 @@
  #define DAW_SIMD_NEON 1
  #include <arm_neon.h>
 #else
- #error "aidj_dsp needs SSE2 or 64-bit NEON"
+ #error "spritz_dsp needs SSE2 or 64-bit NEON"
 #endif
 
 // MSVC has no macro for FMA, but its /arch:AVX2 includes it.
@@ -27,7 +27,7 @@
 
     The types live in a namespace named after the instruction set. Without that, the linker
     could merge an inline function from an AVX2 file into code that runs on older machines. */
-namespace aidj::dsp::inline DAW_SIMD_NAMESPACE
+namespace spritz::dsp::inline DAW_SIMD_NAMESPACE
 {
 struct Int4
 {

@@ -4,7 +4,7 @@
 #include <functional>
 #include <vector>
 
-namespace aidj::engine
+namespace spritz::engine
 {
 /** Renders a part of a plan faster than real time, with the engine that plays it. */
 struct RenderRequest

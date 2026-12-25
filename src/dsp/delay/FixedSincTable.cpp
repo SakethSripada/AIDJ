@@ -1,7 +1,7 @@
 #include "FixedSincTable.h"
 #include "SincTable.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 namespace
 {

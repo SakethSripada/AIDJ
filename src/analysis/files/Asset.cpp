@@ -2,7 +2,7 @@
 #include "media/RamPcm.h"
 #include <algorithm>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 AssetRef makeAsset (const Audio& track, double sampleRate, const Stems* stems)
 {

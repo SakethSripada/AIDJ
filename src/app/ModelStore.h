@@ -5,7 +5,7 @@
 #include <functional>
 #include <memory>
 
-namespace aidj::app
+namespace spritz::app
 {
 /** Files that only do something together, as one thing to download. */
 struct ModelPack
@@ -36,7 +36,7 @@ public:
     /** On the message thread, when a pack is complete. */
     std::function<void (const std::string& id)> onReady;
 
-    static constexpr const char* releaseAddress = "https://github.com/SakethSripada/AIDJ/releases/download/models-1/";
+    static constexpr const char* releaseAddress = "https://github.com/SakethSripada/SpritzDJ/releases/download/models-1/";
 
 private:
     struct Impl;

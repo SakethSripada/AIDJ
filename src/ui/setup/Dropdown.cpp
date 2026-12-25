@@ -1,6 +1,6 @@
 #include "Dropdown.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 Dropdown::Dropdown (juce::String name)
 {

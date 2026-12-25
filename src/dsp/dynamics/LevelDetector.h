@@ -3,7 +3,7 @@
 #include "dsp/control/Smoother.h"
 #include <array>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Measures a stereo signal's level in dB for anything that reacts to it: the peak of each
     sample, a running mean of the power, or a blend of both, linked between the channels. */

@@ -1,7 +1,7 @@
 #include "LinearPrediction.h"
 #include "dsp/core/Math.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 MouthShape MouthShape::of (std::span<const float> x, double sampleRate)
 {

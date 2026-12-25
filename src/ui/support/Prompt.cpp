@@ -1,7 +1,7 @@
 #include "Prompt.h"
 #include "ui/theme/Text.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 namespace
 {

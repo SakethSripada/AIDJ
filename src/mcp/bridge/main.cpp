@@ -15,9 +15,9 @@
 namespace
 {
 constexpr const char* usage =
-    "aidj-mcp connects an MCP client to the running AIDJ. Clients start it; it isn't for use by hand.\n"
-    "  --as <name>          what AIDJ calls this agent and remembers its permission by\n"
-    "  --socket <address>   where AIDJ listens, if not in the usual place\n"
+    "spritz-dj-mcp connects an MCP client to the running Spritz DJ. Clients start it; it isn't for use by hand.\n"
+    "  --as <name>          what Spritz DJ calls this agent and remembers its permission by\n"
+    "  --socket <address>   where Spritz DJ listens, if not in the usual place\n"
     "  --version\n";
 
 void writeLine (std::string message)
@@ -38,7 +38,7 @@ int main (int argc, char** argv)
 
         if (option == "--socket" && i + 1 < argc)   { address = argv[++i]; }
         else if (option == "--as" && i + 1 < argc)  { name = argv[++i]; }
-        else if (option == "--version")             { std::fputs ("aidj-mcp " AIDJ_VERSION "\n", stderr); return 0; }
+        else if (option == "--version")             { std::fputs ("spritz-dj-mcp " SPRITZ_VERSION "\n", stderr); return 0; }
         else                                        { std::fputs (usage, stderr); return option == "--help" ? 0 : 2; }
     }
 
@@ -50,15 +50,15 @@ int main (int argc, char** argv)
 #endif
 
     asio::io_context context;
-    aidj::mcp::Bridge bridge (address.empty() ? aidj::mcp::defaultAddress() : address, name,
-                              aidj::mcp::agentKey (name, aidj::mcp::agentKeyFolder()), context, writeLine);
+    spritz::mcp::Bridge bridge (address.empty() ? spritz::mcp::defaultAddress() : address, name,
+                              spritz::mcp::agentKey (name, spritz::mcp::agentKeyFolder()), context, writeLine);
     std::counting_semaphore<64> room (64);      // messages read but not passed on yet
     bool isInputClosed = false;
 
     // Not every system can wait for stdin and a socket together, so stdin has a thread.
     std::thread input ([&]
     {
-        aidj::mcp::LineReader reader;
+        spritz::mcp::LineReader reader;
         const auto pass = [&] (auto work) { room.acquire(); asio::post (context, [&, work] { work(); room.release(); }); };
         reader.onLine = [&] (std::string_view line) { pass ([&, message = std::string (line)] { bridge.receive (message); }); };
         reader.onTooLong = [&] { pass ([&] { bridge.rejectTooLong(); }); };

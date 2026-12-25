@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace aidj::mcp
+namespace spritz::mcp
 {
 const char* const editExample =
     "a = add(t812, after=i7, in=1, out=129)\n"
@@ -18,7 +18,7 @@ const char* const liveExample =
 
 const char* instructions()
 {
-    return "AIDJ plays a DJ set from a plan you write ahead of the music. Loop: status, then keep at least 10 minutes planned: "
+    return "Spritz DJ plays a DJ set from a plan you write ahead of the music. Loop: status, then keep at least 10 minutes planned: "
            "library(after=), track, edit, audition, fix; then wait. Never try to hit a beat by calling at the right time: write it into the plan, "
            "which is sample accurate. If you go silent, autopilot carries on. The human can take any control; leave alone what they hold. "
            "Everything before the fence is fixed. Send related changes in one edit.";

@@ -4,7 +4,7 @@
 #include "dsp/dynamics/LoudnessMeter.h"
 #include "dsp/dynamics/TruePeak.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Everything that is measured about a piece of finished stereo audio, in one pass. */
 class SoundMeasurement

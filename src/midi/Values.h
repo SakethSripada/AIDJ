@@ -4,7 +4,7 @@
 #include <string_view>
 
 /** From the numbers that controls send to positions and steps. */
-namespace aidj::midi
+namespace spritz::midi
 {
 /** Where a knob or fader stands, 0 to 1. With a middle, the value that means the middle gives exactly 0.5, though
     there is no whole number halfway between 0 and 127. The last percent at each end counts as the end, because worn

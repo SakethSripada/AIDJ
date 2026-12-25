@@ -3,7 +3,7 @@
 #include "critic/Critic.h"
 #include <optional>
 
-namespace aidj::critic
+namespace spritz::critic
 {
 /** One of the two tracks of a mix, as it was rendered. */
 struct Side

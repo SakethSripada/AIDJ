@@ -1,6 +1,6 @@
 #include "booth/TempoSource.h"
 
-namespace aidj::booth
+namespace spritz::booth
 {
 namespace
 {

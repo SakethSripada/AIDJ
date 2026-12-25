@@ -5,7 +5,7 @@
 #include <array>
 #include <filesystem>
 
-namespace aidj::session
+namespace spritz::session
 {
 namespace
 {

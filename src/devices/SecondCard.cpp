@@ -2,7 +2,7 @@
 #include "devices/Clock.h"
 #include "dsp/core/Denormals.h"
 
-namespace aidj::devices
+namespace spritz::devices
 {
 Status SecondCard::open (juce::AudioIODeviceType& type, const std::string& name, int first, double writeRate, int writeBlock)
 {

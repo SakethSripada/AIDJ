@@ -4,7 +4,7 @@
 #include "ui/agent/AgentLine.h"
 #include "ui/controls/Button.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Who plays, what they do now, and the button that hands everything over, one way or the other. */
 class AgentStatus final : public juce::Component, public HintSource

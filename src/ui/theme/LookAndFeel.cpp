@@ -4,7 +4,7 @@
 #include "ui/theme/Surface.h"
 #include "ui/theme/Text.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 namespace
 {

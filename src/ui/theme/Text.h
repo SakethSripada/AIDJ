@@ -2,7 +2,7 @@
 
 #include "ui/theme/Theme.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 enum class TextStyle
 {

@@ -5,7 +5,7 @@
 #include <cmath>
 #include <functional>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 namespace
 {

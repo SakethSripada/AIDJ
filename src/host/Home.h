@@ -2,9 +2,9 @@
 
 #include "session/Session.h"
 
-namespace aidj::host
+namespace spritz::host
 {
-/** Where the library, the cache and the models are: the folder of the application, unless AIDJ_HOME or `wanted`
+/** Where the library, the cache and the models are: the folder of the application, unless SPRITZ_DJ_HOME or `wanted`
     names another. Made if it isn't there. */
 Result<std::string> homeFolder (const std::string& wanted);
 

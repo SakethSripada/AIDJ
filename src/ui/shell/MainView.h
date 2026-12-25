@@ -12,7 +12,7 @@
 #include "ui/shell/WindowLayout.h"
 #include "ui/wave/WaveZone.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Everything in the window. It places the zones, hands out frames, and carries out the keys.
 

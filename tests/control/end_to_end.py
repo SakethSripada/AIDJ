@@ -1,6 +1,6 @@
-"""Drives the real aidj-mcp and the real tools as an MCP client does, in both eras of the protocol.
+"""Drives the real spritz-dj-mcp and the real tools as an MCP client does, in both eras of the protocol.
 
-    end_to_end.py <aidj_control_host> <aidj-mcp> [--measure]
+    end_to_end.py <spritz_control_host> <spritz-dj-mcp> [--measure]
 """
 
 import atexit
@@ -43,7 +43,7 @@ class Client:
     """In the old era it introduces itself first; in the new one every request describes itself."""
 
     def __init__(self, address, folder, version="2025-11-25", name="claude", command=None):
-        environment = dict(os.environ, AIDJ_AGENT_KEYS=os.path.join(folder, "keys"), AIDJ_SOCKET=address)
+        environment = dict(os.environ, SPRITZ_DJ_AGENT_KEYS=os.path.join(folder, "keys"), SPRITZ_DJ_SOCKET=address)
         self.process = subprocess.Popen(command or [BRIDGE, "--socket", address, "--as", name], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=environment)
         atexit.register(self.process.kill)
         self.last_id = 0
@@ -159,7 +159,7 @@ def test_new_era(address, folder):
 def test_starting_in_any_order(address, folder):
     client = Client(address, folder)
     assert len(client.request("tools/list")["result"]["tools"]) == len(TOOLS)
-    expect("AIDJ", client.call("status", fails=True))
+    expect("Spritz DJ", client.call("status", fails=True))
 
     host = Host(address, folder)
     expect("you: claude, observe", client.call("status"))
@@ -182,7 +182,7 @@ def test_piped_input(address, folder):
     lines = [json.dumps({"jsonrpc": "2.0", "id": i, "method": "tools/call",
                          "params": {"name": "help", "arguments": {"topic": "lanes"}, "_meta": NEW_META}}) for i in range(100)]
     lines.insert(0, "not json")
-    environment = dict(os.environ, AIDJ_AGENT_KEYS=os.path.join(folder, "keys"))
+    environment = dict(os.environ, SPRITZ_DJ_AGENT_KEYS=os.path.join(folder, "keys"))
     done = subprocess.run([BRIDGE, "--socket", address], input="\n".join(lines), capture_output=True, text=True, timeout=30, env=environment)
     replies = [json.loads(line) for line in done.stdout.splitlines()]
     assert replies[0]["error"]["code"] == -32700
@@ -198,7 +198,7 @@ def test_extension_for_claude_desktop(address, folder):
         return
 
     connectors = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "connectors")
-    package = os.path.join(folder, "aidj.mcpb")
+    package = os.path.join(folder, "spritz-dj.mcpb")
     subprocess.run([sys.executable, os.path.join(connectors, "pack.py"), package], check=True, stdout=subprocess.DEVNULL)
     with zipfile.ZipFile(package) as file:
         file.extractall(os.path.join(folder, "extension"))
@@ -240,7 +240,7 @@ def measure(address, folder):
 
 
 def new_address(folder):
-    return rf"\\.\pipe\aidj-test-{uuid.uuid4()}" if os.name == "nt" else os.path.join(folder, "mcp.sock")
+    return rf"\\.\pipe\spritz-test-{uuid.uuid4()}" if os.name == "nt" else os.path.join(folder, "mcp.sock")
 
 
 tests = [test_old_era, test_older_era, test_new_era, test_starting_in_any_order, test_piped_input,

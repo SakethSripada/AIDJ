@@ -5,7 +5,7 @@
 #include <cctype>
 #include <unordered_set>
 
-namespace aidj::library
+namespace spritz::library
 {
 namespace
 {

@@ -7,9 +7,9 @@
 
 /** The same music, made in different ways, has to be the same to the last bit: that is what lets an agent
     judge a mix before anybody hears it. */
-using namespace aidj;
-using namespace aidj::engine;
-using namespace aidj::engine::test;
+using namespace spritz;
+using namespace spritz::engine;
+using namespace spritz::engine::test;
 
 namespace
 {

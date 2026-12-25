@@ -8,7 +8,7 @@
 #include <fstream>
 #include <iterator>
 
-namespace aidj::library
+namespace spritz::library
 {
 namespace
 {

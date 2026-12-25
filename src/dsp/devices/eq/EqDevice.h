@@ -6,7 +6,7 @@
 #include "dsp/core/AudioTap.h"
 #include "dsp/delay/DelayLine.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** A 24-band parametric equalizer with dynamic bands, a channel per band, and a choice of
     no latency or linear phase. eq::responseDb() draws its curve. */

@@ -2,7 +2,7 @@
 
 #include "midi/Desk.h"
 
-namespace aidj::test
+namespace spritz::test
 {
 /** A booth without decks, for controllers that only have to be there. */
 struct SilentDesk final : midi::Desk

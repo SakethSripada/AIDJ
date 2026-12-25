@@ -3,7 +3,7 @@
 #include "engine/core/Ramp.h"
 #include "engine/time/PlanView.h"
 
-namespace aidj::engine
+namespace spritz::engine
 {
 /** The clock of the set. Its frames are those of the plan.
 

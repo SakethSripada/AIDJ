@@ -4,7 +4,7 @@
 #include <array>
 #include <vector>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Applies a saturation curve to a stereo signal that is already oversampled, with first-order
     antiderivative antialiasing above a factor of 1. Waveshaper adds the oversampling.

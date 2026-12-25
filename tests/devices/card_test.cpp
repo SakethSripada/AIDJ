@@ -3,7 +3,7 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
-namespace aidj::test
+namespace spritz::test
 {
 namespace
 {

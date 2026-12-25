@@ -2,7 +2,7 @@
 #include "dsp/core/Random.h"
 #include "dsp/core/Sine.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 void Lfo::start (std::uint64_t randomSeed)
 {

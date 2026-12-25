@@ -6,9 +6,9 @@
 #include <catch2/catch_test_macros.hpp>
 
 /** The engine with its real mixer, in situations that a long night brings. */
-using namespace aidj;
-using namespace aidj::engine;
-using namespace aidj::engine::test;
+using namespace spritz;
+using namespace spritz::engine;
+using namespace spritz::engine::test;
 using Catch::Approx;
 
 namespace
@@ -86,7 +86,7 @@ TEST_CASE ("Eight decks of stems play at once, jump at once, and allocate nothin
         for (const double hertz : low) CHECK (toneIn (device.heard, hertz, start, end) == Approx (0.02).epsilon (0.12));
     };
 
-    const auto allocations = aidj::test::allocationsIn ([&] { device.run (1500); });
+    const auto allocations = spritz::test::allocationsIn ([&] { device.run (1500); });
     CHECK (allocations == 0);
     isWhole();
 
@@ -95,7 +95,7 @@ TEST_CASE ("Eight decks of stems play at once, jump at once, and allocate nothin
 
     // Every deck needs a second stretcher now, and there are fewer than that.
     for (std::uint8_t d = 0; d < maxDecks; ++d) device.engine.send ({ Jump { d, 32, 1, device.engine.snapshot().decks[d].beat } });
-    CHECK (aidj::test::allocationsIn ([&] { device.run (1200); }) == 0);
+    CHECK (spritz::test::allocationsIn ([&] { device.run (1200); }) == 0);
     isWhole();
 
     const auto s = device.engine.snapshot();
@@ -242,7 +242,7 @@ TEST_CASE ("Random sets with random hands never break anything", "[engine][whole
                 device.engine.publish (std::move (next));
             }
 
-            REQUIRE (aidj::test::allocationsIn ([&] { device.run (dice.below (60)); }) == 0);
+            REQUIRE (spritz::test::allocationsIn ([&] { device.run (dice.below (60)); }) == 0);
             for (const auto& e : device.takeEvents()) REQUIRE (e.kind != Event::Kind::badSamples);
 
             const auto s = device.engine.snapshot();

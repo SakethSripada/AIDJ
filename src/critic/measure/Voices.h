@@ -2,7 +2,7 @@
 
 #include "critic/measure/Heard.h"
 
-namespace aidj::critic
+namespace spritz::critic
 {
 /** Who sings when, and how loud it comes out. In quarters of a beat from the start of the scene. What is sung is
     known for a bar beyond the ends of a track too, to tell whether it was cut off in the middle of a line. */

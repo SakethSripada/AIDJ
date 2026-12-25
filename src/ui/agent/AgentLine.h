@@ -3,7 +3,7 @@
 #include "engine/Telemetry.h"
 #include "ui/plan/PlannedMoves.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** What the top bar says about whoever plays: who it is, and what they are doing in one line. */
 struct AgentLine

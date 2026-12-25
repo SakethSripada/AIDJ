@@ -2,7 +2,7 @@
 #include "dsp/core/Numbers.h"
 #include <algorithm>
 
-namespace aidj::host
+namespace spritz::host
 {
 Result<double> Arguments::number (const std::string& name, double otherwise) const
 {

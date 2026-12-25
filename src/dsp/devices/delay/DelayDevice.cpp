@@ -2,7 +2,7 @@
 #include "dsp/core/Denormals.h"
 #include <limits>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 using namespace delay;
 

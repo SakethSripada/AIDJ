@@ -1,7 +1,7 @@
 #include "Store.h"
 #include "ui/setup/Page.h"
 
-namespace aidj::app
+namespace spritz::app
 {
 namespace
 {
@@ -22,24 +22,24 @@ juce::String keyOf (const session::AgentInfo& a)    { return ui::text (a.client.
 juce::File Store::usualFolder()
 {
     // Another folder for a second library, or for trying something out.
-    if (const auto wanted = juce::SystemStats::getEnvironmentVariable ("AIDJ_HOME", {}); juce::File::isAbsolutePath (wanted)) return juce::File (wanted);
+    if (const auto wanted = juce::SystemStats::getEnvironmentVariable ("SPRITZ_DJ_HOME", {}); juce::File::isAbsolutePath (wanted)) return juce::File (wanted);
 
     const auto base = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory);
    #if JUCE_MAC
-    return base.getChildFile ("Application Support/AIDJ");
+    return base.getChildFile ("Application Support/Spritz DJ");
    #else
-    return base.getChildFile ("AIDJ");
+    return base.getChildFile ("Spritz DJ");
    #endif
 }
 
-Store::Store (juce::File f) : home (std::move (f)), kept (home.getChildFile ("AIDJ.settings"), options())     { home.createDirectory(); }
+Store::Store (juce::File f) : home (std::move (f)), kept (home.getChildFile ("Spritz DJ.settings"), options())     { home.createDirectory(); }
 
 devices::CardSettings Store::card() const       { return devices::CardSettings::fromText (kept.getValue (cardKey).toStdString()); }
 void Store::setCard (const devices::CardSettings& s)    { kept.setValue (cardKey, ui::text (s.toText())); }
 
 ui::RecordingChoice Store::recording() const
 {
-    const auto usual = juce::File::getSpecialLocation (juce::File::userMusicDirectory).getChildFile ("AIDJ Recordings").getFullPathName();
+    const auto usual = juce::File::getSpecialLocation (juce::File::userMusicDirectory).getChildFile ("Spritz DJ Recordings").getFullPathName();
     return { kept.getValue (folderKey, usual).toStdString(), kept.getBoolValue (flacKey), kept.getBoolValue (startsKey) };
 }
 

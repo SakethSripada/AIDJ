@@ -3,7 +3,7 @@
 #include "SampleBuffer.h"
 #include "dsp/delay/SincTable.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 struct StereoFrame
 {

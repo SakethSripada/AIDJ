@@ -1,4 +1,4 @@
-"""What is known about a finished song, as JSON. The names follow aidj::TrackAnalysis."""
+"""What is known about a finished song, as JSON. The names follow spritz::TrackAnalysis."""
 
 import numpy as np
 

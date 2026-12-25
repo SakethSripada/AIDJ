@@ -4,7 +4,7 @@
 #include "control/script/Values.h"
 #include "plan/Notation.h"
 
-namespace aidj::control
+namespace spritz::control
 {
 using namespace plan;
 

@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-namespace aidj::devices
+namespace spritz::devices
 {
 /** Nanoseconds of the clock that std::chrono::steady_clock shows. */
 std::uint64_t steadyNow() noexcept;

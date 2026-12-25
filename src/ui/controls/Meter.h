@@ -2,7 +2,7 @@
 
 #include "ui/theme/Theme.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** How a level falls and how long its peak stays, worked out from time and not from frames. */
 struct Ballistics

@@ -6,7 +6,7 @@
 /** Memoryless saturation curves. Each has a slope of 1 at zero, and all but the
     asymmetrical diode level off at 1. value() is the curve and integral() its
     antiderivative, which antiderivative antialiasing needs in double precision. */
-namespace aidj::dsp
+namespace spritz::dsp
 {
 enum class Curve { tanh, soft, arctan, diode, clip, fold };
 

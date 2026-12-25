@@ -6,7 +6,7 @@
 #include "ui/live/Pictures.h"
 #include "ui/live/PreviewPlayer.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** The running session as the window sees it. What the session may take a moment for is done by other threads, in
     the order it was asked for, so that a frame is never late. */

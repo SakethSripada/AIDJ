@@ -6,7 +6,7 @@
 #include "dsp/resample/HalfbandRoundTrip.h"
 #include <atomic>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** A modulated filter with four models: clean state variable, ladder, comb and vowel. */
 class FilterDevice final : public Processor

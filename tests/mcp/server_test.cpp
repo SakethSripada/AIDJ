@@ -13,7 +13,7 @@
  #include <sys/stat.h>
 #endif
 
-using namespace aidj::mcp;
+using namespace spritz::mcp;
 namespace fs = std::filesystem;
 using namespace std::chrono_literals;
 
@@ -62,7 +62,7 @@ bool eventually (Check check)
 
 struct Fixture
 {
-    std::string name = "aidj-test-" + std::to_string (std::random_device {}());
+    std::string name = "spritz-test-" + std::to_string (std::random_device {}());
     fs::path folder = fs::temp_directory_path() / name;
 #ifdef _WIN32
     std::string address = "\\\\.\\pipe\\" + name;
@@ -210,8 +210,8 @@ TEST_CASE_METHOD (Fixture, "every connection has an identity of its own", "[mcp]
     CHECK (tools.who().rbegin()->second == Identity { "critic", "gemini-cli", "secret" });
 
     // Neither through the bridge nor later on a connection can a client take another name or key.
-    named.bridge.receive (R"({"jsonrpc":"2.0","method":"aidj/hello","params":{"name":"boss","key":"other"}})");
-    direct.send (R"({"jsonrpc":"2.0","method":"aidj/hello","params":{"name":"boss","key":"other"}})" "\n" + help (2, "y", "claude-code"));
+    named.bridge.receive (R"({"jsonrpc":"2.0","method":"spritz-dj/hello","params":{"name":"boss","key":"other"}})");
+    direct.send (R"({"jsonrpc":"2.0","method":"spritz-dj/hello","params":{"name":"boss","key":"other"}})" "\n" + help (2, "y", "claude-code"));
     direct.line();
     direct.line();
     named.ask (help (2));
@@ -254,13 +254,13 @@ TEST_CASE_METHOD (Fixture, "client and application may start, stop and come back
 {
     BridgeClient client (address, "claude");
     const auto hello = client.ask (R"({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","clientInfo":{"name":"claude-ai"}}})");
-    CHECK (hello["result"]["serverInfo"]["name"] == "aidj");
+    CHECK (hello["result"]["serverInfo"]["name"] == "spritz-dj");
     CHECK (client.ask (R"({"jsonrpc":"2.0","id":2,"method":"tools/list"})")["result"]["tools"].size() == 14);
 
     const auto call = [&] (const std::string& topic, const std::string& tool = "help", const std::string& more = "")
     { return R"({"jsonrpc":"2.0","id":"c","method":"tools/call","params":{"name":")" + tool + R"(","arguments":{"topic":")" + topic + "\"" + more + "}}}"; };
 
-    CHECK (client.textOf (client.ask (call ("a"))).find ("AIDJ isn't running") != std::string::npos);
+    CHECK (client.textOf (client.ask (call ("a"))).find ("Spritz DJ isn't running") != std::string::npos);
 
     for (int round = 0; round < 3; ++round)
     {
@@ -273,7 +273,7 @@ TEST_CASE_METHOD (Fixture, "client and application may start, stop and come back
         client.context.restart();
         client.context.run_for (30ms);
         server = nullptr;
-        CHECK (client.textOf (client.reply (before)) == "error: AIDJ closed before it answered. Read status when it is back");
+        CHECK (client.textOf (client.reply (before)) == "error: Spritz DJ closed before it answered. Read status when it is back");
     }
 
     REQUIRE (start (server) == "");

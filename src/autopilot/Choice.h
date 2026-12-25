@@ -3,7 +3,7 @@
 #include "autopilot/Heard.h"
 #include "library/Fit.h"
 
-namespace aidj::autopilot
+namespace spritz::autopilot
 {
 struct Candidate
 {

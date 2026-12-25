@@ -2,7 +2,7 @@
 
 /** Path data of the Lucide icons that are used, on a 24 unit grid drawn with 2 unit strokes.
     ISC license, some from Feather under MIT: see assets/icons/LUCIDE-LICENSE.txt. */
-namespace aidj::ui::lucide
+namespace spritz::ui::lucide
 {
 inline constexpr const char* play = "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z";
 inline constexpr const char* circle = "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0z";

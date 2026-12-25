@@ -4,7 +4,7 @@
 #include <cmath>
 #include <set>
 
-namespace aidj::test
+namespace spritz::test
 {
 /** Cards that exist only here. A test plugs them in and out, and asks for blocks by hand. */
 struct FakeCard

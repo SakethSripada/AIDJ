@@ -3,7 +3,7 @@
 #include <cmath>
 #include <numbers>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 float BandLevels::lowestOf (int band)       { return 20.0f * std::exp2 ((float) band / 3.0f); }
 

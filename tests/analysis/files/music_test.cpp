@@ -3,16 +3,16 @@
 #include <cstdlib>
 #include <ctime>
 
-using namespace aidj;
-using namespace aidj::analysis;
+using namespace spritz;
+using namespace spritz::analysis;
 
 namespace
 {
 /** Made with tools/music. */
 std::filesystem::path musicFolder()
 {
-    const auto* folder = std::getenv ("AIDJ_TEST_MUSIC");
-    if (folder == nullptr) SKIP ("AIDJ_TEST_MUSIC isn't set");
+    const auto* folder = std::getenv ("SPRITZ_TEST_MUSIC");
+    if (folder == nullptr) SKIP ("SPRITZ_TEST_MUSIC isn't set");
     return folder;
 }
 

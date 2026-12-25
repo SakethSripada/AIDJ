@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <limits>
 
-namespace aidj::engine
+namespace spritz::engine
 {
 namespace
 {

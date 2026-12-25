@@ -8,7 +8,7 @@
 #include "dsp/filter/Shelf.h"
 #include "dsp/nonlinear/Drive.h"
 
-namespace aidj::dsp::modulation
+namespace spritz::dsp::modulation
 {
 /** A speaker cabinet in which a horn for the highs and a drum for the lows turn, each at its own
     speed, in front of two microphones. What turns toward a microphone is higher, louder and

@@ -6,7 +6,7 @@
 #include <cmath>
 #include <cstdint>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 namespace
 {

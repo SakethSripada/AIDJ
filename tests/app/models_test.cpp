@@ -2,7 +2,7 @@
 #include "app/ModelStore.h"
 #include <catch2/catch_test_macros.hpp>
 
-using namespace aidj;
+using namespace spritz;
 using State = ui::ModelInfo::State;
 
 namespace

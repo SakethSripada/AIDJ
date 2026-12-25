@@ -2,7 +2,7 @@
 #include "ui/support/Format.h"
 #include "ui/support/Prompt.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 namespace
 {

@@ -4,7 +4,7 @@
 #include <numbers>
 
 /** Following the tempo and the beats of the set, and the tempo fader. */
-namespace aidj::booth
+namespace spritz::booth
 {
 namespace
 {

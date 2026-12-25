@@ -6,7 +6,7 @@
 #include <random>
 #include <utility>
 
-namespace aidj::autopilot
+namespace spritz::autopilot
 {
 namespace
 {

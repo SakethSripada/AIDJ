@@ -2,7 +2,7 @@
 #include "ui/shell/Shortcuts.h"
 #include "ui/theme/Text.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 KeysPage::KeysPage (SetupHost& h) : SetupPage (h)
 {

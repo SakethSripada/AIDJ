@@ -9,7 +9,7 @@
     The curve is split into how far the level is over the threshold and how much of that is
     taken away. Smoothing the first and multiplying by the second lets the ratio move through
     1:1, from compression to upward expansion, without a jump. */
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** How far a level is over the threshold in dB, rising gradually across the knee. */
 inline float amountOver (float levelDb, float thresholdDb, float kneeDb)

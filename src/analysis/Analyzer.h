@@ -13,7 +13,7 @@
 #include <vector>
 
 /** Finds out how a track sounds. Everything here takes seconds and runs on workers. */
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** Decoded sound, planar. */
 struct Audio

@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <string_view>
 
-namespace aidj
+namespace spritz
 {
 /** The parts a track is separated into, in the order they are stored and mixed. */
 enum class Stem : std::uint8_t { drums, bass, melody, vocals };

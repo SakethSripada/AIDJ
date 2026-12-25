@@ -3,7 +3,7 @@
 #include "dsp/spectral/Fft.h"
 #include <array>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** How the energy of stereo audio spreads over third octaves and over time. For measuring
     finished audio, as it keeps every frame and allocates. */

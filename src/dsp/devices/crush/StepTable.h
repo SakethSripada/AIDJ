@@ -5,7 +5,7 @@
 #include <array>
 #include <vector>
 
-namespace aidj::dsp::crush
+namespace spritz::dsp::crush
 {
 /** Rounds off a staircase whose steps fall between two samples. Drawn on the samples alone, each
     step would come up to a sample late, unevenly, which adds tones that have nothing to do with

@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <array>
 
-namespace aidj::critic
+namespace spritz::critic
 {
 bool MergedStems::read (int, Frame start, std::span<float> left, std::span<float> right) const noexcept
 {

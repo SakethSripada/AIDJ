@@ -3,9 +3,9 @@
 #include "base/Result.h"
 #include "mcp/protocol/Protocol.h"
 
-namespace aidj::mcp
+namespace spritz::mcp
 {
-/** Lets programs of the current user, such as aidj-mcp, call the tools over a local socket.
+/** Lets programs of the current user, such as spritz-dj-mcp, call the tools over a local socket.
 
     The network has a thread of its own, on which the handler is called. It must hand on whatever takes
     time, and may reply from any thread. */

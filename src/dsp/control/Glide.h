@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <cstdint>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** A pitch in semitones that moves to each new target over an exact number of samples. */
 class Glide

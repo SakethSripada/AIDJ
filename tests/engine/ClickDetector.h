@@ -5,7 +5,7 @@
 #include <numbers>
 #include <vector>
 
-namespace aidj::engine::test
+namespace spritz::engine::test
 {
 /** The loudest millisecond above 10 kHz, in dB of full scale, and where it is. Tones and fades leave next
     to nothing up there; a jump in the waveform is heard as a click because it does. */

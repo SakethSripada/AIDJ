@@ -18,7 +18,7 @@ STEMS = ("drums", "bass", "melody", "vocals")
 
 @dataclass
 class Section:
-    kind: str  # as aidj::Section::Kind
+    kind: str  # as spritz::Section::Kind
     bars: int
     energy: float
     name: str = ""  # what this script calls it, if the kind isn't enough

@@ -4,7 +4,7 @@
 #include <cmath>
 #include <numbers>
 
-using namespace aidj::dsp;
+using namespace spritz::dsp;
 using Catch::Approx;
 
 namespace

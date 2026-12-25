@@ -3,7 +3,7 @@
 #include <array>
 #include <complex>
 
-namespace aidj::dsp::test
+namespace spritz::dsp::test
 {
 namespace
 {

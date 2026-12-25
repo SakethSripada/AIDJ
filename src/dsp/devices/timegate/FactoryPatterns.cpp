@@ -3,7 +3,7 @@
 #include <cmath>
 #include <numbers>
 
-namespace aidj::dsp::timegate
+namespace spritz::dsp::timegate
 {
 namespace
 {

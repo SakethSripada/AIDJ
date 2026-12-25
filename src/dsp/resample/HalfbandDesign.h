@@ -8,7 +8,7 @@
 
     `passband` is the highest frequency kept, as a fraction of the higher rate, below 0.25.
     The stopband starts at 0.5 - passband. */
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Returns the non-zero taps of a linear-phase filter with unity gain per phase, leaving
     out the center tap, which is 1. The count K is even and the full filter has 2K - 1 taps. */

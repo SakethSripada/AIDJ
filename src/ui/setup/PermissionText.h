@@ -3,7 +3,7 @@
 #include "session/Session.h"
 #include <array>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** What an agent may do, from least to most, in the words that a person chooses from. */
 struct PermissionText { session::Permission permission; const char *name, *meaning; };

@@ -1,12 +1,12 @@
 #include "Bridge.h"
 #include "mcp/protocol/ToolDefinitions.h"
 
-namespace aidj::mcp
+namespace spritz::mcp
 {
 namespace
 {
 /** For the introduction when it is repeated. The client doesn't see the reply. */
-constexpr const char* introductionId = "aidj-mcp:initialize";
+constexpr const char* introductionId = "spritz-dj-mcp:initialize";
 
 /** The id as text, or nothing if the message is not a request or a reply. */
 std::string idOf (const Json& message)
@@ -37,7 +37,7 @@ void Bridge::receive (const std::string& message)
 {
     const auto json = parse (message);
     const auto method = methodOf (json);
-    if (method.starts_with ("aidj/")) return;       // the bridge's own messages; a client can't name itself this way
+    if (method.starts_with ("spritz-dj/")) return;       // the bridge's own messages; a client can't name itself this way
 
     const bool isConnected = connect();
 
@@ -80,7 +80,7 @@ bool Bridge::connect()
                           [this] { lost(); },
                           [this] { lost(); } });
 
-    application->send (print ({ { "jsonrpc", "2.0" }, { "method", "aidj/hello" }, { "params", { { "name", name }, { "key", key } } } }));
+    application->send (print ({ { "jsonrpc", "2.0" }, { "method", "spritz-dj/hello" }, { "params", { { "name", name }, { "key", key } } } }));
 
     if (! introduction.empty())
     {
@@ -112,10 +112,10 @@ void Bridge::lost()
 void Bridge::call (ToolCall c, Reply reply)
 {
     if (! wasLost)
-        return reply ({ "error: AIDJ isn't running. Ask the user to open it, then try again", true });
+        return reply ({ "error: Spritz DJ isn't running. Ask the user to open it, then try again", true });
 
     const bool onlyReads = (*findTool (c.tool))["annotations"]["readOnlyHint"].get<bool>();
-    reply ({ onlyReads ? "error: AIDJ closed before it answered. Read status when it is back"
-                       : "error: AIDJ closed before it answered, so the change may or may not have been made. Read status and plan when it is back", true });
+    reply ({ onlyReads ? "error: Spritz DJ closed before it answered. Read status when it is back"
+                       : "error: Spritz DJ closed before it answered, so the change may or may not have been made. Read status and plan when it is back", true });
 }
 }

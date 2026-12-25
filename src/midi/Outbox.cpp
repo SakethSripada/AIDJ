@@ -3,7 +3,7 @@
 #include <tuple>
 #include <utility>
 
-namespace aidj::midi
+namespace spritz::midi
 {
 namespace
 {

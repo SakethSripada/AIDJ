@@ -3,7 +3,7 @@
 #include <span>
 #include <vector>
 
-namespace aidj
+namespace spritz
 {
 /** Where the beats of a track are.
 

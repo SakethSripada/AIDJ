@@ -2,7 +2,7 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Where the screen's own pixels lie under the coordinates of a view. At 125 or 150 % a line of
     one pixel would be smeared over two; everything measured with this ends on whole ones, so

@@ -11,7 +11,7 @@
 #include <filesystem>
 
 /** session, jobs and requests: short calls, carried out one after the other. */
-namespace aidj::control
+namespace spritz::control
 {
 using namespace session;
 namespace fs = std::filesystem;
@@ -201,7 +201,7 @@ Result<fs::path> insideOpenFolder (const Call& c, const std::string& given, bool
     // Windows would already ask the server of such a path for permission while its links are being followed.
     if (given.find ("://") != std::string::npos || given.starts_with ("\\\\") || given.starts_with ("//"))
         return Error { "only folders on this computer, not addresses on the net" };
-    if (c.state->openFolders.empty()) return Error { "the human has opened no folder for agents. Ask them to, in AIDJ's settings" };
+    if (c.state->openFolders.empty()) return Error { "the human has opened no folder for agents. Ask them to, in Spritz DJ's settings" };
 
     std::error_code error;
     fs::path path = fs::path (std::u8string (given.begin(), given.end()));

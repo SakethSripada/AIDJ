@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** Numbers in rows, columns and so on, the last dimension being the densest. */
 struct Tensor

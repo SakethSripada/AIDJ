@@ -8,7 +8,7 @@
 #include "dsp/filter/BandLimiter.h"
 #include "dsp/filter/StereoSection.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Samples the sound again, more coarsely in time and level than the project does. */
 class CrushDevice final : public Processor

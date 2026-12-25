@@ -1,7 +1,7 @@
 #include "WavePreviews.h"
 #include "ui/wave/Overview.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 juce::Image WavePreviews::find (juce::Graphics& g, TrackId id, int width, int height, juce::Colour behind)
 {

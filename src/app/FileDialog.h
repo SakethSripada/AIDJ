@@ -2,7 +2,7 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
-namespace aidj::app
+namespace spritz::app
 {
 /** The system's window for choosing a file, or JUCE's own where there is none. One is open at a time. */
 class FileDialog : private juce::FocusChangeListener

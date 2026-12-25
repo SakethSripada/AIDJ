@@ -8,7 +8,7 @@
 #include <iterator>
 #include <picosha2.h>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 namespace
 {

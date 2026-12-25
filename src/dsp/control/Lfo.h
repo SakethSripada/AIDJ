@@ -8,7 +8,7 @@
 #include <cstdint>
 #include <string_view>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** The lengths a synced cycle can have: those of TempoSync.h, then slower ones in bars of 4/4. */
 struct LfoLength

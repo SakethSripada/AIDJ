@@ -37,7 +37,7 @@ jobs:
         if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@v1
       - run: >
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DAIDJ_CORE_ONLY=ON
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DSPRITZ_CORE_ONLY=ON
           -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
       - run: cmake --build build -- -k 0
       - run: ctest --test-dir build --output-on-failure --timeout 600 -j 4

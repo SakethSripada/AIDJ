@@ -3,7 +3,7 @@
 #include "dsp/core/Kaiser.h"
 #include <complex>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 std::vector<float> designHalfbandFir (double passband, double attenuationDb)
 {

@@ -6,7 +6,7 @@
 #include <functional>
 #include <string>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** How sure the model is of a beat and of the first beat of a bar at each frame of a spectrogram: the
     logarithm of the odds, above 0 where it is more likely than not. */

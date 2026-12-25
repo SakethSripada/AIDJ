@@ -1,6 +1,6 @@
 #include "Phaser.h"
 
-namespace aidj::dsp::modulation
+namespace spritz::dsp::modulation
 {
 void Phaser::prepare (double newSampleRate, int)
 {

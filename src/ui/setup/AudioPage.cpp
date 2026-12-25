@@ -1,6 +1,6 @@
 #include "AudioPage.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 namespace
 {

@@ -1,7 +1,7 @@
 #include "SessionHost.h"
 #include <chrono>
 
-namespace aidj::control
+namespace spritz::control
 {
 std::int64_t SessionHost::now() const
 {

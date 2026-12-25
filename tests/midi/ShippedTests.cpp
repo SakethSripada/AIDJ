@@ -6,9 +6,9 @@
 #include <map>
 #include <set>
 
-using namespace aidj;
-using namespace aidj::midi;
-using namespace aidj::midi::test;
+using namespace spritz;
+using namespace spritz::midi;
+using namespace spritz::midi::test;
 
 TEST_CASE ("Every mapping that comes with the program can be read")
 {

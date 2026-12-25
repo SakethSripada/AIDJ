@@ -4,7 +4,7 @@
 #include "ui/support/FrameClock.h"
 #include "ui/theme/Theme.h"
 
-namespace aidj::app
+namespace spritz::app
 {
 /** A window beside the main one, such as the settings. Its owner deletes it when it closes. */
 class ToolWindow final : public juce::DocumentWindow

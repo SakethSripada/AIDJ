@@ -11,7 +11,7 @@
 
 /** dr_mp3 turns frames into sound. Finding them is done here, because it decides at which sample a track starts:
     cues and grids are worth nothing if that isn't the same always and everywhere. */
-namespace aidj::analysis
+namespace spritz::analysis
 {
 namespace
 {

@@ -3,7 +3,7 @@
 #include "dsp/core/Math.h"
 #include <cstdint>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Wanders smoothly between random values in -1 to 1. The same seed always gives the
     same movement, so renders repeat exactly. */

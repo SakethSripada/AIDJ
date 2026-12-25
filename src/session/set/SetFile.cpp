@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <map>
 
-namespace aidj::session
+namespace spritz::session
 {
 namespace
 {

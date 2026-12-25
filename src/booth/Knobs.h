@@ -4,7 +4,7 @@
 #include <array>
 #include <optional>
 
-namespace aidj::booth
+namespace spritz::booth
 {
 /** Everything of the mixer that hands hold: faders and knobs, the switches that lie over them, the filter knob
     and the key. */

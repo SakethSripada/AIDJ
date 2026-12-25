@@ -16,7 +16,7 @@
 
 /** Everything that runs while music plays, apart from the window: the engine, the library, the plan with its
     history, the autopilot and whoever is connected. The interface and the agent tools are two views of it. */
-namespace aidj::session
+namespace spritz::session
 {
 enum class Permission : std::uint8_t { observe, suggest, perform, full };
 

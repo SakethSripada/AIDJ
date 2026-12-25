@@ -1,7 +1,7 @@
 #include "dsp/devices/timegate/ReadHeads.h"
 #include "dsp/core/Math.h"
 
-namespace aidj::dsp::timegate
+namespace spritz::dsp::timegate
 {
 void ReadHeads::reset()
 {

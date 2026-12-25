@@ -7,7 +7,7 @@
 #include <list>
 #include <map>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Waveforms and covers of tracks, read from the cache by a thread of its own and kept while they are used. */
 class Pictures

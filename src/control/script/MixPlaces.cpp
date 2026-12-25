@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace aidj::control
+namespace spritz::control
 {
 double barsOf (const Track& track)
 {

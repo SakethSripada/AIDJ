@@ -6,7 +6,7 @@
 #include <array>
 #include <cmath>
 
-namespace aidj::critic
+namespace spritz::critic
 {
 Evidence::Evidence (const Scene& s)
     : scene (s), heard (s), timing (measureTiming (heard)), harmony (measureHarmony (heard)), voices (measureVoices (heard))

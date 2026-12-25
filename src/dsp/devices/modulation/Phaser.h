@@ -5,7 +5,7 @@
 #include "dsp/filter/BandLimiter.h"
 #include "dsp/nonlinear/LoopSaturator.h"
 
-namespace aidj::dsp::modulation
+namespace spritz::dsp::modulation
 {
 /** A chain of first-order all-pass filters, mixed with its input. Where the chain has turned the
     phase by half a cycle there is a notch, one for every two stages.

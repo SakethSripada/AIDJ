@@ -4,7 +4,7 @@
 #include <optional>
 
 /** Where a mix goes if nobody says: at the start of the outgoing track's last quiet stretch, on a phrase. */
-namespace aidj::control
+namespace spritz::control
 {
 /** In whole bars of four beats, by the analysis or else the tempo in the file's tags. 0 if neither is known. */
 double barsOf (const Track&);

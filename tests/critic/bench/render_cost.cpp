@@ -7,7 +7,7 @@
 /** Where the time of an audition goes: render_cost [with stems: 1 or 0] [bars]. */
 int main (int argc, char** argv)
 {
-    using namespace aidj;
+    using namespace spritz;
     critic::test::TestMusic music (critic::test::musicFolder());
     music.withStems = argc < 2 || std::atoi (argv[1]) != 0;
     const double bars = argc > 2 ? std::atof (argv[2]) : 48;

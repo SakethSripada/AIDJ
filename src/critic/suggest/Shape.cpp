@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace aidj::critic
+namespace spritz::critic
 {
 Shape::Shape (const Track& t) : subject (&t), sections (t.analysis->sections)
 {

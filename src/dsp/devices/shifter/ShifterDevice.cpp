@@ -3,7 +3,7 @@
 #include "dsp/core/Sine.h"
 #include <utility>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 using namespace shifter;
 

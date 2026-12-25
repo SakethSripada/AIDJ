@@ -1,7 +1,7 @@
 #include "ChannelStrip.h"
 #include "ui/controls/HoldMark.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 using engine::DeckParam;
 

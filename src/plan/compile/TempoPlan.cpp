@@ -11,7 +11,7 @@
     the last mix has set. Differences up to 3 % glide by during the mix. Up to 16 % the tracks meet half way:
     the old one drifts there beforehand, slower than anybody notices, and the new one drifts home afterwards.
     Beyond that nothing sounds natural, and the tempo jumps at the switch. */
-namespace aidj::plan
+namespace spritz::plan
 {
 namespace
 {

@@ -8,7 +8,7 @@
 #include <cmath>
 
 /** From the plan to a person's hands, and back to the plan at a phrase of what they play. */
-namespace aidj::session
+namespace spritz::session
 {
 using control::refOf;
 

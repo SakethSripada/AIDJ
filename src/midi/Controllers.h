@@ -12,7 +12,7 @@
 
 /** All devices that are plugged in. Ports call it from their threads, the window from its own. Times are seconds of
     any one clock that never goes back. */
-namespace aidj::midi
+namespace spritz::midi
 {
 class Controllers
 {

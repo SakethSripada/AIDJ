@@ -8,7 +8,7 @@
 #include <sys/un.h>
 #include <unistd.h>
 
-namespace aidj::mcp
+namespace spritz::mcp
 {
 namespace
 {
@@ -109,11 +109,11 @@ private:
 
 std::string defaultAddress()
 {
-    if (const auto* path = std::getenv ("AIDJ_SOCKET"); path != nullptr && *path != 0) return path;
+    if (const auto* path = std::getenv ("SPRITZ_DJ_SOCKET"); path != nullptr && *path != 0) return path;
 
     // A client may start with fewer variables than the desktop session has, so this
     // must not depend on XDG_RUNTIME_DIR or TMPDIR: both programs have to find the same place.
-    return "/tmp/aidj-" + std::to_string (geteuid()) + "/mcp.sock";
+    return "/tmp/spritz-dj-" + std::to_string (geteuid()) + "/mcp.sock";
 }
 
 Result<LocalSocket> connectTo (const std::string& address, asio::io_context& context)

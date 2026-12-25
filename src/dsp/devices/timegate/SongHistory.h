@@ -5,7 +5,7 @@
 #include <optional>
 #include <vector>
 
-namespace aidj::dsp::timegate
+namespace spritz::dsp::timegate
 {
 /** The last 48 seconds of input, found by position in the song.
 

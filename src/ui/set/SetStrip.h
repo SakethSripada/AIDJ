@@ -7,7 +7,7 @@
 #include "ui/support/Motion.h"
 #include <juce_gui_basics/juce_gui_basics.h>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** The whole set on one axis of bars, in two rows for the decks at the left and at the right, so that every
     overlap is a mix. Now is at a quarter of the width until somebody looks elsewhere. */

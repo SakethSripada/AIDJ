@@ -5,7 +5,7 @@
 
 /** Only the finest level is stored. Each band is written as differences from one column to the next in Rice
     codes, which halves its size: small numbers get few bits, and every 64 columns choose how few. */
-namespace aidj::analysis
+namespace spritz::analysis
 {
 namespace
 {

@@ -7,7 +7,7 @@
 #include "ui/setup/RecordingPage.h"
 #include "ui/setup/StemsPage.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 SettingsPanel::SettingsPanel (SetupHost& host, std::unique_ptr<SetupPage> controllers)
 {

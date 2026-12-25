@@ -4,7 +4,7 @@
 #include "booth/EngineLink.h"
 #include <vector>
 
-namespace aidj::booth
+namespace spritz::booth
 {
 class Deck;
 class Knobs;

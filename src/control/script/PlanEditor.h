@@ -6,7 +6,7 @@
 #include <set>
 #include <span>
 
-namespace aidj::control
+namespace spritz::control
 {
 /** A command of scripts, with an example that works wherever i7, i8 and i9 are in the plan. */
 struct CommandHelp

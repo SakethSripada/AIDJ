@@ -3,7 +3,7 @@
 #include <array>
 #include <cstdint>
 
-namespace aidj::control
+namespace spritz::control
 {
 /** The common 5 by 7 letters of small displays, from space to ~. Five columns each, the lowest bit on top. */
 inline constexpr std::array<std::array<std::uint8_t, 5>, 95> letters { {

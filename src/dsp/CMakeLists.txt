@@ -1,16 +1,16 @@
 # Plain C++20. Nothing here may include JUCE headers.
 file(GLOB_RECURSE DSP_SOURCES CONFIGURE_DEPENDS *.h *.cpp)
-add_library(aidj_dsp STATIC ${DSP_SOURCES})
-target_include_directories(aidj_dsp PUBLIC ${PROJECT_SOURCE_DIR}/src)
-target_link_libraries(aidj_dsp PRIVATE aidj_pffft)
-target_compile_features(aidj_dsp PUBLIC cxx_std_20)
+add_library(spritz_dsp STATIC ${DSP_SOURCES})
+target_include_directories(spritz_dsp PUBLIC ${PROJECT_SOURCE_DIR}/src)
+target_link_libraries(spritz_dsp PRIVATE spritz_pffft)
+target_compile_features(spritz_dsp PUBLIC cxx_std_20)
 
 if(NOT MSVC)
-    target_compile_options(aidj_dsp PRIVATE -Wall -Wextra -Wshadow -Wconversion -Wno-sign-conversion)
+    target_compile_options(spritz_dsp PRIVATE -Wall -Wextra -Wshadow -Wconversion -Wno-sign-conversion)
 
     # Compilers assume by default that programs read errno and floating-point exception flags,
     # which stops them vectorizing loops with a condition or square root. Results don't change.
-    target_compile_options(aidj_dsp PRIVATE -fno-math-errno -fno-trapping-math)
+    target_compile_options(spritz_dsp PRIVATE -fno-math-errno -fno-trapping-math)
 endif()
 
 # Files named *Avx2.cpp hold faster versions that are chosen at run time.

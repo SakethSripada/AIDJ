@@ -1,7 +1,7 @@
 #include "EngineTests.h"
 #include <algorithm>
 
-namespace aidj::engine::test
+namespace spritz::engine::test
 {
 namespace
 {

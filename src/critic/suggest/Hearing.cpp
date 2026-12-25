@@ -7,7 +7,7 @@
 #include <mutex>
 #include <thread>
 
-namespace aidj::critic
+namespace spritz::critic
 {
 namespace
 {

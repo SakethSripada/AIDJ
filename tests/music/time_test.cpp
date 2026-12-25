@@ -4,7 +4,7 @@
 #include <cmath>
 #include <random>
 
-using namespace aidj;
+using namespace spritz;
 
 TEST_CASE ("A steady grid places beats without rounding drift", "[music]")
 {

@@ -2,7 +2,7 @@
 
 #include "control/script/Changes.h"
 
-namespace aidj::control
+namespace spritz::control
 {
 /** One edit of the plan by script, up to the point where it would be compiled and published. */
 struct ScriptEdit

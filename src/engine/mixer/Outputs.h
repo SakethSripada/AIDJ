@@ -6,7 +6,7 @@
 #include "engine/mixer/Blocks.h"
 #include "engine/mixer/fx/Tail.h"
 
-namespace aidj::engine::mix
+namespace spritz::engine::mix
 {
 /** A limiter that is always on and lets nothing past -1 dBTP, whatever comes in. Its delay is the same
     for every bus, so that they can be mixed again afterwards. */

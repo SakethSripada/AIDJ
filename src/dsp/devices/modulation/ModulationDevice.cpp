@@ -1,7 +1,7 @@
 #include "ModulationDevice.h"
 #include "dsp/core/Denormals.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 using namespace modulation;
 

@@ -10,7 +10,7 @@
 #include <cmath>
 
 /** Assignments: i9.gain = -1, x7.at = 105, x7.out.bass = 0 17:off. */
-namespace aidj::control
+namespace spritz::control
 {
 using namespace plan;
 

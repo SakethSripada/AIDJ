@@ -5,7 +5,7 @@
 #include <string>
 #include <string_view>
 
-namespace aidj
+namespace spritz
 {
 /** Text from a project, such as a track name, as one quoted word on one line. Replies to
     agents show names this way so that a name can't pass for part of the reply. */

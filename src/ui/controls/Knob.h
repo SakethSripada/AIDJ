@@ -3,7 +3,7 @@
 #include "ui/controls/ValueControl.h"
 #include "ui/theme/FocusShape.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** A knob with an arc that says how far from its resting place it is, and by its color who holds it. */
 class Knob final : public ValueControl, public FocusShape

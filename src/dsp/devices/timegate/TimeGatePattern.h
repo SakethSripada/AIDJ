@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-namespace aidj::dsp::timegate
+namespace spritz::dsp::timegate
 {
 /** A point on a curve that covers one pattern, from position 0 to 1. */
 struct CurvePoint

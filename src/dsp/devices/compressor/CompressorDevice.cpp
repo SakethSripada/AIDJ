@@ -3,7 +3,7 @@
 #include "dsp/core/FastMath.h"
 #include "dsp/dynamics/GainComputer.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 namespace
 {

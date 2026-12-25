@@ -3,7 +3,7 @@
 #include "ui/setup/ActionList.h"
 #include "ui/setup/Page.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** The models that take tracks apart and find their beats. They are too large to come with the program. */
 class StemsPage final : public SetupPage

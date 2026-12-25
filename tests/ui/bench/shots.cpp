@@ -3,9 +3,9 @@
 #include "platform/MessageThread.h"
 #include <iostream>
 
-/** aidj_ui_shots <folder> [name]     draws every state of the window at three sizes, in both densities
-    aidj_ui_shots <folder> films      draws what moves, frame by frame */
-namespace aidj::test
+/** spritz_ui_shots <folder> [name]     draws every state of the window at three sizes, in both densities
+    spritz_ui_shots <folder> films      draws what moves, frame by frame */
+namespace spritz::test
 {
 namespace
 {
@@ -95,9 +95,9 @@ void write (const juce::Image& image, const juce::File& file)
 
 int main (int argc, char* argv[])
 {
-    using namespace aidj::test;
-    const aidj::MessageThread messageThread;
-    if (argc < 2) { std::cerr << "aidj_ui_shots <folder> [name]\n"; return 1; }
+    using namespace spritz::test;
+    const spritz::MessageThread messageThread;
+    if (argc < 2) { std::cerr << "spritz_ui_shots <folder> [name]\n"; return 1; }
     const auto folder = juce::File::getCurrentWorkingDirectory().getChildFile (argv[1]);
     folder.createDirectory();
 
@@ -107,7 +107,7 @@ int main (int argc, char* argv[])
         UiFixture f (film.scene);
         f.source.setRunning (true);
         for (int i = 0; i < 20; ++i) f.frame (1.0 / 60.0);
-        aidj::ui::motion::isReduced = false;
+        spritz::ui::motion::isReduced = false;
         film.prepare (f);
         Painter painter (*f.view, 1.0f);
         for (int i = 0; i < 10; ++i)

@@ -1,7 +1,7 @@
 #include "LibraryPage.h"
 #include "ui/support/Format.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 namespace
 {

@@ -1,7 +1,7 @@
 #include "plan/SetPlan.h"
 #include <algorithm>
 
-namespace aidj::plan
+namespace spritz::plan
 {
 namespace
 {

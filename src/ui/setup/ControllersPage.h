@@ -5,7 +5,7 @@
 #include "ui/setup/Dropdown.h"
 #include "ui/setup/Page.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Shown while a device is being learned: which control was moved, and what it is to do. */
 class LearnPanel final : public juce::Component

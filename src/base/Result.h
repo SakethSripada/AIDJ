@@ -4,7 +4,7 @@
 #include <utility>
 #include <variant>
 
-namespace aidj
+namespace spritz
 {
 /** A problem worded for whoever made the request: what is wrong and how to put it right. */
 struct Error

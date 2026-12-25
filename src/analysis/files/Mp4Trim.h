@@ -2,7 +2,7 @@
 
 #include "InputFile.h"
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** Every AAC encoder puts a thousand samples or more in front of the music. An MP4 file says how many, in an edit
     list or in a comment that iTunes invented. Media Foundation plays them all the same. */

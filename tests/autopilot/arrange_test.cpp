@@ -8,9 +8,9 @@
 #include <random>
 #include <set>
 
-using namespace aidj;
-using namespace aidj::autopilot;
-using namespace aidj::autopilot::test;
+using namespace spritz;
+using namespace spritz::autopilot;
+using namespace spritz::autopilot::test;
 
 TEST_CASE ("The order found is close to the best one there is", "[autopilot]")
 {

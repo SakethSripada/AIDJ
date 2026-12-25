@@ -11,7 +11,7 @@
 /** What an agent does to the track that is playing. A call from a model arrives some seconds after it was
     thought of, so nothing here pretends to be immediate: each action becomes an edit of the plan at the first
     bar, beat or phrase that is still free. So it lands on the beat, is seen in the plan, and can be undone. */
-namespace aidj::control
+namespace spritz::control
 {
 using namespace session;
 

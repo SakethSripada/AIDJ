@@ -5,7 +5,7 @@
 #include <numbers>
 #include <numeric>
 
-namespace aidj::autopilot
+namespace spritz::autopilot
 {
 double waveAfter (std::span<const float> heard, std::uint32_t seed)
 {

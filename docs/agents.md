@@ -1,33 +1,33 @@
 # Playing with an agent
 
 Any program that speaks the [Model Context Protocol](https://modelcontextprotocol.io) (MCP) can plan and mix a set
-in AIDJ. It starts `aidj-mcp`, a small program that comes with AIDJ and passes messages on to it. Nothing listens on
+in Spritz DJ. It starts `spritz-dj-mcp`, a small program that comes with Spritz DJ and passes messages on to it. Nothing listens on
 the network.
 
 An agent doesn't move faders in real time, since it needs seconds to think. It writes what should happen some minutes
-ahead, and AIDJ plays that to the sample. You see the plan, and every change to it with the agent's name and reason.
+ahead, and Spritz DJ plays that to the sample. You see the plan, and every change to it with the agent's name and reason.
 
 ## Connecting
 
-AIDJ and the agent can start in either order. While AIDJ is closed, the tools answer that it isn't running.
+Spritz DJ and the agent can start in either order. While Spritz DJ is closed, the tools answer that it isn't running.
 
-The settings of AIDJ list the programs below under Agents, with a Connect button for each that it finds on your
+The settings of Spritz DJ list the programs below under Agents, with a Connect button for each that it finds on your
 computer. The rest of this chapter is for doing it by hand.
 
-`aidj-mcp` is here:
+`spritz-dj-mcp` is here:
 
 | System | Place |
 |---|---|
-| macOS | `/Applications/AIDJ.app/Contents/MacOS/aidj-mcp` |
-| Windows | `aidj-mcp.exe`, next to `AIDJ.exe` |
-| Built from source | `build/src/mcp/aidj-mcp` |
+| macOS | `/Applications/Spritz DJ.app/Contents/MacOS/spritz-dj-mcp` |
+| Windows | `spritz-dj-mcp.exe`, next to `Spritz DJ.exe` |
+| Built from source | `build/src/mcp/spritz-dj-mcp` |
 
-The examples below use the path on a Mac. The name after `--as` is what AIDJ calls the agent. Give each program its own.
+The examples below use the path on a Mac. The name after `--as` is what Spritz DJ calls the agent. Give each program its own.
 
 ### Claude Desktop
 
-Open `aidj.mcpb` with Claude Desktop and choose Install. To make that file from the source, run
-`python3 connectors/pack.py build/aidj.mcpb`. If AIDJ isn't in the usual folder for applications, choose `aidj-mcp` in
+Open `spritz-dj.mcpb` with Claude Desktop and choose Install. To make that file from the source, run
+`python3 connectors/pack.py build/spritz-dj.mcpb`. If Spritz DJ isn't in the usual folder for applications, choose `spritz-dj-mcp` in
 the settings of the extension.
 
 Or do it by hand: Settings, Developer, Edit Config, then add this and restart Claude:
@@ -35,8 +35,8 @@ Or do it by hand: Settings, Developer, Edit Config, then add this and restart Cl
 ```json
 {
   "mcpServers": {
-    "aidj": {
-      "command": "/Applications/AIDJ.app/Contents/MacOS/aidj-mcp",
+    "spritz-dj": {
+      "command": "/Applications/Spritz DJ.app/Contents/MacOS/spritz-dj-mcp",
       "args": ["--as", "claude-desktop"]
     }
   }
@@ -46,13 +46,13 @@ Or do it by hand: Settings, Developer, Edit Config, then add this and restart Cl
 ### Claude Code
 
 ```bash
-claude mcp add --scope user aidj -- /Applications/AIDJ.app/Contents/MacOS/aidj-mcp --as claude-code
+claude mcp add --scope user spritz-dj -- "/Applications/Spritz DJ.app/Contents/MacOS/spritz-dj-mcp" --as claude-code
 ```
 
 ### Codex
 
 ```bash
-codex mcp add aidj -- /Applications/AIDJ.app/Contents/MacOS/aidj-mcp --as codex
+codex mcp add spritz-dj -- "/Applications/Spritz DJ.app/Contents/MacOS/spritz-dj-mcp" --as codex
 ```
 
 ### Gemini CLI
@@ -76,10 +76,10 @@ import asyncio
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-AIDJ = StdioServerParameters(command="/Applications/AIDJ.app/Contents/MacOS/aidj-mcp", args=["--as", "my-program"])
+SPRITZ = StdioServerParameters(command="/Applications/Spritz DJ.app/Contents/MacOS/spritz-dj-mcp", args=["--as", "my-program"])
 
 async def main():
-    async with stdio_client(AIDJ) as (read, write), ClientSession(read, write) as session:
+    async with stdio_client(SPRITZ) as (read, write), ClientSession(read, write) as session:
         await session.initialize()
         reply = await session.call_tool("status", {})
         print(reply.content[0].text)
@@ -89,7 +89,7 @@ asyncio.run(main())
 
 ## What an agent may do
 
-A new agent can only look. You decide in AIDJ what else it may do, and can change that at any time. AIDJ remembers it
+A new agent can only look. You decide in Spritz DJ what else it may do, and can change that at any time. Spritz DJ remembers it
 for this program on this computer, so an agent can't get in by using another one's name.
 
 | Permission | Allows |
@@ -109,7 +109,7 @@ If an agent stops, the plan plays on, and then the autopilot chooses.
 
 Clients also ask you themselves before they use a tool. Choose "always allow" for `edit`, `live` and `wait` before a set
 begins. Otherwise such a question can wait unseen in another window while the plan runs out. What the agent may do is
-still limited by its permission in AIDJ.
+still limited by its permission in Spritz DJ.
 
 ## The tools
 
@@ -119,7 +119,7 @@ still limited by its permission in AIDJ.
 | `library`, `track` | Finds tracks, also by how well they follow another; tells what one needs to know to mix them |
 | `plan` | Shows the set, a mix with everything that moves in it, or what has changed |
 | `edit` | Changes the plan with a short script, as one step or not at all. Can also check a script, or propose it |
-| `suggest` | Has AIDJ try many mixes between two tracks and returns the best |
+| `suggest` | Has Spritz DJ try many mixes between two tracks and returns the best |
 | `audition` | Renders a mix or a layer without playing it, and says what is wrong with it, with a picture |
 | `review` | Judges the whole set: energy, repeats, risky mixes, time left |
 | `live` | Loops, effects and the like on the track that is playing, from the next bar or phrase |
@@ -144,11 +144,11 @@ at least 15 minutes planned, and wait between."*
 
 An agent works only as long as its turn lasts. `wait` keeps it awake without using many tokens: up to 230 seconds at a
 time in Claude Desktop, 280 in Codex and 550 in Gemini CLI, which end longer calls themselves. If it stops all the same,
-write it a word and it goes on from the plan, the goal and the notes, which are kept in AIDJ.
+write it a word and it goes on from the plan, the goal and the notes, which are kept in Spritz DJ.
 
 ## Safety
 
-- Only programs of your own user account can connect. Any of them could also read the key by which AIDJ knows an agent
+- Only programs of your own user account can connect. Any of them could also read the key by which Spritz DJ knows an agent
   again, so permissions protect you from an agent's mistakes and not from malicious software on your computer.
 - Agents don't see where your music is stored. The names of folders that you open for them are the exception. Links that
   lead out of these folders aren't followed.
@@ -162,6 +162,6 @@ write it a word and it goes on from the plan, the goal and the notes, which are 
 
 `src/mcp` has the protocol (2026-07-28, 2025-11-25 and 2025-06-18), the local connection and the bridge. `src/control`
 has the tools. They see the program only through `control/Host.h`, and `tests/control/FakeHost.h` is a set without sound
-to test them with. `--socket <address>` or the environment variable `AIDJ_SOCKET` connects to an AIDJ that listens
-somewhere else. `tests/control/end_to_end.py <aidj_control_host> <aidj-mcp> --measure` prints the size of the
+to test them with. `--socket <address>` or the environment variable `SPRITZ_DJ_SOCKET` connects to a Spritz DJ that listens
+somewhere else. `tests/control/end_to_end.py <spritz_control_host> <spritz-dj-mcp> --measure` prints the size of the
 definitions and how long calls take.

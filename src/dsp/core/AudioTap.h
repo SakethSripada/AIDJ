@@ -7,7 +7,7 @@
 #include <span>
 #include <vector>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Carries stereo audio from the audio thread to one display thread without locks.
 

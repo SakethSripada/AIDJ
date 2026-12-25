@@ -4,7 +4,7 @@
 #include <juce_graphics/juce_graphics.h>
 #include <vector>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** The colors of a wave for each of its pixels across. */
 struct WaveColors

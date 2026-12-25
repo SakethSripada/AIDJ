@@ -2,7 +2,7 @@
 
 #include "dsp/core/Math.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** A first-order shelf or tilt. invert() gives settings that undo it exactly, which makes it
     suitable for shaping a signal before a nonlinearity and restoring its balance after. */

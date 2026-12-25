@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace aidj::booth
+namespace spritz::booth
 {
 using engine::DeckParam;
 using engine::MasterParam;

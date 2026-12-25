@@ -78,7 +78,7 @@ jobs:
           -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
       - name: Build
         id: build
-        run: cmake --build build --target AIDJ aidj_devices_tests aidj_app_tests aidj_app_shots -- -k 0
+        run: cmake --build build --target SpritzDJ spritz_devices_tests spritz_app_tests spritz_app_shots -- -k 0
       - name: Test
         if: runner.os != 'Linux'
         run: |
@@ -96,34 +96,34 @@ jobs:
       - name: Pack for macOS
         if: runner.os == 'macOS'
         run: |
-          tools/mac/pack.sh build AIDJ.app models
-          ditto -c -k --keepParent AIDJ.app AIDJ-mac.zip
+          tools/mac/pack.sh build "Spritz DJ.app" models
+          ditto -c -k --keepParent "Spritz DJ.app" SpritzDJ-mac.zip
       - name: Open it on the Mac
         if: runner.os == 'macOS'
         run: |
-          AIDJ.app/Contents/MacOS/AIDJ > opened.txt 2>&1 &
+          "Spritz DJ.app/Contents/MacOS/Spritz DJ" > opened.txt 2>&1 &
           sleep 15
-          screencapture -x AIDJ-window-mac.png
+          screencapture -x SpritzDJ-window-mac.png
           cat opened.txt
           kill $!
       - name: Pack for Windows
         if: runner.os == 'Windows'
         shell: pwsh
-        run: tools/windows/pack.ps1 build AIDJ-windows models
+        run: tools/windows/pack.ps1 build SpritzDJ-windows models
       - name: Pack for Linux
         if: runner.os == 'Linux'
         run: |
-          mv build/src/app/AIDJ_artefacts/Release AIDJ
-          cp -r models AIDJ/Models
-          tar -czf AIDJ-linux.tar.gz AIDJ
+          mv build/src/app/SpritzDJ_artefacts/Release "Spritz DJ"
+          cp -r models "Spritz DJ/Models"
+          tar -czf SpritzDJ-linux.tar.gz "Spritz DJ"
       - uses: actions/upload-artifact@v4
         with:
-          name: AIDJ-${{ runner.os }}
+          name: SpritzDJ-${{ runner.os }}
           path: |
-            AIDJ-mac.zip
-            AIDJ-window-mac.png
-            AIDJ-windows.zip
-            AIDJ-linux.tar.gz
+            SpritzDJ-mac.zip
+            SpritzDJ-window-mac.png
+            SpritzDJ-windows.zip
+            SpritzDJ-linux.tar.gz
           retention-days: 14
           if-no-files-found: error
 
@@ -141,8 +141,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: AIDJ-*
+          pattern: SpritzDJ-*
           merge-multiple: true
       - run: |
-          gh release view "$NAME" > /dev/null 2>&1 || gh release create "$NAME" --draft --target "$GITHUB_SHA" --title "AIDJ $NAME" --notes "Built from $GITHUB_SHA."
-          gh release upload "$NAME" AIDJ-* --clobber
+          gh release view "$NAME" > /dev/null 2>&1 || gh release create "$NAME" --draft --target "$GITHUB_SHA" --title "Spritz DJ $NAME" --notes "Built from $GITHUB_SHA."
+          gh release upload "$NAME" SpritzDJ-* --clobber

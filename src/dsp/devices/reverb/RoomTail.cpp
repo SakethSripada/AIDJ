@@ -1,6 +1,6 @@
 #include "dsp/devices/reverb/RoomTail.h"
 
-namespace aidj::dsp::reverb
+namespace spritz::dsp::reverb
 {
 void RoomTail::prepare (double rate)
 {

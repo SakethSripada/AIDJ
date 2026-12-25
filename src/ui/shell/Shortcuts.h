@@ -4,7 +4,7 @@
 #include <optional>
 #include <vector>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Everything that has a key. */
 enum class Action

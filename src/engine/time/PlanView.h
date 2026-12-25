@@ -2,7 +2,7 @@
 
 #include "engine/core/Parcel.h"
 
-namespace aidj::engine
+namespace spritz::engine
 {
 /** The plan that is playing and the one that takes over soon. Everything asks here which of them
     holds at a certain frame, so whatever looks ahead already sees the new one. */

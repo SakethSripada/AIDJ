@@ -3,7 +3,7 @@
 #include <juce_core/juce_core.h>
 
 /** Numbers as they are written everywhere in the window. */
-namespace aidj::ui
+namespace spritz::ui
 {
 juce::String minus();                                   // the sign, not a hyphen
 

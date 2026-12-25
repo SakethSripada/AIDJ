@@ -3,7 +3,7 @@
 #include "ui/Source.h"
 #include <unordered_map>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** The small waves of tracks in lists, drawn once for each. A few at a time, because a list that is
     scrolled fast shows more new ones in a frame than can be drawn in it. */

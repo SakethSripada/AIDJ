@@ -4,7 +4,7 @@
 #include <array>
 #include <vector>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Turns a signal into two copies a quarter of a cycle apart at every frequency from 20 Hz to
     20 kHz, by two chains of all-pass filters. A partial becomes a rotating pair, cos and sin,

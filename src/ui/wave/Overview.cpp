@@ -4,7 +4,7 @@
 #include "ui/theme/Theme.h"
 #include <cmath>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 namespace { constexpr int sectionHeight = 3; }
 

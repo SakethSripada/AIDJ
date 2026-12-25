@@ -1,7 +1,7 @@
 #if ! defined (__APPLE__) && ! defined (_WIN32)
 #include "Decoders.h"
 
-#if AIDJ_WITH_FFMPEG
+#if SPRITZ_WITH_FFMPEG
 #include <cstdio>
 #include <memory>
 #include <string_view>
@@ -13,7 +13,7 @@ extern "C"
 #include <libavutil/channel_layout.h>
 }
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 namespace
 {
@@ -160,7 +160,7 @@ bool decodeWithSystem (InputFile& file, const std::string&, Sink& sink)
 
 #else
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 bool systemCanDecode()                                                  { return false; }
 bool decodeWithSystem (InputFile&, const std::string&, Sink&)           { return false; }

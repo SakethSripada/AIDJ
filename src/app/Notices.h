@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-namespace aidj::app
+namespace spritz::app
 {
 /** What the bar under the top of the window says about the sound card and an interrupted set. Only words, so that
     its rules can be tested. */

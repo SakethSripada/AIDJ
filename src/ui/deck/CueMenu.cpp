@@ -2,7 +2,7 @@
 #include "ui/support/Prompt.h"
 #include "ui/theme/Theme.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 const Cue* cueIn (const TrackRef& t, int slot)
 {

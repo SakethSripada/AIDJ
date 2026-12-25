@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <thread>
 
-namespace aidj::library
+namespace spritz::library
 {
 namespace
 {

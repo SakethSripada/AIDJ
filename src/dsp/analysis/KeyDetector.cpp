@@ -6,7 +6,7 @@
 #include <cmath>
 #include <numeric>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 namespace
 {

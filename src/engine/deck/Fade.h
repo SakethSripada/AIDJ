@@ -5,7 +5,7 @@
 #include <array>
 #include <cmath>
 
-namespace aidj::engine
+namespace spritz::engine
 {
 /** A gain on its way to 0 or 1. Two of them that go opposite ways at the same time keep the power, or
     for sounds that are the same, the level. */

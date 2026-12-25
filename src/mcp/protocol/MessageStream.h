@@ -5,7 +5,7 @@
 #include <array>
 #include <deque>
 
-namespace aidj::mcp
+namespace spritz::mcp
 {
 /** Sends and receives messages over a local socket, one per line.
 

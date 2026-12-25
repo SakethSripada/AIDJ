@@ -2,7 +2,7 @@
 #include "dsp/core/Numbers.h"
 #include <algorithm>
 
-namespace aidj::autopilot
+namespace spritz::autopilot
 {
 using plan::songOf;
 

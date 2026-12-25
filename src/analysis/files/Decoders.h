@@ -5,7 +5,7 @@
 #include <vector>
 
 /** One decoder for each kind of file. All of them hand their sound to a Sink. */
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** In which order files with more than two channels store them. */
 enum class ChannelOrder { wave, vorbis };

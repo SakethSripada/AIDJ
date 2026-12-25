@@ -3,7 +3,7 @@
 #include "ui/Source.h"
 #include "ui/plan/PlannedMoves.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** The one axis of all waves: beats of the set. */
 struct WaveAxis

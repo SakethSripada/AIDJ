@@ -2,10 +2,10 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_string.hpp>
 
-using namespace aidj::control;
-using namespace aidj::control::test;
-using aidj::session::LogEntry;
-using aidj::session::Permission;
+using namespace spritz::control;
+using namespace spritz::control::test;
+using spritz::session::LogEntry;
+using spritz::session::Permission;
 using Catch::Matchers::ContainsSubstring;
 using namespace std::chrono_literals;
 
@@ -17,7 +17,7 @@ struct Waiter
     Desk desk { host };
     std::uint64_t me = desk.join ("claude", Permission::perform);
 
-    std::future<aidj::mcp::ToolResult> wait (const std::string& until, int seconds = 200)
+    std::future<spritz::mcp::ToolResult> wait (const std::string& until, int seconds = 200)
     {
         auto f = desk.begin (me, "wait", { { "until", until }, { "seconds", seconds } });
         waitUntilItWaits();
@@ -32,7 +32,7 @@ struct Waiter
         REQUIRE (host.state()->agents.back().isWaiting);
     }
 
-    static std::string textOf (std::future<aidj::mcp::ToolResult>& f)
+    static std::string textOf (std::future<spritz::mcp::ToolResult>& f)
     {
         REQUIRE (f.wait_for (5s) == std::future_status::ready);
         const auto r = f.get();
@@ -115,7 +115,7 @@ TEST_CASE_METHOD (Waiter, "a wait is no longer than the program can stand")
 
 TEST_CASE_METHOD (Waiter, "a wait that nobody needs any more goes away, and others go on")
 {
-    aidj::mcp::ToolCall copy;
+    spritz::mcp::ToolCall copy;
     auto canceled = desk.begin (me, "wait", { { "until", "request" } }, &copy);
     const auto isWaiting = [&] { return host.state()->agents.at (0).isWaiting; };
     for (int i = 0; i < 200 && ! isWaiting(); ++i) std::this_thread::sleep_for (5ms);
@@ -147,7 +147,7 @@ TEST_CASE_METHOD (Waiter, "long auditions report their progress and can be stopp
     CHECK (last > 0);
 
     host.auditionSeconds = 60;
-    aidj::mcp::ToolCall copy;
+    spritz::mcp::ToolCall copy;
     auto stopped = desk.begin (me, "audition", { { "what", "x7" } }, &copy);
     for (int i = 0; i < 400 && host.auditions < 2; ++i) std::this_thread::sleep_for (5ms);
     *copy.isCanceled = true;

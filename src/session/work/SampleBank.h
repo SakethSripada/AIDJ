@@ -7,7 +7,7 @@
 #include <string_view>
 #include <vector>
 
-namespace aidj::session
+namespace spritz::session
 {
 /** One-shot sounds by name, which is that of the file without its ending. Each is read when it is first used. */
 class SampleBank

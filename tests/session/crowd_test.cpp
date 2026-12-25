@@ -2,9 +2,9 @@
 #include <random>
 #include <thread>
 
-using namespace aidj;
-using namespace aidj::session;
-using namespace aidj::session::test;
+using namespace spritz;
+using namespace spritz::session;
+using namespace spritz::session::test;
 using Kind = LogEntry::Kind;
 
 namespace

@@ -1,7 +1,7 @@
 #include "LineReader.h"
 #include <utility>
 
-namespace aidj::mcp
+namespace spritz::mcp
 {
 void LineReader::push (std::string_view bytes)
 {

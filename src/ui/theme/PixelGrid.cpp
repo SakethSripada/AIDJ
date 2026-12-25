@@ -1,6 +1,6 @@
 #include "PixelGrid.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 PixelGrid::PixelGrid (juce::Graphics& g) : pixels (g.getInternalContext().getPhysicalPixelScaleFactor())
 {

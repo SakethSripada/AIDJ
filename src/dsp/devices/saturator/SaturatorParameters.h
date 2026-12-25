@@ -2,7 +2,7 @@
 
 #include "dsp/devices/CommonParameters.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 inline constexpr std::string_view saturatorCurveNames[] { "Tanh", "Soft", "Arctan", "Tube", "Diode", "Clip", "Fold", "Tape" };
 inline constexpr std::string_view saturatorQualityNames[] { "1x", "2x", "4x", "8x" };

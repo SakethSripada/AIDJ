@@ -7,7 +7,7 @@
 
 /** How what is known about a track is written into the database. Each kind begins with the number of its
     format. What can't be read, because it is damaged or from a newer version, counts as not there. */
-namespace aidj::library
+namespace spritz::library
 {
 using Bytes = std::vector<unsigned char>;
 

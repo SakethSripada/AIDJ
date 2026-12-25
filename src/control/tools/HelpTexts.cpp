@@ -1,6 +1,6 @@
 #include "HelpTexts.h"
 
-namespace aidj::control
+namespace spritz::control
 {
 namespace
 {

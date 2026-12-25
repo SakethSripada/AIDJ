@@ -6,7 +6,7 @@
 #include <chrono>
 #include <mutex>
 
-namespace aidj::booth
+namespace spritz::booth
 {
 struct Booth::Impl
 {

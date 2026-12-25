@@ -8,7 +8,7 @@
 
 /** A connection between two programs of the same user on this computer: a Unix domain socket, or a
     named pipe on Windows. Nobody else on the computer can open it. */
-namespace aidj::mcp
+namespace spritz::mcp
 {
 #ifdef _WIN32
 using LocalSocket = asio::windows::stream_handle;

@@ -4,7 +4,7 @@
 #include <cmath>
 #include <utility>
 
-namespace aidj::midi
+namespace spritz::midi
 {
 namespace
 {

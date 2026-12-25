@@ -2,7 +2,7 @@
 #include "ui/controls/ParamLink.h"
 #include "ui/controls/HoldMark.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 namespace
 {

@@ -6,9 +6,9 @@
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include <thread>
 
-using namespace aidj;
-using namespace aidj::library;
-using namespace aidj::library::tests;
+using namespace spritz;
+using namespace spritz::library;
+using namespace spritz::library::tests;
 using Catch::Matchers::WithinAbs;
 
 namespace
@@ -444,15 +444,15 @@ TEST_CASE ("A backup of each day that something changed is kept, up to a week")
     const auto backups = folder.path / "Backups";
     const auto count = [&] { return std::distance (std::filesystem::directory_iterator (backups), std::filesystem::directory_iterator()); };
     std::filesystem::remove_all (backups);
-    for (int day = 1; day <= 9; ++day) folder.write ("Backups/library 2020-01-0" + std::to_string (day) + ".aidjlibrary");
-    folder.write ("Backups/other 2020-01-01.aidjlibrary");
+    for (int day = 1; day <= 9; ++day) folder.write ("Backups/library 2020-01-0" + std::to_string (day) + ".spritzdjlibrary");
+    folder.write ("Backups/other 2020-01-01.spritzdjlibrary");
     for (auto& old : std::filesystem::directory_iterator (backups))
         std::filesystem::last_write_time (old, std::filesystem::file_time_type::clock::now() - std::chrono::hours (48));
 
     { Backups made (file); made.finish(); }
     CHECK (count() == 7 + 1);
-    CHECK (std::filesystem::exists (backups / "other 2020-01-01.aidjlibrary"));
-    CHECK_FALSE (std::filesystem::exists (backups / "library 2020-01-03.aidjlibrary"));
+    CHECK (std::filesystem::exists (backups / "other 2020-01-01.spritzdjlibrary"));
+    CHECK_FALSE (std::filesystem::exists (backups / "library 2020-01-03.spritzdjlibrary"));
 
     std::string newest;
     for (auto& entry : std::filesystem::directory_iterator (backups)) if (fileStem (fromPath (entry.path())).starts_with ("library 20") && ! fileStem (fromPath (entry.path())).starts_with ("library 2020")) newest = fromPath (entry.path());

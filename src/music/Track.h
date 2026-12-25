@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-namespace aidj
+namespace spritz
 {
 /** Permanent and never reused. People and agents see it as t812. */
 using TrackId = std::int64_t;

@@ -2,7 +2,7 @@
 
 #include "analysis/Analyzer.h"
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** How loud 24 bands of pitch are, about 43 times a second. */
 struct SoundFrames

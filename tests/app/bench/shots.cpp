@@ -10,7 +10,7 @@
 
 namespace
 {
-using namespace aidj;
+using namespace spritz;
 using Tab = ui::SettingsPanel::Tab;
 
 juce::File folder;
@@ -39,8 +39,8 @@ void turnKnob (midi::Controllers& controllers)
 
 int main (int argc, char* argv[])
 {
-    const aidj::MessageThread messageThread;
-    if (argc < 2) { std::cerr << "aidj_app_shots <folder>\n"; return 1; }
+    const spritz::MessageThread messageThread;
+    if (argc < 2) { std::cerr << "spritz_app_shots <folder>\n"; return 1; }
     folder = juce::File::getCurrentWorkingDirectory().getChildFile (argv[1]);
     folder.createDirectory();
     ui::LookAndFeel lookAndFeel;
@@ -85,7 +85,7 @@ int main (int argc, char* argv[])
         demo.status.overloads = 3;
         demo.options.outputs = { "1", "2" };
         demo.connected.clear();
-        demo.problem = "another copy of AIDJ is running";
+        demo.problem = "another copy of Spritz DJ is running";
         demo.programs[1].note = "claude says: there is already a server with this name";
         demo.modelList[0].state = ui::ModelInfo::State::failed;
         demo.modelList[0].problem = "The download failed: no connection";

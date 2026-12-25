@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <utility>
 
-namespace aidj::midi
+namespace spritz::midi
 {
 Controllers::Controllers (Desk& d, std::string folder) : desk (d), mappings (std::move (folder)) {}
 

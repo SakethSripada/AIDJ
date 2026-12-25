@@ -4,7 +4,7 @@
 #include "dsp/control/TempoSync.h"
 #include <array>
 
-namespace aidj::dsp::reverb
+namespace spritz::dsp::reverb
 {
 enum Parameter : std::size_t
 {

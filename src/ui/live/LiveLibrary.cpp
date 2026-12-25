@@ -1,7 +1,7 @@
 #include "LiveSource.h"
 
 // The library as the window sees it. Its changes go to the disk, so none is made on the message thread.
-namespace aidj::ui
+namespace spritz::ui
 {
 /** On whichever thread made the change. */
 void LiveSource::libraryChanged (const std::vector<TrackId>& ids)

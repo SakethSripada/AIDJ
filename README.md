@@ -1,4 +1,4 @@
-# AIDJ
+# Spritz DJ
 
 A DJ program that an AI agent can play.
 
@@ -10,7 +10,7 @@ of its hands.
 ![The window, shortly before a mix](docs/images/window.png)
 
 **Status:** early development, with no releases yet. Builds for macOS (Apple silicon), Windows and Linux come out of
-the [App workflow](https://github.com/SakethSripada/AIDJ/actions/workflows/app.yml): open its latest run and download
+the [App workflow](https://github.com/SakethSripada/SpritzDJ/actions/workflows/app.yml): open its latest run and download
 one under Artifacts, which takes a GitHub account. The models for stems and beats are inside. The builds aren't signed
 yet, so macOS and Windows ask before they open one. To build it yourself, see
 [Contributing](CONTRIBUTING.md#building-and-testing).
@@ -20,7 +20,7 @@ Start Set lets the autopilot choose.
 
 ## How it works
 
-A language model takes seconds to think, so it can't press buttons in time with the music. In AIDJ it doesn't
+A language model takes seconds to think, so it can't press buttons in time with the music. In Spritz DJ it doesn't
 have to. The agent writes a plan of the set, minutes ahead, and can change it until just before it is heard.
 The engine plays the plan. If the agent goes quiet, the autopilot carries on.
 

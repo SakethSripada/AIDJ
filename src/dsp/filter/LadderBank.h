@@ -2,7 +2,7 @@
 
 #include "dsp/core/Simd.h"
 
-namespace aidj::dsp::inline DAW_SIMD_NAMESPACE
+namespace spritz::dsp::inline DAW_SIMD_NAMESPACE
 {
 /** Eight four-pole low-pass ladders side by side, with zero-delay feedback and a saturating
     input stage. Single precision and a fixed number of solver steps keep the lanes together,

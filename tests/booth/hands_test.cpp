@@ -5,9 +5,9 @@
 #include <cmath>
 #include <thread>
 
-using namespace aidj;
-using namespace aidj::booth;
-using namespace aidj::booth::test;
+using namespace spritz;
+using namespace spritz::booth;
+using namespace spritz::booth::test;
 using Catch::Approx;
 using engine::DeckParam;
 using engine::deckParam;

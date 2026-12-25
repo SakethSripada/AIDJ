@@ -3,7 +3,7 @@
 #include "dsp/control/Smoother.h"
 #include "dsp/delay/BlockDelay.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Keeps a copy of a device's input, delayed by the device's latency, and crossfades to it
     over 10 ms when the device is bypassed. The copy also serves as the dry side of a mix. */

@@ -4,7 +4,7 @@
 #include <cmath>
 #include <limits>
 
-namespace aidj::session
+namespace spritz::session
 {
 namespace
 {

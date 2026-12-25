@@ -2,7 +2,7 @@
 
 #include "dsp/core/Math.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** A trapezoidal state-variable filter. It stays stable while its coefficients are
     modulated at audio rate, which direct-form biquads don't. */

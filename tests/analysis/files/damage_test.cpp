@@ -3,8 +3,8 @@
 #include <catch2/catch_test_macros.hpp>
 #include <random>
 
-using namespace aidj;
-using namespace aidj::analysis;
+using namespace spritz;
+using namespace spritz::analysis;
 
 /** Whatever is wrong with a file, the program goes on. Run with sanitizers to get the most out of it. */
 TEST_CASE ("Damaged files never crash a decoder", "[decode][damage]")

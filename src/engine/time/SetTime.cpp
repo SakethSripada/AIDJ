@@ -1,7 +1,7 @@
 #include "engine/time/SetTime.h"
 #include <cmath>
 
-namespace aidj::engine
+namespace spritz::engine
 {
 SetTime::SetTime (const PlanView& v, double rate) : view (v), sampleRate (rate) {}
 

@@ -3,7 +3,7 @@
 #include <chrono>
 #include <condition_variable>
 
-namespace aidj::session
+namespace spritz::session
 {
 namespace
 {

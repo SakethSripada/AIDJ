@@ -2,7 +2,7 @@
 
 #include "dsp/nonlinear/Curves.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** The saturation inside a feedback loop. Quiet sound passes through untouched at unity
     gain; above a knee it bends toward a ceiling, which is what lets feedback go over 100%.

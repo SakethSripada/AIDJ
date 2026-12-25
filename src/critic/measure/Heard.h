@@ -3,7 +3,7 @@
 #include "critic/Scene.h"
 #include "critic/measure/Spectra.h"
 
-namespace aidj::critic
+namespace spritz::critic
 {
 /** One side of a mix, measured beat by beat over the whole scene. */
 struct SideLevels

@@ -2,7 +2,7 @@
 
 #include <cmath>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** The sine of a phase in turns, for any phase from -2^51 to 2^51. Accurate to 2e-11, and
     several times faster than std::sin. */

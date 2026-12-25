@@ -1,14 +1,14 @@
 {
   "manifest_version": "0.3",
-  "name": "aidj",
-  "display_name": "AIDJ",
+  "name": "spritz-dj",
+  "display_name": "Spritz DJ",
   "version": "0.0.0",
-  "description": "Plan and mix a DJ set in AIDJ, which has to be open on this computer.",
-  "long_description": "Claude plans the set, writes and checks the mixes, and reacts to what you do. AIDJ plays it. A new agent can only look until you allow more in AIDJ, and you can take over any control at any time. Choose \"Always allow\" for the tools edit, live and wait, since a question from Claude in the middle of a set would stop it.",
+  "description": "Plan and mix a DJ set in Spritz DJ, which has to be open on this computer.",
+  "long_description": "Claude plans the set, writes and checks the mixes, and reacts to what you do. Spritz DJ plays it. A new agent can only look until you allow more in Spritz DJ, and you can take over any control at any time. Choose \"Always allow\" for the tools edit, live and wait, since a question from Claude in the middle of a set would stop it.",
   "author": { "name": "Saketh Sripada", "url": "https://github.com/SakethSripada" },
-  "repository": { "type": "git", "url": "https://github.com/SakethSripada/AIDJ.git" },
-  "documentation": "https://github.com/SakethSripada/AIDJ/blob/main/docs/agents.md",
-  "support": "https://github.com/SakethSripada/AIDJ/issues",
+  "repository": { "type": "git", "url": "https://github.com/SakethSripada/SpritzDJ.git" },
+  "documentation": "https://github.com/SakethSripada/SpritzDJ/blob/main/docs/agents.md",
+  "support": "https://github.com/SakethSripada/SpritzDJ/issues",
   "license": "AGPL-3.0-only",
   "keywords": ["dj", "music", "mixing"],
   "server": {
@@ -22,8 +22,8 @@
   "user_config": {
     "program": {
       "type": "file",
-      "title": "aidj-mcp",
-      "description": "Only needed if AIDJ isn't in the usual folder for applications. On a Mac it is inside of the application, in Contents/MacOS.",
+      "title": "spritz-dj-mcp",
+      "description": "Only needed if Spritz DJ isn't in the usual folder for applications. On a Mac it is inside of the application, in Contents/MacOS.",
       "required": false,
       "default": ""
     }

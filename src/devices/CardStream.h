@@ -5,7 +5,7 @@
 #include "session/AudioLoop.h"
 #include <juce_audio_devices/juce_audio_devices.h>
 
-namespace aidj::devices
+namespace spritz::devices
 {
 /** What plays through the card: session::AudioLoop in the program, and something simple in tests. */
 class Player

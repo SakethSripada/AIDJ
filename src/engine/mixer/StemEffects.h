@@ -3,7 +3,7 @@
 #include "engine/mixer/fx/Insert.h"
 #include <memory>
 
-namespace aidj::engine::mix
+namespace spritz::engine::mix
 {
 /** The stems a deck plays, on their way to becoming one sound. Effects take several of them together, so
     what has gone through one of those can't be told apart afterwards. */

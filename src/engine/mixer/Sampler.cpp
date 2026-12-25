@@ -1,7 +1,7 @@
 #include "engine/mixer/Sampler.h"
 #include "dsp/delay/FixedSincTable.h"
 
-namespace aidj::engine::mix
+namespace spritz::engine::mix
 {
 namespace
 {

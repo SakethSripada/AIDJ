@@ -10,7 +10,7 @@
 #include <xiphcomment.h>
 
 /** The smallest files that count as audio, with tags that hold a sample from a folder. */
-namespace aidj::library::tests
+namespace spritz::library::tests
 {
 inline TagLib::ByteVector sample (const std::string& folder, const std::string& name)
 {

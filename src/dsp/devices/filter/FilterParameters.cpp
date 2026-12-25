@@ -1,7 +1,7 @@
 #include "FilterParameters.h"
 #include "dsp/control/Lfo.h"
 
-namespace aidj::dsp::filter
+namespace spritz::dsp::filter
 {
 namespace
 {

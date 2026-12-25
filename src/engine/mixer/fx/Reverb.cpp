@@ -1,6 +1,6 @@
 #include "engine/mixer/fx/Reverb.h"
 
-namespace aidj::engine::mix
+namespace spritz::engine::mix
 {
 namespace rev = dsp::reverb;
 

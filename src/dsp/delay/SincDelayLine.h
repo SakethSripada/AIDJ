@@ -5,7 +5,7 @@
 #include <bit>
 #include <cstddef>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** A single-channel delay for reads that recirculate or are modulated, where four-point
     interpolation would dull the sound a little on every pass. The start of the ring is

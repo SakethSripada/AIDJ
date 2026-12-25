@@ -1,6 +1,6 @@
 #include "Waveshaper.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 void Waveshaper::prepare (const Options& options)
 {

@@ -7,7 +7,7 @@
 #include <memory>
 #include <string>
 
-namespace aidj::session
+namespace spritz::session
 {
 /** Between a sound card and the engine: cuts device blocks of any size into quanta, converts from the engine's
     rate to the device's, measures the load, and hands the master to the recorder. The headless program uses it

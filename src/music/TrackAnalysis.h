@@ -8,7 +8,7 @@
 #include <string_view>
 #include <vector>
 
-namespace aidj
+namespace spritz
 {
 /** A part of a track, from one phrase start to another. */
 struct Section

@@ -14,7 +14,7 @@
 #include "ui/support/TrackDrag.h"
 #include "ui/wave/Overview.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** One deck. The full form has everything; the compact one, for four decks, is header, overview, a row of
     buttons and a row of pads; the mini one, for a large library, is the first two beside play and cue. */

@@ -3,7 +3,7 @@
 #include "ui/setup/Page.h"
 #include "ui/support/Hint.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** The settings: a list of pages on the left, the chosen one beside it. Every choice takes effect at once. */
 class SettingsPanel final : public juce::Component, private juce::Timer

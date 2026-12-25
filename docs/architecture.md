@@ -1,6 +1,6 @@
 # Architecture
 
-AIDJ is a DJ program whose main operator is an AI agent. A person can watch, and take any control at any
+Spritz DJ is a DJ program whose main operator is an AI agent. A person can watch, and take any control at any
 time. Two facts shape everything here:
 
 - **A language model needs seconds to decide, and music doesn't wait.** So agents never play in real time.
@@ -72,7 +72,7 @@ engine loops the end of what was planned. There is no way to silence by accident
 
 ## Modules
 
-Everything but the last row is plain C++20 and builds without JUCE (`-DAIDJ_CORE_ONLY=ON`).
+Everything but the last row is plain C++20 and builds without JUCE (`-DSPRITZ_CORE_ONLY=ON`).
 
 | Folder | Contents | May use |
 |---|---|---|
@@ -87,7 +87,7 @@ Everything but the last row is plain C++20 and builds without JUCE (`-DAIDJ_CORE
 | `autopilot` | Choosing tracks and mixes without an agent | plan, critic, library |
 | `session` | All of it running together | everything above |
 | `control`, `mcp` | The tools for agents, the server and its bridge | session |
-| `host` | `aidj-headless` and `aidj`, without a window | control |
+| `host` | `spritz-dj-headless` and `spritz`, without a window | control |
 | `platform`, `devices`, `midi`, `ui`, `app` | JUCE, sound cards, controllers, the window | everything |
 
 Much of `dsp`, and the way agents connect, come from [AINativeDAW](https://github.com/SakethSripada/AINativeDAW)

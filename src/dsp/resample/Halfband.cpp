@@ -2,7 +2,7 @@
 #include "HalfbandDesign.h"
 #include <algorithm>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 void HalfbandFir::prepare (double passband, double attenuationDb, int maxInput)
 {

@@ -5,7 +5,7 @@
 #include <cmath>
 #include <optional>
 
-namespace aidj::engine::test
+namespace spritz::engine::test
 {
 /** The clock of a set without a plan: beats that pass at a tempo that glides. */
 struct ReferenceClock

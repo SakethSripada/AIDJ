@@ -3,7 +3,7 @@
 #include "ui/setup/SetupHost.h"
 #include <juce_gui_basics/juce_gui_basics.h>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** One page of the settings. It is brought up to date a few times a second while it is shown, and changes
     only what differs. */

@@ -6,7 +6,7 @@
 #include <vector>
 
 /** The mappings that come with the program, and those that people have changed or written, one file each. */
-namespace aidj::midi
+namespace spritz::midi
 {
 class Mappings
 {

@@ -3,7 +3,7 @@
 #include <array>
 #include <utility>
 
-namespace aidj::midi
+namespace spritz::midi
 {
 float positionOf (int value, int most, bool hasMiddle)
 {

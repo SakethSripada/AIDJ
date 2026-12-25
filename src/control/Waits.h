@@ -4,7 +4,7 @@
 #include <optional>
 #include <string>
 
-namespace aidj::control
+namespace spritz::control
 {
 /** What an agent wants to be woken for: "runway<300, human, x7, i8:65". */
 class WaitFor

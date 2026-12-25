@@ -2,7 +2,7 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** What the pointer can do to the thing under it, for the bar at the bottom of the window. */
 struct Hint

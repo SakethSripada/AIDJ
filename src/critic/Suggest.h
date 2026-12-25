@@ -2,7 +2,7 @@
 
 #include "critic/Critic.h"
 
-namespace aidj::critic
+namespace spritz::critic
 {
 /** Looks for good ways from an item to another track: where to leave, where to enter, how long, in which
     style. First by rules on hundreds of candidates, then by rendering and measuring the best few. */

@@ -7,7 +7,7 @@
 #include <cstdlib>
 #include <vector>
 
-namespace aidj::mcp
+namespace spritz::mcp
 {
 namespace
 {
@@ -106,8 +106,8 @@ private:
 
 std::string defaultAddress()
 {
-    if (const auto* name = std::getenv ("AIDJ_SOCKET"); name != nullptr && *name != 0) return name;
-    return "\\\\.\\pipe\\aidj-" + currentUser();
+    if (const auto* name = std::getenv ("SPRITZ_DJ_SOCKET"); name != nullptr && *name != 0) return name;
+    return "\\\\.\\pipe\\spritz-dj-" + currentUser();
 }
 
 Result<LocalSocket> connectTo (const std::string& address, asio::io_context& context)

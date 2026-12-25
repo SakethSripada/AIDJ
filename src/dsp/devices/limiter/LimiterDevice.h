@@ -6,7 +6,7 @@
 #include "dsp/dynamics/PeakLimiter.h"
 #include "dsp/nonlinear/Waveshaper.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** A true-peak limiter and maximizer for the master or any bus. */
 class LimiterDevice final : public Processor

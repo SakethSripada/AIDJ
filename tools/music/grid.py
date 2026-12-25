@@ -6,7 +6,7 @@ from basics import random_for, smooth
 
 
 class Grid:
-    """Straight lines between anchors of (beat, seconds), as aidj::BeatGrid has them."""
+    """Straight lines between anchors of (beat, seconds), as spritz::BeatGrid has them."""
 
     def __init__(self, beats, seconds, bpm):
         self.beats = np.asarray(beats, dtype=np.float64)

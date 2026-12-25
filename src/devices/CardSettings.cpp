@@ -1,7 +1,7 @@
 #include "CardSettings.h"
 #include <juce_core/juce_core.h>
 
-namespace aidj::devices
+namespace spritz::devices
 {
 namespace
 {

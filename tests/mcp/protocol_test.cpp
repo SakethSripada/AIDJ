@@ -4,7 +4,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <vector>
 
-using namespace aidj::mcp;
+using namespace spritz::mcp;
 
 namespace
 {
@@ -55,7 +55,7 @@ TEST_CASE ("clients that introduce themselves are served", "[mcp]")
     CHECK (reply["id"] == 1);
     CHECK (reply["result"]["protocolVersion"] == "2025-06-18");
     CHECK (reply["result"]["capabilities"].contains ("tools"));
-    CHECK (reply["result"]["serverInfo"]["name"] == "aidj");
+    CHECK (reply["result"]["serverInfo"]["name"] == "spritz-dj");
 
     CHECK (c.ask (R"({"jsonrpc":"2.0","method":"notifications/initialized"})").is_null());
     CHECK (c.ask (R"({"jsonrpc":"2.0","id":2,"method":"ping"})")["result"].empty());
@@ -75,7 +75,7 @@ TEST_CASE ("clients that describe every request are served without a handshake",
     const auto found = c.ask (Client::modern ("server/discover"))["result"];
     CHECK (found["resultType"] == "complete");
     CHECK (found["supportedVersions"][0] == "2026-07-28");
-    CHECK (found["_meta"]["io.modelcontextprotocol/serverInfo"]["name"] == "aidj");
+    CHECK (found["_meta"]["io.modelcontextprotocol/serverInfo"]["name"] == "spritz-dj");
     CHECK (found["ttlMs"] >= 0);
     CHECK (found["cacheScope"] == "public");
 

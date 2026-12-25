@@ -7,7 +7,7 @@
 #include <thread>
 #include <vector>
 
-namespace aidj::session
+namespace spritz::session
 {
 /** Threads that do what they are given, in order. Without any threads, runOne() does the work, which lets
     tests go through hours in seconds with the same result every time. */

@@ -7,7 +7,7 @@
 #include <random>
 
 /** A library of tracks that nobody has recorded, and an autopilot that plays them. */
-namespace aidj::autopilot::test
+namespace spritz::autopilot::test
 {
 struct Sketch
 {

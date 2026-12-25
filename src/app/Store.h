@@ -4,7 +4,7 @@
 #include "ui/setup/SetupHost.h"
 #include <juce_data_structures/juce_data_structures.h>
 
-namespace aidj::app
+namespace spritz::app
 {
 /** What the program remembers from one time to the next, and the folders it keeps things in. */
 class Store

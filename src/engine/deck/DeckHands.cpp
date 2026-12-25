@@ -3,7 +3,7 @@
 #include <cmath>
 
 /** What a deck does when hands play it. */
-namespace aidj::engine
+namespace spritz::engine
 {
 namespace
 {

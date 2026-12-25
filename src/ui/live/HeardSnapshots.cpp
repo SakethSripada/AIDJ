@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 void HeardSnapshots::add (const engine::Snapshot& s, double latency, double sampleRate)
 {

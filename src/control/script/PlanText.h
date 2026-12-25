@@ -4,7 +4,7 @@
 #include <string>
 
 /** Pieces of a plan in the notation that edit reads. */
-namespace aidj::control
+namespace spritz::control
 {
 /** x7 i7@97 > i8@1 len=32 switch=17 style='bass swap' */
 std::string mixLine (const plan::Mix&);

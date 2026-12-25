@@ -9,7 +9,7 @@
 /** Rank decides before worth: what nobody has heard yet comes first, then the same artist again, then what was
     heard long ago, and the track that is playing only if there is no other. A bad fit costs a short transition,
     a repeated track costs the evening. */
-namespace aidj::autopilot
+namespace spritz::autopilot
 {
 namespace
 {

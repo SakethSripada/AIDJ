@@ -3,7 +3,7 @@
 #include <cmath>
 #include <cstring>
 
-namespace aidj::session
+namespace spritz::session
 {
 void RateConverter::prepare (double inputRate, double outputRate, int mostAtOnce)
 {

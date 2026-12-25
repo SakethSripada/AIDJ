@@ -2,7 +2,7 @@
 
 #include "dsp/filter/Svf.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Splits a signal in two with 24 dB/oct slopes. The halves add up to the input passed
     through an all-pass filter, so their sum has a flat response. */

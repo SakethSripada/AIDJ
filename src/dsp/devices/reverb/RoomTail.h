@@ -3,7 +3,7 @@
 #include "dsp/delay/FeedbackNetwork.h"
 #include "dsp/devices/reverb/ReverbSpaces.h"
 
-namespace aidj::dsp::reverb
+namespace spritz::dsp::reverb
 {
 /** The dense part of the room, hall and ambient modes: a diffuser into a feedback network. */
 class RoomTail

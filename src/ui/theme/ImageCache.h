@@ -4,7 +4,7 @@
 #include <array>
 #include <unordered_map>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Small pictures of things that are drawn many times, such as knobs and marks, because copying
     a picture is several times faster than filling a rounded shape. Each is drawn once for each

@@ -1,6 +1,6 @@
 #pragma once
 
-namespace aidj::app
+namespace spritz::app
 {
 /** Given to a program that takes the place of one that has crashed. */
 inline constexpr const char* afterCrash = "--after-crash";

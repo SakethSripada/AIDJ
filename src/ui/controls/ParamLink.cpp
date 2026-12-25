@@ -2,7 +2,7 @@
 #include "ui/support/Format.h"
 #include <cmath>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 ParamLink::ParamLink (ValueControl& c, Source& s, engine::ParamId p)
     : ParamLink (c, s, { p }, [&s, p] { return (double) s.snapshot().value (p); }, [&s, p] (double v) { s.set (p, (float) v); }) {}

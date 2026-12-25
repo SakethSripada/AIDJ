@@ -4,7 +4,7 @@
 #include "dsp/spectral/ConvolutionKernel.h"
 #include <cstdint>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Convolves stereo audio with a response of up to many seconds, without any delay and with
     the work spread evenly over time. A new response takes over with a crossfade, and the sound

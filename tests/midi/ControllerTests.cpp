@@ -2,9 +2,9 @@
 #include <algorithm>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 
-using namespace aidj;
-using namespace aidj::midi;
-using namespace aidj::midi::test;
+using namespace spritz;
+using namespace spritz::midi;
+using namespace spritz::midi::test;
 using Catch::Matchers::WithinAbs;
 
 namespace

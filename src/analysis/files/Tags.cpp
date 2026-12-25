@@ -8,7 +8,7 @@
 #include <tpropertymap.h>
 #include <tvariant.h>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 namespace
 {

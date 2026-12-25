@@ -6,8 +6,8 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
-using namespace aidj::dsp;
-using namespace aidj::dsp::test;
+using namespace spritz::dsp;
+using namespace spritz::dsp::test;
 using Catch::Approx;
 
 namespace
@@ -23,7 +23,7 @@ Stereo snare (float gain)
     for (std::size_t i = 4800; i < s.size(); ++i)
     {
         const double t = (double) (i - 4800) / 48000;
-        s.left[i] = s.right[i] = gain * (float) (0.5 * std::exp (-t * 25) * std::sin (twoPi * 190 * t) + 0.35 * std::exp (-t * 18) * aidj::test::between (random, -1.0f, 1.0f));
+        s.left[i] = s.right[i] = gain * (float) (0.5 * std::exp (-t * 25) * std::sin (twoPi * 190 * t) + 0.35 * std::exp (-t * 18) * spritz::test::between (random, -1.0f, 1.0f));
     }
     return s;
 }

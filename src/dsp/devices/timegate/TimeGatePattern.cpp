@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace aidj::dsp::timegate
+namespace spritz::dsp::timegate
 {
 Curve::Curve (std::vector<CurvePoint> points, double lowest, double highest) : data (std::move (points))
 {

@@ -5,7 +5,7 @@
 #include "engine/mixer/fx/Insert.h"
 #include "engine/mixer/fx/Tail.h"
 
-namespace aidj::engine::mix
+namespace spritz::engine::mix
 {
 /** Repeats in time with the set. A change of the tempo is followed exactly; a change of the time fades
     from one to the other, without bending the pitch. */

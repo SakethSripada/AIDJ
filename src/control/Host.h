@@ -3,7 +3,7 @@
 #include "control/script/Changes.h"
 #include "session/Session.h"
 
-namespace aidj::control
+namespace spritz::control
 {
 /** What the tools need of the running program, and no more. The session is behind it in the application, and a
     stand-in in tests. Any thread may call it.

@@ -3,9 +3,9 @@
 #include "app/clients/ConfigFile.h"
 #include "ui/setup/SetupHost.h"
 
-namespace aidj::app
+namespace spritz::app
 {
-/** The programs that can be connected with one click, and how each is told about aidj-mcp. */
+/** The programs that can be connected with one click, and how each is told about spritz-dj-mcp. */
 class Clients
 {
 public:
@@ -14,7 +14,7 @@ public:
     {
         std::filesystem::path home, settings;           // settings: AppData\Roaming, or Library/Application Support
         std::vector<std::filesystem::path> programs;    // folders in which commands are looked for
-        std::filesystem::path bridge;                   // aidj-mcp
+        std::filesystem::path bridge;                   // spritz-dj-mcp
 
         static Places ofThisComputer (std::filesystem::path bridge);
     };

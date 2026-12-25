@@ -2,7 +2,7 @@
 
 #include "ui/controls/Button.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Appears under the transport while something needs the user: one sentence, and what can be
     done about it. Work can go on without answering. */

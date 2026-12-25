@@ -3,7 +3,7 @@
 #include "EqCurve.h"
 #include "dsp/filter/MatchedDesign.h"
 
-namespace aidj::dsp::eq
+namespace spritz::dsp::eq
 {
 /** Coefficients are recalculated once per tick and move in a straight line in between. */
 inline constexpr int tickLength = 16;

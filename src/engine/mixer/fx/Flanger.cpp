@@ -1,7 +1,7 @@
 #include "engine/mixer/fx/Flanger.h"
 #include "dsp/core/Sine.h"
 
-namespace aidj::engine::mix
+namespace spritz::engine::mix
 {
 namespace
 {

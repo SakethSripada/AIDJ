@@ -1,6 +1,6 @@
 #include "ControllersPage.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 namespace
 {
@@ -218,7 +218,7 @@ void ControllersPage::paint (juce::Graphics& g)
         g.setColour (color::text);
         drawText (g, "No controller is connected", TextStyle::strong, area.removeFromTop (20));
         g.setColour (color::text3);
-        for (auto& line : wrapText ("Plug one in with USB and it is ready in a moment. Any MIDI controller works: those that AIDJ doesn't know can be taught.", TextStyle::body, getWidth(), 2))
+        for (auto& line : wrapText ("Plug one in with USB and it is ready in a moment. Any MIDI controller works: those that Spritz DJ doesn't know can be taught.", TextStyle::body, getWidth(), 2))
             drawText (g, line, TextStyle::body, area.removeFromTop (18));
         return;
     }

@@ -14,7 +14,7 @@ models=${3:-}
 
 # Works on a copy, since a signature would be broken by the next build.
 rm -rf "$app"
-ditto "$build/src/app/AIDJ_artefacts/Release/AIDJ.app" "$app"
+ditto "$build/src/app/SpritzDJ_artefacts/Release/Spritz DJ.app" "$app"
 
 if [ -n "$models" ]; then
     mkdir -p "$app/Contents/Resources/Models"
@@ -24,6 +24,6 @@ fi
 # From the inside out. Without an account at Apple this is all that can be signed, so a Mac that downloads the
 # application asks before it opens it the first time.
 find "$app/Contents/Frameworks" -name '*.dylib' -exec codesign --force --sign - {} + 2> /dev/null || true
-codesign --force --sign - "$app/Contents/MacOS/aidj-mcp"
+codesign --force --sign - "$app/Contents/MacOS/spritz-dj-mcp"
 codesign --force --sign - "$app"
 codesign --verify --deep --strict "$app"

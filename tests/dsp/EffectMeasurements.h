@@ -4,7 +4,7 @@
 #include <complex>
 
 /** Finer measurements of effects than the checks every device shares. */
-namespace aidj::dsp::test
+namespace spritz::dsp::test
 {
 struct Preset
 {

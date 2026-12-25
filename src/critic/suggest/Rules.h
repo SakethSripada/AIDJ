@@ -6,7 +6,7 @@
 #include <string_view>
 #include <vector>
 
-namespace aidj::critic
+namespace spritz::critic
 {
 /** Two tracks, and how the second would be played after the first. */
 struct Pairing

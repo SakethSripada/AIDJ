@@ -2,7 +2,7 @@
 
 #include "critic/Suggest.h"
 
-namespace aidj::critic
+namespace spritz::critic
 {
 /** Puts suggestions into the plan and listens to them there, several at a time. */
 class Hearing

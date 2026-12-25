@@ -4,7 +4,7 @@
 #include "engine/deck/Course.h"
 #include "engine/time/SetTime.h"
 
-namespace aidj::engine
+namespace spritz::engine
 {
 /** A segment of a plan. If the next plan has the same segment at the same place, this goes on in it.
 

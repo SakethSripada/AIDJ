@@ -2,7 +2,7 @@
 
 /** Keeps a value from jumping to wherever a fader happens to stand when something else has moved the value since:
     the plan, an agent, the mouse, or another deck on the same fader. All positions are 0 to 1. */
-namespace aidj::midi
+namespace spritz::midi
 {
 enum class Takeover : unsigned char
 {

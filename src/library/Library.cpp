@@ -8,7 +8,7 @@
 #include <sqlite3.h>
 #include <tuple>
 
-namespace aidj::library
+namespace spritz::library
 {
 namespace
 {
@@ -63,7 +63,7 @@ Result<std::shared_ptr<Library>> Library::open (const std::string& file)
         {
             auto database = connect (file);
             const auto version = schemaVersion (database);
-            if (version > newestSchemaVersion()) return Error { "The library was saved by a newer version of AIDJ. Update the program to open it." };
+            if (version > newestSchemaVersion()) return Error { "The library was saved by a newer version of Spritz DJ. Update the program to open it." };
             if (version > 0 && version < newestSchemaVersion()) Backups::makeNow (file, "version " + std::to_string (version));
         }
 

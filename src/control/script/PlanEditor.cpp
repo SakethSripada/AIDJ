@@ -7,7 +7,7 @@
 #include "plan/Styles.h"
 #include <algorithm>
 
-namespace aidj::control
+namespace spritz::control
 {
 using namespace plan;
 

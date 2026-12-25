@@ -2,7 +2,7 @@
 
 #include "dsp/grain/GrainSource.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** How a grain swells and dies away: two smooth ramps with a steady part between them. Grains
     of one shape add up to a steady level when each begins as the ramp down of the last does. */

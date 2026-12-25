@@ -5,7 +5,7 @@
 #include "ui/setup/Form.h"
 #include "ui/setup/Page.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 class RecordingPage final : public SetupPage
 {

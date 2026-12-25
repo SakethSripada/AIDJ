@@ -3,7 +3,7 @@
 #include <cmath>
 
 /** Loops and rolls. */
-namespace aidj::booth
+namespace spritz::booth
 {
 namespace
 {

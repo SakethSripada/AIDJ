@@ -4,7 +4,7 @@
 #include "dsp/devices/CommonParameters.h"
 #include <array>
 
-namespace aidj::dsp::shifter
+namespace spritz::dsp::shifter
 {
 enum Parameter : std::size_t
 {

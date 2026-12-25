@@ -3,7 +3,7 @@
 #include <array>
 #include <cmath>
 
-namespace aidj
+namespace spritz
 {
 namespace
 {

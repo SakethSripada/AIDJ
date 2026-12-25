@@ -1,7 +1,7 @@
 #include "ClipperDevice.h"
 #include "dsp/core/FastMath.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 namespace
 {

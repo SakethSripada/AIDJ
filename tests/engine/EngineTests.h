@@ -7,7 +7,7 @@
 #include <memory>
 #include <numbers>
 
-namespace aidj::engine::test
+namespace spritz::engine::test
 {
 inline constexpr double rate = 44100;
 

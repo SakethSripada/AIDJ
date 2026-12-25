@@ -2,7 +2,7 @@
 #include "dsp/control/Lfo.h"
 #include "dsp/core/FastMath.h"
 
-namespace aidj::dsp::filter
+namespace spritz::dsp::filter
 {
 namespace
 {

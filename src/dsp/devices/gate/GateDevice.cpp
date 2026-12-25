@@ -2,7 +2,7 @@
 #include "dsp/dynamics/GainComputer.h"
 #include <utility>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 namespace
 {

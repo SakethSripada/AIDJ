@@ -6,7 +6,7 @@
 #include <optional>
 
 /** What a controller plays on. BoothDesk is the booth with the rest of the program; tests write down what is asked. */
-namespace aidj::midi
+namespace spritz::midi
 {
 inline constexpr int numHotCues = 8;
 

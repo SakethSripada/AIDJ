@@ -2,7 +2,7 @@
 
 #include "engine/deck/TapeReader.h"
 
-namespace aidj::engine
+namespace spritz::engine
 {
 /** The buffers that voices read into. One set for the whole engine, since voices take turns. */
 class Workspace

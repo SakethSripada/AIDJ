@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes the ONNX file that AIDJ finds keys with from MusicalKeyCNN by Alexander Sommer (MIT, code and
+"""Makes the ONNX file that Spritz DJ finds keys with from MusicalKeyCNN by Alexander Sommer (MIT, code and
 weights).
 
     git clone https://github.com/a1ex90/MusicalKeyCNN

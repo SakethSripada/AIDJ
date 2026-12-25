@@ -2,7 +2,7 @@
 
 #include "ui/controls/ValueControl.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** A rail with a cap: the faders of the mixer, the crossfader and the pitch faders. Pointer and cap
     move together; clicking the rail does nothing. */

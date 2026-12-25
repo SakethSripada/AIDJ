@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace aidj::midi
+namespace spritz::midi
 {
 namespace
 {

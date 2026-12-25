@@ -4,9 +4,9 @@
 
 /** Damaged input, made anew from the seed of each run, which is printed when something fails. What must hold: no
     crash, no endless loop, a library that says what it has, and an undo that takes all of it back. */
-using namespace aidj;
-using namespace aidj::library;
-using namespace aidj::library::tests;
+using namespace spritz;
+using namespace spritz::library;
+using namespace spritz::library::tests;
 
 namespace
 {

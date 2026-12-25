@@ -4,7 +4,7 @@
 #include "dsp/core/Random.h"
 #include "dsp/sample/SampleBuffer.h"
 
-namespace aidj::dsp::test
+namespace spritz::dsp::test
 {
 /** A synthesized drum loop whose hits are known to the sample. */
 struct DrumLoop

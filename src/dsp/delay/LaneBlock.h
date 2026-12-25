@@ -4,7 +4,7 @@
 #include <array>
 #include <cstdint>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** The reverbs work on 16 parallel lanes, up to 32 samples at a time. Those samples lie on a
     fixed grid that starts at reset(), so host block sizes don't affect the result. */

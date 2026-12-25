@@ -2,7 +2,7 @@
 
 #include "ui/mixer/ChannelStrip.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** The mixer between the decks: two channels or four, in the order 3 1 2 4 so that neighbors on the decks are neighbors
     here, and what belongs to no channel in the middle. */

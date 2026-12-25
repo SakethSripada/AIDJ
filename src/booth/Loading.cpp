@@ -4,7 +4,7 @@
 #include <cmath>
 
 /** Putting tracks on a deck and taking them off. */
-namespace aidj::booth
+namespace spritz::booth
 {
 namespace
 {

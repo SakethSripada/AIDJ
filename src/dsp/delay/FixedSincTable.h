@@ -4,7 +4,7 @@
 #include <array>
 #include <vector>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Sinc kernels with a fixed number of taps, for reading a signal that is still arriving. A
     kernel that widens with speed, as SincTable's do, would need samples that aren't there

@@ -1,7 +1,7 @@
 #include "LevelDetector.h"
 #include "dsp/core/FastMath.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 void LevelDetector::prepare (double newRate)
 {

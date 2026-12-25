@@ -8,7 +8,7 @@
 #include <fstream>
 #include <vector>
 
-namespace aidj::session
+namespace spritz::session
 {
 namespace
 {

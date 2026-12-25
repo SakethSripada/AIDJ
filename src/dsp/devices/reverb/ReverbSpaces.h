@@ -3,7 +3,7 @@
 #include "dsp/delay/Diffuser.h"
 #include "dsp/devices/reverb/ReverbParameters.h"
 
-namespace aidj::dsp::reverb
+namespace spritz::dsp::reverb
 {
 inline constexpr std::size_t earlyTapsPerSide = 12;
 inline constexpr double largestSize = 2.0;

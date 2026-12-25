@@ -3,7 +3,7 @@
 #include "ui/theme/Text.h"
 #include <juce_gui_basics/juce_gui_basics.h>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** A line to type into that says what it looks for until something is typed, also while it has the keyboard:
     it has that from the start where a list opens to be searched. */

@@ -13,7 +13,7 @@
     A device describes itself through its parameter table. The host adapter, the UI,
     presets and the command layer are all driven by that table, so a parameter that
     isn't in it doesn't exist and one that is needs no further wiring. */
-namespace aidj::dsp
+namespace spritz::dsp
 {
 enum class Unit  { none, percent, decibels, hertz, milliseconds, seconds, semitones, cents, beats, ratio, degrees };
 enum class Scale { linear, logarithmic };

@@ -2,7 +2,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <functional>
 
-using namespace aidj::dsp;
+using namespace spritz::dsp;
 
 namespace
 {

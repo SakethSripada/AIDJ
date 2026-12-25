@@ -2,7 +2,7 @@
 
 #include "analysis/Analyzer.h"
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** How loud the voice is over time, as energies, next to the whole sound. */
 struct VoiceCurve

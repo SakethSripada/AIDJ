@@ -4,7 +4,7 @@
 #include "library/Files.h"
 #include <cstdlib>
 
-namespace aidj::library
+namespace spritz::library
 {
 namespace
 {

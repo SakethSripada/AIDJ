@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace aidj::engine::sinc
+namespace spritz::engine::sinc
 {
 namespace
 {

@@ -6,7 +6,7 @@
 
 /** What lamps should show, and what the device has been told. Only differences go out, and no more of them than the
     device can take: a slow port that is sent too much holds up the lamps that matter, or stops for good. */
-namespace aidj::midi
+namespace spritz::midi
 {
 class Outbox
 {

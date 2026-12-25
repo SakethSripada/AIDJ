@@ -1,7 +1,7 @@
 #include "Copies.h"
 #include "dsp/core/Random.h"
 
-namespace aidj::dsp::modulation
+namespace spritz::dsp::modulation
 {
 namespace
 {

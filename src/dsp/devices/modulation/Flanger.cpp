@@ -1,6 +1,6 @@
 #include "Flanger.h"
 
-namespace aidj::dsp::modulation
+namespace spritz::dsp::modulation
 {
 namespace
 {

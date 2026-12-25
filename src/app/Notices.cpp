@@ -1,6 +1,6 @@
 #include "Notices.h"
 
-namespace aidj::app
+namespace spritz::app
 {
 Notice noticeFor (const Situation& s)
 {

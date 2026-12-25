@@ -3,7 +3,7 @@
 #include "ui/theme/LookAndFeel.h"
 #include <iostream>
 
-namespace aidj::app
+namespace spritz::app
 {
 class Application final : public juce::JUCEApplication
 {
@@ -63,10 +63,10 @@ private:
     void fail (const std::string& why)
     {
         std::cerr << why << '\n';
-        juce::AlertWindow::showAsync (juce::MessageBoxOptions().withTitle ("AIDJ can't open its library").withMessage (ui::text (why)).withButton ("Quit", 0),
+        juce::AlertWindow::showAsync (juce::MessageBoxOptions().withTitle ("Spritz DJ can't open its library").withMessage (ui::text (why)).withButton ("Quit", 0),
                                       [] (int) { juce::JUCEApplication::quit(); });
     }
 };
 }
 
-START_JUCE_APPLICATION (aidj::app::Application)
+START_JUCE_APPLICATION (spritz::app::Application)

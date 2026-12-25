@@ -2,7 +2,7 @@
 #include "ui/theme/LucidePaths.h"
 #include <map>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 namespace
 {

@@ -7,7 +7,7 @@
 #include "ui/controls/ParamLink.h"
 #include "ui/controls/PressButton.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** A meter that is told the peaks of each block. It repaints when its bar gets longer or shorter by a pixel. */
 class LevelMeter final : public juce::Component

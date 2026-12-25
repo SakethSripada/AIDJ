@@ -8,7 +8,7 @@
 #include "dsp/control/Bypass.h"
 #include "dsp/control/DryWet.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Chorus, flanger, phaser, tremolo and their relatives in one device, as they share most of their
     settings and people try one after the other.

@@ -3,7 +3,7 @@
 #include "EqTypes.h"
 #include "dsp/Processor.h"
 
-namespace aidj::dsp::eq
+namespace spritz::dsp::eq
 {
 /** Parameters that apply to the whole device, in table order. The bands follow. */
 enum class Global { phase, linearQuality, gainScale, mix, out, bypass, count };

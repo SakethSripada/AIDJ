@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <chrono>
 
-namespace aidj::control
+namespace spritz::control
 {
 using namespace std::chrono_literals;
 
@@ -37,7 +37,7 @@ template <class Work>
 ToolReply guarded (Work work)
 {
     try                                     { return work(); }
-    catch (const std::exception& e)         { return Error { "something went wrong inside AIDJ: " + oneLine (e.what(), 200) }; }
+    catch (const std::exception& e)         { return Error { "something went wrong inside Spritz DJ: " + oneLine (e.what(), 200) }; }
 }
 }
 

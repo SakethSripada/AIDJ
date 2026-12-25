@@ -3,12 +3,12 @@
 #include "app/clients/ConfigFile.h"
 #include <juce_core/juce_core.h>
 
-namespace aidj::test
+namespace spritz::test
 {
 /** An empty folder that is gone after the test. */
 struct Scratch
 {
-    Scratch() : folder (juce::File::getSpecialLocation (juce::File::tempDirectory).getNonexistentChildFile ("aidj-app-test", {})) { folder.createDirectory(); }
+    Scratch() : folder (juce::File::getSpecialLocation (juce::File::tempDirectory).getNonexistentChildFile ("spritz-app-test", {})) { folder.createDirectory(); }
     ~Scratch()                                  { folder.deleteRecursively(); }
 
     std::filesystem::path path() const          { return app::toPath (folder.getFullPathName().toStdString()); }

@@ -3,7 +3,7 @@
 #include "ui/agent/PanelRows.h"
 #include "ui/support/Hint.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Rows of the panel with their reasons under them, as high as their text needs. */
 class PanelList final : public juce::Component, public HintSource

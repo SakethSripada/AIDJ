@@ -4,7 +4,7 @@
 #include <string>
 #include <string_view>
 
-namespace aidj::mcp
+namespace spritz::mcp
 {
 /** Keeps the order that members were written in, so tool lists are the same every time. */
 using Json = nlohmann::ordered_json;

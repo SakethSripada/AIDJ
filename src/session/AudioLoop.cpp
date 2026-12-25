@@ -6,7 +6,7 @@
 #include <chrono>
 #include <cmath>
 
-namespace aidj::session
+namespace spritz::session
 {
 using engine::quantum;
 

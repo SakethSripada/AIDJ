@@ -4,7 +4,7 @@
 #include "ui/controls/PressButton.h"
 #include "ui/deck/GridEdit.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Corrects the beat grid of the track on a deck. It stands where the pads and stems are, and the lines move in the
     waves above. Enter saves, Escape leaves everything as it was. */

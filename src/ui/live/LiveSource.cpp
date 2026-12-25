@@ -1,6 +1,6 @@
 #include "LiveSource.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 LiveSource::LiveSource (std::shared_ptr<session::Session> s)
     : session (std::move (s)), library (session->library()), booth (session->booth()), current (session->state()), pictures (session->cache())

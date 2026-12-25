@@ -2,7 +2,7 @@
 #include "ui/setup/Page.h"
 #include "ui/support/Format.h"
 
-namespace aidj::app
+namespace spritz::app
 {
 namespace
 {
@@ -131,11 +131,11 @@ void LiveSetup::forgetStems()
     errands.run ([this] { program.session->cache().trimTo (0); return program.session->cache().bytes(); }, [this] (std::int64_t b) { cacheBytes.value = b; });
 }
 
-std::string LiveSetup::version() const          { return AIDJ_APP_VERSION; }
+std::string LiveSetup::version() const          { return SPRITZ_APP_VERSION; }
 
 void LiveSetup::open (Place place)
 {
-    const juce::String repository = "https://github.com/SakethSripada/AIDJ";
+    const juce::String repository = "https://github.com/SakethSripada/SpritzDJ";
     switch (place)
     {
         case Place::source:     juce::URL (repository).launchInDefaultBrowser(); break;

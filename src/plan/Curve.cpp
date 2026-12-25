@@ -3,7 +3,7 @@
 #include <cmath>
 #include <numbers>
 
-namespace aidj::plan
+namespace spritz::plan
 {
 using Unit = engine::ParamInfo::Unit;
 using Shape = Curve::Shape;

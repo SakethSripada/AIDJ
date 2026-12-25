@@ -1,7 +1,7 @@
 include(Catch)
 
-# aidj_tests(name LINK libraries...): the test program of one module, from every file in its folder.
-function(aidj_tests name)
+# spritz_tests(name LINK libraries...): the test program of one module, from every file in its folder.
+function(spritz_tests name)
     cmake_parse_arguments(arg "" "" "LINK" ${ARGN})
     file(GLOB_RECURSE sources CONFIGURE_DEPENDS *.h *.cpp)
     list(FILTER sources EXCLUDE REGEX "/bench/")
@@ -14,7 +14,7 @@ endfunction()
 file(GLOB folders CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} */CMakeLists.txt)
 foreach(folder ${folders})
     get_filename_component(folder ${folder} DIRECTORY)
-    if(AIDJ_CORE_ONLY AND folder MATCHES "^(ui|app|devices)$")
+    if(SPRITZ_CORE_ONLY AND folder MATCHES "^(ui|app|devices)$")
         continue()
     endif()
     add_subdirectory(${folder})

@@ -6,7 +6,7 @@
 #include "dsp/filter/Crossover.h"
 #include "dsp/nonlinear/Waveshaper.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Turns the start of each hit and what rings after it up or down, whatever its level. */
 class TransientDevice final : public Processor, public HasWaves

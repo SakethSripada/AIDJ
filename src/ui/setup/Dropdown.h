@@ -2,7 +2,7 @@
 
 #include "ui/controls/Button.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Shows a value and opens a menu of others with it under the pointer. Opening is on mouse down, so press,
     drag and release makes one gesture. The wheel does nothing, because these choose sound cards. */

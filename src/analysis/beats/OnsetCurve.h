@@ -3,7 +3,7 @@
 #include <span>
 #include <vector>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** How suddenly the sound gets louder, every quarter of a millisecond.
 

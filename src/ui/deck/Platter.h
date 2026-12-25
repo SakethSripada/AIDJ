@@ -4,7 +4,7 @@
 #include "ui/support/Hint.h"
 #include <juce_gui_basics/juce_gui_basics.h>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Turns while the deck plays, once every 1.8 s of the track, as a record does. It is there to nudge and to scratch,
     and it counts: the outer ring is how far the track has come, the inner one the four beats of the bar, and in the

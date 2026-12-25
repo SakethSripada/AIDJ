@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace aidj::dsp::timegate
+namespace spritz::dsp::timegate
 {
 namespace
 {

@@ -4,7 +4,7 @@
 #include <cmath>
 
 // What lies on the waves: bars, sections, cues, loops, and what the plan will do.
-namespace aidj::ui
+namespace spritz::ui
 {
 using wave::lineWidth;
 

@@ -8,9 +8,9 @@
 #include <catch2/matchers/catch_matchers_string.hpp>
 #include <cmath>
 
-using namespace aidj;
-using namespace aidj::control;
-using aidj::control::test::FakeHost;
+using namespace spritz;
+using namespace spritz::control;
+using spritz::control::test::FakeHost;
 using Catch::Matchers::ContainsSubstring;
 
 namespace

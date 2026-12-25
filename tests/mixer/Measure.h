@@ -4,7 +4,7 @@
 #include <memory>
 #include <span>
 
-namespace aidj::engine::test
+namespace spritz::engine::test
 {
 inline double db (double x)                             { return 20 * std::log10 (std::max (x, 1e-12)); }
 

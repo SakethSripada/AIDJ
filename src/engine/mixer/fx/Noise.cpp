@@ -2,7 +2,7 @@
 #include "dsp/core/Math.h"
 #include "dsp/core/Random.h"
 
-namespace aidj::engine::mix
+namespace spritz::engine::mix
 {
 namespace
 {

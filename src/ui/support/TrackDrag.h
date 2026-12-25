@@ -6,7 +6,7 @@
 #include <optional>
 #include <vector>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Tracks on their way from the library to a deck, a crate or the set. */
 struct TrackDrag

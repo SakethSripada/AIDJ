@@ -3,7 +3,7 @@
 #include "engine/Engine.h"
 #include <functional>
 
-namespace aidj::booth
+namespace spritz::booth
 {
 /** Sends commands to the engine and knows which of them it has carried out, so that a button that is pressed right
     after another one doesn't judge by a picture from before it. */

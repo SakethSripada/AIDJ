@@ -4,6 +4,6 @@
 // Components need a JUCE message manager on the main thread.
 int main (int argc, char* argv[])
 {
-    const aidj::MessageThread messageThread;
+    const spritz::MessageThread messageThread;
     return Catch::Session().run (argc, argv);
 }

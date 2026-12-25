@@ -6,7 +6,7 @@
 #include <vector>
 
 /** A record collection that doesn't exist, with everything that a real one would have been analyzed to. */
-namespace aidj::ui::demo
+namespace spritz::ui::demo
 {
 std::vector<std::shared_ptr<Track>> makeCollection (int count);
 analysis::Waveform makeWave (const Track&);

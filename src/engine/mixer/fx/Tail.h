@@ -2,7 +2,7 @@
 
 #include "engine/mixer/Blocks.h"
 
-namespace aidj::engine::mix
+namespace spritz::engine::mix
 {
 /** Tells when an effect with a tail can rest: nothing goes in, and nothing has come out for as long as
     something might still be on its way. */

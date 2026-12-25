@@ -4,7 +4,7 @@
 #include "Movement.h"
 #include "dsp/delay/SincDelayLine.h"
 
-namespace aidj::dsp::modulation
+namespace spritz::dsp::modulation
 {
 /** Copies of the sound that come a little late, by a time that keeps changing, which bends their
     pitch up and down: chorus, ensemble, dimension, vibrato and doubler. */

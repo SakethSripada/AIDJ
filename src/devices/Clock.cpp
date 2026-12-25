@@ -8,7 +8,7 @@
  #include <ctime>
 #endif
 
-namespace aidj::devices
+namespace spritz::devices
 {
 std::uint64_t steadyNow() noexcept
 {

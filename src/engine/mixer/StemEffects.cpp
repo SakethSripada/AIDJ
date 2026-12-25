@@ -1,6 +1,6 @@
 #include "engine/mixer/StemEffects.h"
 
-namespace aidj::engine::mix
+namespace spritz::engine::mix
 {
 void StemSet::collect (StemMask mask, StereoBlock& sum) const
 {

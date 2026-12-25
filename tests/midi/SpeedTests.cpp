@@ -5,9 +5,9 @@
 #include <chrono>
 #include <thread>
 
-using namespace aidj;
-using namespace aidj::midi;
-using namespace aidj::midi::test;
+using namespace spritz;
+using namespace spritz::midi;
+using namespace spritz::midi::test;
 
 TEST_CASE ("A message has become a command within a millisecond, also while lamps are worked out")
 {

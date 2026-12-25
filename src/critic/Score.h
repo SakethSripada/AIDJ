@@ -2,7 +2,7 @@
 
 #include "critic/checks/Checks.h"
 
-namespace aidj::critic
+namespace spritz::critic
 {
 /** From 1 to 10 for each bar of the scene, on the scale of TrackAnalysis::barEnergy. */
 std::vector<float> energyOf (const Heard&);

@@ -4,7 +4,7 @@
 #include <limits>
 
 /** The language of search(), as conditions that a track has to meet. All of them have to hold. */
-namespace aidj::library
+namespace spritz::library
 {
 enum class Number : std::uint8_t { bpm, energy, year, rating, plays, seconds, daysSinceAdded, daysSincePlayed, addedAt, playedAt };
 enum class Trait : std::uint8_t { played, stems, vocals, analyzed, missing, locked };

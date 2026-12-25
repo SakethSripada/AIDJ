@@ -3,7 +3,7 @@
 #include "base/Result.h"
 #include "mcp/protocol/Json.h"
 
-namespace aidj::mcp
+namespace spritz::mcp
 {
 /** The tools in the form tools/list returns them. Every client sends this text to its model with
     each request, so it is short, and it names only what works. */

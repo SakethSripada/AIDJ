@@ -4,7 +4,7 @@
 #include <cmath>
 #include <random>
 
-namespace aidj::ui::demo
+namespace spritz::ui::demo
 {
 namespace
 {

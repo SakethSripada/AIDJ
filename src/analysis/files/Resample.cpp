@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 Audio resample (const Audio& source, double sampleRate)
 {

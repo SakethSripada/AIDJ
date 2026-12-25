@@ -14,7 +14,7 @@
     never breaks what was written for later.
 
     Bars are kept from 0 here and shown from 1; see Notation.h. A bar is four beats. */
-namespace aidj::plan
+namespace spritz::plan
 {
 /** How a value moves. A curve has a first value and then steps, in order of time. */
 struct Curve

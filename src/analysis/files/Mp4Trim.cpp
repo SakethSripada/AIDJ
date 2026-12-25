@@ -5,7 +5,7 @@
 #include <optional>
 #include <string_view>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 namespace
 {

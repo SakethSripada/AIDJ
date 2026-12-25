@@ -7,7 +7,7 @@
 
 /** What is worth knowing about a plan that works. The critic listens; this only reads, so it can say at once
     what would be a waste of time to render. */
-namespace aidj::plan
+namespace spritz::plan
 {
 namespace
 {

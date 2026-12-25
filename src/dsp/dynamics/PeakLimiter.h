@@ -4,7 +4,7 @@
 #include "dsp/dynamics/TruePeak.h"
 #include <vector>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** A lookahead limiter for one channel pair.
 

@@ -6,7 +6,7 @@
 #include "ui/library/TrackTable.h"
 #include <map>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Crates, search and tracks. */
 class LibraryView final : public juce::Component, public HintSource, public juce::FileDragAndDropTarget

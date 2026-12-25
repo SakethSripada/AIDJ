@@ -7,7 +7,7 @@
 #include <chrono>
 #include <cmath>
 
-namespace aidj::autopilot
+namespace spritz::autopilot
 {
 namespace
 {

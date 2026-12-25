@@ -2,7 +2,7 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
-namespace aidj::test
+namespace spritz::test
 {
 /** Draws a component into an image at the density of a screen, whole or only what was marked. */
 struct Painter

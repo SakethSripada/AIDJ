@@ -11,7 +11,7 @@
 #include <vector>
 
 /** Runs a mixer the way the engine does, with parameters that glide as the table says. */
-namespace aidj::engine::test
+namespace spritz::engine::test
 {
 struct Stereo
 {
@@ -120,7 +120,7 @@ public:
             out.mic = { micBuffer.data(), nullptr };
         }
 
-        allocations += aidj::test::allocationsIn ([&] { mixer.process (sounds, params, { frame, beat, 1 / framesPerBeat() }, out); });
+        allocations += spritz::test::allocationsIn ([&] { mixer.process (sounds, params, { frame, beat, 1 / framesPerBeat() }, out); });
         frame += quantum;
         beat += quantum / framesPerBeat();
         if (! isKeeping) return;

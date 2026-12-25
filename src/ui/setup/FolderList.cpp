@@ -1,7 +1,7 @@
 #include "FolderList.h"
 #include "ui/setup/Page.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 FolderList::FolderList (const juce::String& whenEmpty) : emptyText (whenEmpty)
 {

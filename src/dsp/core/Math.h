@@ -4,7 +4,7 @@
 #include <cmath>
 #include <numbers>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 inline constexpr double pi = std::numbers::pi;
 inline constexpr double twoPi = 2.0 * std::numbers::pi;

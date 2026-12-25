@@ -1,6 +1,6 @@
 #include "ImageCache.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 ImageCache& ImageCache::get()
 {

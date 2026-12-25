@@ -8,7 +8,7 @@
 #include <fstream>
 #include <sstream>
 
-namespace aidj::dsp::test
+namespace spritz::dsp::test
 {
 /** An instrument for tests that has texts: a tone whose level comes from a list, one for each beat,
     times a number in a file. */

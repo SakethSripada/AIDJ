@@ -3,7 +3,7 @@
 #include "session/Session.h"
 #include "ui/controls/Segmented.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Appears once for each new agent, over the Next panel: who it is, and what it may do. The music and the rest of the
     window go on, and until somebody answers the agent only watches. */

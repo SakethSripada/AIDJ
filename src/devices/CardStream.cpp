@@ -3,7 +3,7 @@
 #include "dsp/core/Denormals.h"
 #include <algorithm>
 
-namespace aidj::devices
+namespace spritz::devices
 {
 void CardStream::setBridge (ClockBridge* b)
 {

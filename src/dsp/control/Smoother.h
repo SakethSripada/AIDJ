@@ -2,7 +2,7 @@
 
 #include "dsp/core/Math.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Moves to each new target in a straight line over a fixed time. Use it for gains. */
 class LinearSmoother

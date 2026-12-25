@@ -6,7 +6,7 @@
 #include <vector>
 
 /** What is different between two plans, thing by thing. Histories, conflicts and the fence are worked out from it. */
-namespace aidj::control
+namespace spritz::control
 {
 struct Change
 {

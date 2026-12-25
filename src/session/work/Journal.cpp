@@ -3,7 +3,7 @@
 #include <filesystem>
 #include <nlohmann/json.hpp>
 
-namespace aidj::session
+namespace spritz::session
 {
 using nlohmann::json;
 

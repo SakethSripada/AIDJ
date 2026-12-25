@@ -4,8 +4,8 @@
 #include "session/Session.h"
 #include <iosfwd>
 
-/** What the program aidj can do. Each writes its results to `out` and how far it is to `progress`. */
-namespace aidj::host
+/** What the program spritz can do. Each writes its results to `out` and how far it is to `progress`. */
+namespace spritz::host
 {
 struct Console { std::ostream& out; std::ostream& progress; };
 

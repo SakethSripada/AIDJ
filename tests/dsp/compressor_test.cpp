@@ -7,8 +7,8 @@
 #include <catch2/generators/catch_generators.hpp>
 #include <tuple>
 
-using namespace aidj::dsp;
-using namespace aidj::dsp::test;
+using namespace spritz::dsp;
+using namespace spritz::dsp::test;
 using Catch::Approx;
 
 namespace

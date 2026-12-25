@@ -3,7 +3,7 @@
 #include "ui/support/Format.h"
 #include "ui/support/TrackDrag.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 using Action = booth::Button;
 using Lamp = booth::DeckStatus::Lamp;

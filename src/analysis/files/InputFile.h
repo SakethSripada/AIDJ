@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** Paths are UTF-8 in the whole program, which Windows has to be told. */
 std::filesystem::path toPath (const std::string& utf8);

@@ -4,7 +4,7 @@
 #include <cctype>
 #include <cmath>
 
-namespace aidj::library
+namespace spritz::library
 {
 namespace
 {

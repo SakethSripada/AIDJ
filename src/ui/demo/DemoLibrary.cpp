@@ -3,7 +3,7 @@
 #include <numeric>
 
 // Search and crates of the demonstration. Only plain words are understood; the real language is in library::.
-namespace aidj::ui
+namespace spritz::ui
 {
 using library::SortBy;
 

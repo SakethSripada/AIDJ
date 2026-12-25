@@ -1,7 +1,7 @@
 #include "BeatLine.h"
 #include <vector>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 namespace
 {

@@ -5,7 +5,7 @@
 
 /** The colors, sizes and spacing of the interface. Views use these names, never numbers of
     their own, and draw surfaces with Surface.h. */
-namespace aidj::ui
+namespace spritz::ui
 {
 /** A face from its top to its bottom. One light from above makes the top a little lighter. */
 struct Shade

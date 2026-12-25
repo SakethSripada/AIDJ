@@ -3,7 +3,7 @@
 #include "devices/CardStream.h"
 #include "devices/SecondCard.h"
 
-namespace aidj::devices
+namespace spritz::devices
 {
 /** The sound card of the program: opens what was chosen, and keeps to it. A card that is unplugged leaves the
     music standing, and it goes on when the card is back. Nothing here goes over to another card by itself.

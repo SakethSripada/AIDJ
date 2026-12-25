@@ -3,7 +3,7 @@
 #include <cmath>
 
 /** Styles around a drop. */
-namespace aidj::plan::writing
+namespace spritz::plan::writing
 {
 void breakdownSwap (Mix& mix, const Track& from, const Track& to, const SetPlan& plan)
 {

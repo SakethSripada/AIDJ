@@ -2,7 +2,7 @@
 
 #include "analysis/parts/BarFeatures.h"
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 using Activity = std::vector<std::vector<float>>;       // as TrackAnalysis::stemActivity, one row for each stem
 

@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** The largest of the last `window` values, in constant average time. The window may change
     at any sample. Growing it can't bring back values that have already left. */

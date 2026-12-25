@@ -5,7 +5,7 @@
 #include <optional>
 #include <vector>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 enum class ColumnId { state, preview, title, artist, bpm, key, time, energy, album, genre, rating, plays, added, comment, color, label, year };
 

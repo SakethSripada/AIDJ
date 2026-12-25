@@ -40,4 +40,4 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-Most of the program doesn't need JUCE. `-DAIDJ_CORE_ONLY=ON` leaves the window out and builds much faster.
+Most of the program doesn't need JUCE. `-DSPRITZ_CORE_ONLY=ON` leaves the window out and builds much faster.

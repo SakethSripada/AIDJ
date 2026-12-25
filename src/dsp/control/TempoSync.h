@@ -5,7 +5,7 @@
 #include <cmath>
 #include <string_view>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Note lengths from 1/64 to 2/1, each as triplet, straight and dotted. Use the names as
     a parameter's choices. */

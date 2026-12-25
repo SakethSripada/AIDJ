@@ -1,6 +1,6 @@
 #include "engine/mixer/Tone.h"
 
-namespace aidj::engine::mix
+namespace spritz::engine::mix
 {
 void Isolator::prepare (double sampleRate)
 {

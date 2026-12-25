@@ -3,7 +3,7 @@
 #include "dsp/Processor.h"
 
 /** Entries that appear in the parameter tables of several effects. */
-namespace aidj::dsp::common
+namespace spritz::dsp::common
 {
 inline constexpr std::string_view offOn[] { "Off", "On" };
 

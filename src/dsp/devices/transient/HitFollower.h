@@ -4,7 +4,7 @@
 #include "dsp/core/Math.h"
 #include "dsp/dynamics/SlidingMax.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Finds how far a sound is into a hit, whatever its level: by how many dB a quick follower is
     ahead of a slow one while the hit starts, and behind one that lets go slowly while it dies. */

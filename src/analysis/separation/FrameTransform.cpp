@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 FrameTransform::FrameTransform() : window (length), time (length), spectrum (length), edge (length)
 {

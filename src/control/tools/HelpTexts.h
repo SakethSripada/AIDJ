@@ -2,7 +2,7 @@
 
 #include "control/script/PlanEditor.h"
 
-namespace aidj::control
+namespace spritz::control
 {
 /** The calls of live, session and jobs, as help prints them. The tests run every example. */
 std::span<const CommandHelp> liveCommands();

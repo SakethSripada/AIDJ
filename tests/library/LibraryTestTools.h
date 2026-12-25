@@ -8,7 +8,7 @@
 #include <chrono>
 #include <fstream>
 
-namespace aidj::library::tests
+namespace spritz::library::tests
 {
 inline const std::string dataFolder = LIBRARY_TEST_DATA;
 
@@ -20,7 +20,7 @@ public:
     {
         static std::atomic<int> number { 0 };
         const auto unique = std::to_string (std::chrono::steady_clock::now().time_since_epoch().count()) + "-" + std::to_string (++number);
-        path = std::filesystem::temp_directory_path() / ("aidj-library-" + unique);
+        path = std::filesystem::temp_directory_path() / ("spritz-library-" + unique);
         std::filesystem::create_directories (path);
     }
 

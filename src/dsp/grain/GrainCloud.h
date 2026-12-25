@@ -4,7 +4,7 @@
 #include "dsp/core/Random.h"
 #include "dsp/grain/Grains.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** A stream of grains, each with a start, pitch, place and direction of its own drawn from
     the settings when it begins. The same seed gives the same sound. */

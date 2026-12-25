@@ -18,7 +18,7 @@
     beats are where the plan has them, also at the end, and what the critic says about each mix.
 
     hour [minutes] [seconds of listening per mix] [file for the sound, 16-bit WAV] */
-using namespace aidj;
+using namespace spritz;
 
 namespace
 {
@@ -48,7 +48,7 @@ struct Records final : TrackSource
 {
     explicit Records (const std::string& folder) : music (folder)
     {
-        file = std::filesystem::temp_directory_path() / "aidj-autopilot-hour.db";
+        file = std::filesystem::temp_directory_path() / "spritz-autopilot-hour.db";
         std::filesystem::remove (file);
         library = *library::Library::open (file.string());
         library::Collection all;
@@ -174,7 +174,7 @@ int main (int argc, char** argv)
 {
     const double minutes = argc > 1 ? std::atof (argv[1]) : 60, listening = argc > 2 ? std::atof (argv[2]) : 0;
     const auto folder = critic::test::musicFolder();
-    if (folder.empty()) { std::puts ("AIDJ_TEST_MUSIC isn't set"); return 1; }
+    if (folder.empty()) { std::puts ("SPRITZ_TEST_MUSIC isn't set"); return 1; }
 
     const Records records (folder);
     const critic::Sources sources { records, [&] (TrackId t) { return records.sound (t); }, {} };

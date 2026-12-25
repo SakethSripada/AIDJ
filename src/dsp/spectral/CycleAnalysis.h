@@ -4,7 +4,7 @@
 #include <complex>
 #include <span>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** The harmonics of cycles that all have the same length, which may be any. A length that isn't a power of two
     is turned into a convolution of one that is (Bluestein's method), so that it takes hardly longer. */

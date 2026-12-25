@@ -4,7 +4,7 @@
 #include <cmath>
 #include <limits>
 
-namespace aidj::autopilot
+namespace spritz::autopilot
 {
 namespace
 {

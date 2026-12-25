@@ -2,7 +2,7 @@
 
 #include "control/Host.h"
 
-namespace aidj::control
+namespace spritz::control
 {
 /** The session as the tools see it. */
 class SessionHost final : public Host

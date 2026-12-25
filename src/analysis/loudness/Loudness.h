@@ -2,7 +2,7 @@
 
 #include "analysis/Analyzer.h"
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** All of it to ITU-R BS.1770 and EBU R 128. */
 struct Loudness

@@ -7,7 +7,7 @@
 #include <span>
 #include <vector>
 
-namespace aidj::dsp::test
+namespace spritz::dsp::test
 {
 /** An in-place forward transform of a power-of-two length. Separate from the one in the
     library, so that a fault there can't hide itself, and in double precision, so that its

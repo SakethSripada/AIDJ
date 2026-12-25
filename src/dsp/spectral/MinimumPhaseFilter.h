@@ -2,7 +2,7 @@
 
 #include "dsp/spectral/MatrixConvolver.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Applies any curve of gain over frequency to stereo audio, without delay, while the curve
     changes all the time. Of all filters with the same curve, one with minimum phase reacts

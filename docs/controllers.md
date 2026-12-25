@@ -1,6 +1,6 @@
 # Controllers
 
-Plug a controller in and play. AIDJ opens every MIDI port, also those that appear later, and finds the mapping by the
+Plug a controller in and play. Spritz DJ opens every MIDI port, also those that appear later, and finds the mapping by the
 name of the device. Hands and agents play the same decks: whatever you touch is yours at once, and stays yours until
 you give it back.
 
@@ -26,7 +26,7 @@ and tested with simulated messages. If you have one of these, please tell us wha
 Not supported:
 
 - **Pioneer DDJ-1000**: we have no list of its messages that we could check. Learning works.
-- **Traktor Kontrol S2 MK3**: it speaks HID and not MIDI, which AIDJ doesn't read.
+- **Traktor Kontrol S2 MK3**: it speaks HID and not MIDI, which Spritz DJ doesn't read.
 - **Denon Prime Go**: we found no list of its messages.
 - The sound cards that are built into controllers are chosen under audio, like any other.
 
@@ -45,11 +45,11 @@ faders. The rest is learned.
 
 ## Learning
 
-Choose an action, then move the control. AIDJ finds out from the messages whether it is a button, a knob with 7 or 14
+Choose an action, then move the control. Spritz DJ finds out from the messages whether it is a button, a knob with 7 or 14
 bits, a knob without ends in any of the five usual encodings, or a wheel with a sensor. Turn knobs without ends to the
 right first, because nothing else tells which way a device counts.
 
-What you learn is saved as a mapping of your own, which goes before the one that comes with AIDJ until you restore it.
+What you learn is saved as a mapping of your own, which goes before the one that comes with Spritz DJ until you restore it.
 
 ## Writing a mapping
 

@@ -1,6 +1,6 @@
 #include "DemoSetup.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 DemoSetup::DemoSetup()
 {
@@ -24,8 +24,8 @@ DemoSetup::DemoSetup()
 
     using State = ClientInfo::State;
     programs = { { "claude", "Claude Desktop", State::connected, "", "{}", true },
-                 { "claude-code", "Claude Code", State::ready, "", "claude mcp add aidj", true },
-                 { "codex", "Codex", State::outdated, "", "[mcp_servers.aidj]", true },
+                 { "claude-code", "Claude Code", State::ready, "", "claude mcp add spritz", true },
+                 { "codex", "Codex", State::outdated, "", "[mcp_servers.spritz-dj]", true },
                  { "gemini", "Gemini CLI", State::absent, "", "{}", true },
                  { "lm-studio", "LM Studio", State::absent, "", "{}", true } };
 

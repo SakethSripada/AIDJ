@@ -4,7 +4,7 @@
 #include "analysis/beats/TempoPath.h"
 #include "dsp/sample/SampleBuffer.h"
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** What the search for the grid listens to. */
 struct GridInput

@@ -3,7 +3,7 @@
 #include "DeviceTests.h"
 
 /** Measurements on the impulse response of a reverb. */
-namespace aidj::dsp::test
+namespace spritz::dsp::test
 {
 /** Seconds to fall by 60 dB in the octave around a frequency, from the slope between -5 and
     -35 dB of the backward-integrated energy. */

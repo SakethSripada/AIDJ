@@ -5,7 +5,7 @@
 #include <span>
 #include <vector>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Audio loaded for playback. Immutable once made, so any number of devices and voices
     can share it across threads.

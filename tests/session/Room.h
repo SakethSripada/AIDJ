@@ -7,7 +7,7 @@
 #include <filesystem>
 #include <string>
 
-namespace aidj::session::test
+namespace spritz::session::test
 {
 /** A folder that is gone when the test is over. */
 class Folder

@@ -5,7 +5,7 @@
 #include <span>
 #include <vector>
 
-namespace aidj::plan
+namespace spritz::plan
 {
 /** The way of one track through the set: straight stretches, with loops and skips between them. All in beats. */
 class Route

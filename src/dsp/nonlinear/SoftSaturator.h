@@ -2,7 +2,7 @@
 
 #include "dsp/core/Double2.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** The curve x / sqrt (1 + x²), averaged along the line between samples rather than read at
     each one, which lowers aliasing by some 20 dB at four times the sample rate.

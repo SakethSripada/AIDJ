@@ -7,7 +7,7 @@
 #include <cmath>
 #include <ctime>
 
-namespace aidj::control
+namespace spritz::control
 {
 using session::LogEntry;
 using session::Mode;

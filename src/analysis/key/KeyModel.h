@@ -5,7 +5,7 @@
 #include "music/Key.h"
 #include <array>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** How likely each key is, minor ones first, from C upwards. They add up to 1. */
 struct KeyOdds

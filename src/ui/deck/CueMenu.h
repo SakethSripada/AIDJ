@@ -3,7 +3,7 @@
 #include "ui/Source.h"
 #include <juce_gui_basics/juce_gui_basics.h>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** The hot cue in a slot of a track, or null. */
 const Cue* cueIn (const TrackRef&, int slot);

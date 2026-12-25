@@ -2,7 +2,7 @@
 
 #include "ui/controls/Button.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** What a view shows when it has nothing to edit: one sentence, and the action that helps. */
 class EmptyState final : public juce::Component

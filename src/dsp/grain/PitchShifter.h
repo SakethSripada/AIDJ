@@ -2,7 +2,7 @@
 
 #include "dsp/grain/GrainSource.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Shifts the pitch of a stereo signal without changing its length, one sample at a time, so
     that it can sit inside a feedback loop.

@@ -6,7 +6,7 @@
 #include <numbers>
 #include <vector>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** What plays in a stretch of an invented track. */
 struct Layer

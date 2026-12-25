@@ -2,7 +2,7 @@
 
 #include "ui/theme/Icons.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** The small hand beside a control that a person holds against the plan. */
 inline void drawHoldMark (juce::Graphics& g, juce::Point<float> center)

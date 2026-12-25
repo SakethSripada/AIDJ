@@ -2,7 +2,7 @@
 
 #include "dsp/devices/CommonParameters.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 struct TransientParameters
 {

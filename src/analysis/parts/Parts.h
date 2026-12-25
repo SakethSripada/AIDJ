@@ -2,7 +2,7 @@
 
 #include "analysis/Analyzer.h"
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** The first and the last moment that can be heard, in seconds. Both 0 for silence. */
 struct AudibleRange

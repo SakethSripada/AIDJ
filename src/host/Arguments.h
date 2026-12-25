@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-namespace aidj::host
+namespace spritz::host
 {
 /** What stands on the command line: words, and options such as --seconds 30 or --fast. */
 struct Arguments

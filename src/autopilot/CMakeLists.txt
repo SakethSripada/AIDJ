@@ -1,1 +1,1 @@
-aidj_module(aidj_autopilot LINK aidj_plan aidj_critic aidj_library PRIVATE_LINK aidj_dsp)
+spritz_module(spritz_autopilot LINK spritz_plan spritz_critic spritz_library PRIVATE_LINK spritz_dsp)

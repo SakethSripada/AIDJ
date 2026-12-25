@@ -3,7 +3,7 @@
 #include "ui/setup/SetupHost.h"
 #include <map>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Settings of a made-up computer, for pictures, tests and the program without any devices. Everything can be
     changed from outside, and every call is noted. */
@@ -21,7 +21,7 @@ public:
     std::vector<session::AgentInfo> connected;
     std::vector<ModelInfo> modelList;
     std::vector<std::string> folders;
-    RecordingChoice recordings { "/Users/mira/Music/AIDJ Recordings", false, false };
+    RecordingChoice recordings { "/Users/mira/Music/Spritz DJ Recordings", false, false };
     std::string problem;
     int tracks = 214;
     std::int64_t stems = 3'400'000'000;

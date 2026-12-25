@@ -8,7 +8,7 @@
 #include <nlohmann/json.hpp>
 #include <stdexcept>
 
-namespace aidj::critic::test
+namespace spritz::critic::test
 {
 namespace
 {
@@ -108,7 +108,7 @@ TrackRef readTruth (const files::path& folder, TrackId id)
 
 std::string musicFolder()
 {
-    const auto* folder = std::getenv ("AIDJ_TEST_MUSIC");
+    const auto* folder = std::getenv ("SPRITZ_TEST_MUSIC");
     return folder != nullptr ? (files::path (folder) / "generated").string() : std::string();
 }
 

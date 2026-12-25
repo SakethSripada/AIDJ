@@ -13,7 +13,7 @@
 #include <sstream>
 #include <thread>
 
-namespace aidj::host
+namespace spritz::host
 {
 namespace fs = std::filesystem;
 using control::refOf;

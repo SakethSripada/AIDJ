@@ -1,8 +1,8 @@
-# aidj_module(name [JUCE] [LINK libraries...])
+# spritz_module(name [JUCE] [LINK libraries...])
 #
 # A static library made of every source file in the calling directory. Modules without JUCE
 # can't include it, which keeps the engine and everything around it testable by itself.
-function(aidj_module name)
+function(spritz_module name)
     cmake_parse_arguments(arg "JUCE" "" "LINK;PRIVATE_LINK" ${ARGN})
     file(GLOB_RECURSE sources CONFIGURE_DEPENDS *.h *.cpp)
     list(FILTER sources EXCLUDE REGEX "/main\\.cpp$")
@@ -13,8 +13,8 @@ function(aidj_module name)
     target_link_libraries(${name} PUBLIC ${arg_LINK} PRIVATE ${arg_PRIVATE_LINK})
 
     if(arg_JUCE)
-        target_link_libraries(${name} PUBLIC aidj_platform)
-        aidj_use_precompiled_headers(${name})
+        target_link_libraries(${name} PUBLIC spritz_platform)
+        spritz_use_precompiled_headers(${name})
     endif()
 
     if(MSVC)

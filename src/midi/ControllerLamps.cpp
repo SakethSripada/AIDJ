@@ -6,7 +6,7 @@
 
 /** The half of a Controller that goes to the device. Lamps show what is, not what was pressed, so they are right
     whoever pressed it. */
-namespace aidj::midi
+namespace spritz::midi
 {
 namespace
 {

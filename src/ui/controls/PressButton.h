@@ -2,7 +2,7 @@
 
 #include "ui/controls/Button.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** A button of a deck. It acts when it is pressed and not when it is let go, and knows how long it
     is held, because the booth has buttons for which that matters, such as CUE. */

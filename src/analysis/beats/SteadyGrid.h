@@ -4,7 +4,7 @@
 #include "analysis/beats/OnsetCurve.h"
 #include <optional>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** A stretch of music played to a click. */
 struct SteadyGrid

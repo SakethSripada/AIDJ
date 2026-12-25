@@ -4,7 +4,7 @@
 #include "dsp/devices/timegate/TimeGatePattern.h"
 #include <array>
 
-namespace aidj::dsp::timegate
+namespace spritz::dsp::timegate
 {
 enum Parameter : std::size_t
 {

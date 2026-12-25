@@ -2,7 +2,7 @@
 
 #include "analysis/parts/BarFeatures.h"
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** The bars at which the music changes, from 0 to the number of bars, both included.
 

@@ -2,7 +2,7 @@
 #include "dsp/core/Math.h"
 #include <vector>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 double estimateTempo (std::span<const float> strength, double framesPerSecond, double durationSeconds)
 {

@@ -6,7 +6,7 @@
 #include <string_view>
 
 /** What the styles are written with. Everything here counts in bars of the mix. */
-namespace aidj::plan::writing
+namespace spritz::plan::writing
 {
 /** Silence, where a value is in decibels. */
 inline constexpr float off = -std::numeric_limits<float>::infinity();

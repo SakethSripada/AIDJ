@@ -4,7 +4,7 @@
 #include <string>
 #include <string_view>
 
-namespace aidj::mcp
+namespace spritz::mcp
 {
 /** The largest message either side accepts. Scripts have their own, lower limit. */
 constexpr std::size_t maxMessageBytes = 1 << 20;

@@ -3,7 +3,7 @@
 #include "dsp/core/Double2.h"
 #include "dsp/core/Math.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Takes away a constant offset, such as an uneven saturation curve or a filtered saturator
     leaves behind, and nothing else that can be heard: a first-order high-pass at 5 Hz.

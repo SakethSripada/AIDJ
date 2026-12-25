@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <charconv>
 
-namespace aidj::midi
+namespace spritz::midi
 {
 namespace
 {

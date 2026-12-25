@@ -5,7 +5,7 @@
 
 /** Plays on without an agent: chooses what comes next and how to get there. It only proposes changes to a
     plan; the session applies them. No model, no network, and the same answer for the same input. */
-namespace aidj::autopilot
+namespace spritz::autopilot
 {
 struct Wish
 {

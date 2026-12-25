@@ -4,7 +4,7 @@
 #include "ui/shell/MainView.h"
 #include "ui/theme/LookAndFeel.h"
 
-namespace aidj::test
+namespace spritz::test
 {
 /** The whole window on a made-up set, without a screen. Mouse events are given to components directly and
     frames are run by hand. Nothing glides, unless a test asks for it. */

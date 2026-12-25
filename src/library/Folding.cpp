@@ -5,7 +5,7 @@
 #include <cstdlib>
 #include <utf8proc.h>
 
-namespace aidj::library
+namespace spritz::library
 {
 namespace
 {

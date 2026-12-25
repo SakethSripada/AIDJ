@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <cstdint>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Stage lengths are in samples, levels from 0 to 1. Bends are those of exponentialCurve().
     Shared by all voices, and safe to change while they sound. */

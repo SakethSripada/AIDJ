@@ -2,7 +2,7 @@
 #include <chrono>
 #include <thread>
 
-namespace aidj::host
+namespace spritz::host
 {
 namespace
 {

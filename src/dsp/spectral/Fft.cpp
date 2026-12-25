@@ -2,7 +2,7 @@
 #include <pffft/pffft.h>
 #include <stdexcept>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 struct Fft::Setup
 {

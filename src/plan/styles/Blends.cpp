@@ -3,7 +3,7 @@
 #include <cmath>
 
 /** Styles in which both tracks run through each other for a while. */
-namespace aidj::plan::writing
+namespace spritz::plan::writing
 {
 namespace
 {

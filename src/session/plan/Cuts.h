@@ -2,7 +2,7 @@
 
 #include "plan/SetPlan.h"
 
-namespace aidj::session
+namespace spritz::session
 {
 /** The rest of a set, from a bar of one of its items. What came before is taken out, and so is what had begun by
     then, except for curves, which go on from the value they have there. `heardBars` is how long the item has been

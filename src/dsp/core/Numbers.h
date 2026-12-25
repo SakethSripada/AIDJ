@@ -5,7 +5,7 @@
 #include <string_view>
 
 /** Numbers in the texts of devices. They always have a decimal point, whatever the user's language. */
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Takes a number off the front, such as "-.5" from "-.5dB". Nothing if there is none. */
 std::optional<double> takeNumber (std::string_view& text);

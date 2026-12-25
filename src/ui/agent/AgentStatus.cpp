@@ -1,7 +1,7 @@
 #include "AgentStatus.h"
 #include "ui/theme/Surface.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 using Who = AgentLine::Who;
 

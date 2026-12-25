@@ -5,7 +5,7 @@
 #include <fstream>
 #include <random>
 
-namespace aidj::mcp
+namespace spritz::mcp
 {
 namespace fs = std::filesystem;
 
@@ -35,18 +35,18 @@ std::string read (const fs::path& file)
 
 std::string agentKeyFolder()
 {
-    if (const auto given = variable ("AIDJ_AGENT_KEYS"); ! given.empty()) return given;
+    if (const auto given = variable ("SPRITZ_DJ_AGENT_KEYS"); ! given.empty()) return given;
 
 #ifdef _WIN32
     const auto base = variable ("APPDATA");
-    return base.empty() ? "" : (fs::path (base) / "AIDJ" / "agents").string();
+    return base.empty() ? "" : (fs::path (base) / "Spritz DJ" / "agents").string();
 #elif defined (__APPLE__)
     const auto home = variable ("HOME");
-    return home.empty() ? "" : home + "/Library/Application Support/AIDJ/agents";
+    return home.empty() ? "" : home + "/Library/Application Support/Spritz DJ/agents";
 #else
     // Not XDG_CONFIG_HOME: some clients don't pass it on, and the key would change with the client.
     const auto home = variable ("HOME");
-    return home.empty() ? "" : home + "/.config/aidj/agents";
+    return home.empty() ? "" : home + "/.config/spritz-dj/agents";
 #endif
 }
 

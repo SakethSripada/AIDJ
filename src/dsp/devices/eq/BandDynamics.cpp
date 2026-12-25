@@ -1,7 +1,7 @@
 #include "BandDynamics.h"
 #include "dsp/core/Math.h"
 
-namespace aidj::dsp::eq
+namespace spritz::dsp::eq
 {
 namespace
 {

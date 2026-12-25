@@ -5,7 +5,7 @@
 #include <limits>
 #include <numeric>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 namespace
 {

@@ -5,7 +5,7 @@
 #include <string>
 #include <string_view>
 
-namespace aidj::library
+namespace spritz::library
 {
 /** What is compared of a track. Search has all of it at hand, folded; see folded(). */
 struct Side

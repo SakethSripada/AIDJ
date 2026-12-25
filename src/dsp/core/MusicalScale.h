@@ -5,7 +5,7 @@
 #include <span>
 #include <string_view>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** A set of notes within the octave, measured in semitones above its root. Pitches are
     semitones too, where 60 is middle C, and may be negative. */

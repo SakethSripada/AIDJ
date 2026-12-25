@@ -2,9 +2,9 @@
 #include "midi/Controllers.h"
 #include <filesystem>
 
-using namespace aidj;
-using namespace aidj::midi;
-using namespace aidj::midi::test;
+using namespace spritz;
+using namespace spritz::midi;
+using namespace spritz::midi::test;
 using Kind = Learned::Kind;
 
 namespace
@@ -137,7 +137,7 @@ TEST_CASE ("What a control can't do is refused in words")
 
 TEST_CASE ("A device that is not known can be taught while it is plugged in")
 {
-    const auto folder = std::filesystem::temp_directory_path() / "aidj-midi-learn";
+    const auto folder = std::filesystem::temp_directory_path() / "spritz-midi-learn";
     std::filesystem::remove_all (folder);
     FakeDesk desk;
     Controllers c (desk, folder.string());

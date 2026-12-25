@@ -13,7 +13,7 @@
 #include <atomic>
 #include <set>
 
-namespace aidj::session
+namespace spritz::session
 {
 /** What a job is given. */
 struct JobControl

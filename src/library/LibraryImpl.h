@@ -10,7 +10,7 @@
 #include <thread>
 #include <unordered_map>
 
-namespace aidj::library
+namespace spritz::library
 {
 std::int64_t secondsNow();                      // Unix time
 

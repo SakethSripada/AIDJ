@@ -5,7 +5,7 @@
 #include <array>
 #include <numeric>
 
-namespace aidj::plan
+namespace spritz::plan
 {
 namespace
 {

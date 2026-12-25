@@ -2,7 +2,7 @@
 
 #include "dsp/control/Smoother.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** A smoothed value for processors that recalculate their coefficients every few samples:
     a SoftSmoother that moves once per tick, with straight lines in between. */

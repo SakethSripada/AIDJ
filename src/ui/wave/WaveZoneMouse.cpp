@@ -3,7 +3,7 @@
 #include "ui/wave/WaveZone.h"
 #include <cmath>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 namespace
 {

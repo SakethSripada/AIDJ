@@ -1,3 +1,3 @@
-aidj_module(aidj_session
-    LINK aidj_engine aidj_plan aidj_library aidj_analysis aidj_booth aidj_critic aidj_autopilot aidj_script
-    PRIVATE_LINK aidj_dsp aidj_xiph nlohmann_json::nlohmann_json Threads::Threads)
+spritz_module(spritz_session
+    LINK spritz_engine spritz_plan spritz_library spritz_analysis spritz_booth spritz_critic spritz_autopilot spritz_script
+    PRIVATE_LINK spritz_dsp spritz_xiph nlohmann_json::nlohmann_json Threads::Threads)

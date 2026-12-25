@@ -1,7 +1,7 @@
 #include "EqCurve.h"
 #include <cassert>
 
-namespace aidj::dsp::eq
+namespace spritz::dsp::eq
 {
 namespace
 {

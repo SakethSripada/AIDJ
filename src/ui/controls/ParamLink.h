@@ -3,7 +3,7 @@
 #include "ui/Source.h"
 #include "ui/controls/ValueControl.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Ties a knob or fader to one parameter of the engine. It shows what the parameter is in every frame, whoever moved
     it: nothing is eased, because the real value is the news. Touching the control takes the parameter in the same

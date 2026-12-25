@@ -5,7 +5,7 @@
 #include <vector>
 
 /** The energy that a set should have, on the scale of TrackAnalysis::energy. */
-namespace aidj::autopilot
+namespace spritz::autopilot
 {
 /** For the next track, after these, if nobody asks for anything. The level stays where it has been, but it
     comes in waves: it climbs for a few tracks and then gives the floor a rest. */

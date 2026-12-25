@@ -6,7 +6,7 @@
 #include <initializer_list>
 
 /** Small helpers for testing devices that change level. */
-namespace aidj::dsp::test
+namespace spritz::dsp::test
 {
 inline std::unique_ptr<Processor> preparedWith (const Factory& create, std::initializer_list<Setting> settings, Setup setup = {})
 {

@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cctype>
 
-namespace aidj::library
+namespace spritz::library
 {
 std::uint32_t bigEndian32 (std::string_view bytes)
 {

@@ -3,7 +3,7 @@
 #include "ui/theme/Surface.h"
 #include <cmath>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 namespace { constexpr int cellInset = 8, barWidth = 12; }
 

@@ -3,7 +3,7 @@
 #include "dsp/devices/CommonParameters.h"
 #include "dsp/dynamics/SidechainFilter.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 struct CompressorParameters
 {

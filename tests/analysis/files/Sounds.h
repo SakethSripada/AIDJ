@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 inline constexpr int sweepFrames = 30000;
 
@@ -70,7 +70,7 @@ public:
     TemporaryFolder()
     {
         static int count = 0;
-        path = std::filesystem::temp_directory_path() / std::filesystem::path (u8"aidj t\u00e9st " + toText (std::to_string (std::chrono::system_clock::now().time_since_epoch().count()) + "-" + std::to_string (count++)));
+        path = std::filesystem::temp_directory_path() / std::filesystem::path (u8"spritz t\u00e9st " + toText (std::to_string (std::chrono::system_clock::now().time_since_epoch().count()) + "-" + std::to_string (count++)));
         std::filesystem::create_directories (path);
     }
 
@@ -101,7 +101,7 @@ private:
     static std::u8string toText (const std::string& utf8)   { return { utf8.begin(), utf8.end() }; }
 };
 
-inline std::string dataFile (const std::string& name)       { return std::string (AIDJ_TEST_DATA) + "/" + name; }
+inline std::string dataFile (const std::string& name)       { return std::string (SPRITZ_TEST_DATA) + "/" + name; }
 
 inline std::vector<unsigned char> bytesOf (const std::string& path)
 {

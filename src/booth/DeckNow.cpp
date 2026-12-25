@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace aidj::booth
+namespace spritz::booth
 {
 void DeckWatch::refresh (const BeatGrid& grid)
 {

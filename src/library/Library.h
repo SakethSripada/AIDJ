@@ -8,11 +8,11 @@
 #include <string>
 #include <vector>
 
-namespace aidj::analysis { struct TagData; }
+namespace spritz::analysis { struct TagData; }
 
 /** The user's music: tracks, crates and what has been played, in one SQLite file. The user's audio files are
     only ever read. Every method may be called from any thread; none may be called from the audio thread. */
-namespace aidj::library
+namespace spritz::library
 {
 using CrateId = std::int64_t;
 

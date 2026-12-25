@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <vector>
 
-namespace aidj::dsp::test
+namespace spritz::dsp::test
 {
 /** The highest magnitude of the waveform at 16 points per sample, from 128-tap filters. It is
     independent of the limiter's own detector and finer. Ignores the first 128 samples. */

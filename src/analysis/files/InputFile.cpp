@@ -1,7 +1,7 @@
 #include "InputFile.h"
 #include <system_error>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 std::filesystem::path toPath (const std::string& utf8)
 {

@@ -5,7 +5,7 @@
 #include "engine/mixer/fx/Echo.h"
 #include "engine/mixer/fx/Reverb.h"
 
-namespace aidj::engine::mix
+namespace spritz::engine::mix
 {
 /** One effect with a tail, behind the fader. What has gone in rings out whatever happens to the fader,
     the stems or the track.

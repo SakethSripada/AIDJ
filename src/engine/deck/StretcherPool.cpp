@@ -1,6 +1,6 @@
 #include "engine/deck/Stretcher.h"
 
-namespace aidj::engine
+namespace spritz::engine
 {
 StretcherPool::StretcherPool (int count, double sampleRate)
 {

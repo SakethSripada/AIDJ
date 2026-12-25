@@ -5,7 +5,7 @@
 #include <map>
 #include <memory>
 
-namespace aidj::booth::test
+namespace spritz::booth::test
 {
 using engine::test::rate;
 

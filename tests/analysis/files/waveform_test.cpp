@@ -5,8 +5,8 @@
 #include <ctime>
 #include <random>
 
-using namespace aidj;
-using namespace aidj::analysis;
+using namespace spritz;
+using namespace spritz::analysis;
 
 namespace
 {

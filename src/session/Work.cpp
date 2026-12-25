@@ -4,7 +4,7 @@
 #include <filesystem>
 
 /** What the jobs do. */
-namespace aidj::session
+namespace spritz::session
 {
 namespace
 {

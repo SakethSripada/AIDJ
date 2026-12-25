@@ -1,1 +1,1 @@
-aidj_tests(aidj_session_tests LINK aidj_session nlohmann_json::nlohmann_json)
+spritz_tests(spritz_session_tests LINK spritz_session nlohmann_json::nlohmann_json)

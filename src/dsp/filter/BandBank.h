@@ -4,7 +4,7 @@
 #include <array>
 #include <span>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Many narrow band-pass filters side by side, four of them at a time. Each is three equal
     sections in a row, so that a tone two bands away is some 35 dB softer. */

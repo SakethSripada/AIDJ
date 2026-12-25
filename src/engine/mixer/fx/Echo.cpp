@@ -1,6 +1,6 @@
 #include "engine/mixer/fx/Echo.h"
 
-namespace aidj::engine::mix
+namespace spritz::engine::mix
 {
 namespace
 {

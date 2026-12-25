@@ -1,6 +1,6 @@
 #include "Fader.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 namespace
 {

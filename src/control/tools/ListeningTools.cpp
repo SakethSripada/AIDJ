@@ -10,7 +10,7 @@
 #include <cmath>
 
 /** audition and suggest. Both render, so they run beside the other tools. */
-namespace aidj::control
+namespace spritz::control
 {
 using critic::Finding;
 

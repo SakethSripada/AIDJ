@@ -4,7 +4,7 @@
 #include "engine/Renderer.h"
 
 /** Sounds with a known answer, and what to look for in what the engine makes of them. */
-namespace aidj::plan::test
+namespace spritz::plan::test
 {
 /** A short burst on every beat of a grid. */
 AssetRef clicks (const BeatGrid&);

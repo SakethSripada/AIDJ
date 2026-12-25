@@ -6,7 +6,7 @@
 #include <vector>
 
 /** Paths are UTF-8 everywhere in the library; the standard library wants them in its own form on Windows. */
-namespace aidj::library
+namespace spritz::library
 {
 std::filesystem::path toPath (std::string_view utf8);
 std::string fromPath (const std::filesystem::path&);

@@ -1,1 +1,1 @@
-aidj_module(aidj_plan LINK aidj_engine aidj_music PRIVATE_LINK aidj_dsp)
+spritz_module(spritz_plan LINK spritz_engine spritz_music PRIVATE_LINK spritz_dsp)

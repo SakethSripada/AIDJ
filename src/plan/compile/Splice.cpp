@@ -6,7 +6,7 @@
 #include <limits>
 #include <numbers>
 
-namespace aidj::plan
+namespace spritz::plan
 {
 namespace
 {

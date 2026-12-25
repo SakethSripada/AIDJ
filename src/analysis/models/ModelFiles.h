@@ -9,7 +9,7 @@
 
 /** The neural networks that the analysis can use. They are too large for the repository, so the app
     downloads them from its releases into a folder, and everything works, less well, until it has. */
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** Files that are only of use together. */
 enum class ModelSet : std::uint8_t { beats, key, spleeter, demucs };

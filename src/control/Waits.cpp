@@ -8,7 +8,7 @@
 #include "plan/Notation.h"
 #include <algorithm>
 
-namespace aidj::control
+namespace spritz::control
 {
 using session::LogEntry;
 

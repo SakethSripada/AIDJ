@@ -8,16 +8,16 @@
 
 /** The settings files in which programs with an AI list the MCP servers they start. They belong to other
     programs, so an entry of ours is put in or taken out and everything else stays as it was. */
-namespace aidj::app
+namespace spritz::app
 {
 struct ServerEntry
 {
-    std::string command;                        // the full path of aidj-mcp
+    std::string command;                        // the full path of spritz-dj-mcp
     std::vector<std::string> arguments;
     bool operator== (const ServerEntry&) const = default;
 };
 
-/** {"mcpServers": {"aidj": {"command": ..., "args": [...]}}}, as most of them write it. */
+/** {"mcpServers": {"spritz-dj": {"command": ..., "args": [...]}}}, as most of them write it. */
 namespace json
 {
 std::optional<ServerEntry> find (const std::string& text, const std::string& name);
@@ -28,7 +28,7 @@ Result<std::string> with (const std::string& text, const std::string& name, cons
 std::string snippet (const std::string& name, const ServerEntry&);
 }
 
-/** [mcp_servers.aidj], as Codex writes it. Only our own table is touched, so comments and order stay. */
+/** [mcp_servers.spritz-dj], as Codex writes it. Only our own table is touched, so comments and order stay. */
 namespace toml
 {
 std::optional<ServerEntry> find (const std::string& text, const std::string& name);
@@ -37,7 +37,7 @@ std::string snippet (const std::string& name, const ServerEntry&);
 }
 
 std::string readFile (const std::filesystem::path&);        // empty if there is none
-/** Replaces it as a whole. What was there before the first change stays beside it, with .before-aidj at the end. */
+/** Replaces it as a whole. What was there before the first change stays beside it, with .before-spritz-dj at the end. */
 Status replaceFile (const std::filesystem::path&, const std::string& text);
 
 std::filesystem::path toPath (const std::string& utf8);

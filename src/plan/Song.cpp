@@ -1,7 +1,7 @@
 #include "plan/Song.h"
 #include "dsp/core/Numbers.h"
 
-namespace aidj::plan
+namespace spritz::plan
 {
 std::string songOf (const Track& t)
 {

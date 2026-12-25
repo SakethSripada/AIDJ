@@ -7,7 +7,7 @@
 #include <thread>
 #include <type_traits>
 
-namespace aidj::engine
+namespace spritz::engine
 {
 /** One value that a single thread writes without ever waiting and any thread may read. A reader that
     meets a write starts over, so what it gets is always one consistent state. */

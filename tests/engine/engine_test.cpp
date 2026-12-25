@@ -9,9 +9,9 @@
 #include <ctime>
 #include <thread>
 
-using namespace aidj;
-using namespace aidj::engine;
-using namespace aidj::engine::test;
+using namespace spritz;
+using namespace spritz::engine;
+using namespace spritz::engine::test;
 using Catch::Approx;
 
 namespace
@@ -156,7 +156,7 @@ TEST_CASE ("The whole engine renders without allocating, whatever is asked of it
     device.engine.send ({ PlaySample { 2, 1, true, true } });
     device.engine.send ({ SetTempo { 128, 1 } });
 
-    const auto allocations = aidj::test::allocationsIn ([&]
+    const auto allocations = spritz::test::allocationsIn ([&]
     {
         for (int i = 0; i < 3000; ++i)
         {

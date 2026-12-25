@@ -3,7 +3,7 @@
 #include "ui/support/TrackDrag.h"
 #include "ui/theme/Surface.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 std::optional<ColumnLayout::Place> TrackTable::columnAt (int x) const
 {

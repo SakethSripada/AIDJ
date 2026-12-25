@@ -8,7 +8,7 @@
 #include <random>
 
 /** What happens to music that is playing while the plan changes. */
-namespace aidj::plan::test
+namespace spritz::plan::test
 {
 using Catch::Approx;
 

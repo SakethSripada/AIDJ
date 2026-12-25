@@ -5,7 +5,7 @@
 #include <string>
 #include <string_view>
 
-namespace aidj::library
+namespace spritz::library
 {
 /** Numbers in the files of other programs. What isn't one counts as `otherwise`. Whatever the system's language
     is, the decimal sign is a point. */

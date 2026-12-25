@@ -2,7 +2,7 @@
 #include "dsp/filter/Svf.h"
 #include <cstdint>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 namespace
 {

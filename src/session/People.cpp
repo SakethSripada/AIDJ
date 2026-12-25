@@ -4,7 +4,7 @@
 #include <algorithm>
 
 /** Who is connected, what they may do, and what the room asks for. */
-namespace aidj::session
+namespace spritz::session
 {
 using control::refOf;
 

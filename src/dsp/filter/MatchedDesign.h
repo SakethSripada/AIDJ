@@ -14,7 +14,7 @@
     squared magnitude of a biquad: the correction section.
 
     There is no iteration, so this is cheap enough to follow automation and dynamics. */
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** A quadratic in 1/z, held as the quantities that stay accurate at low frequencies. */
 struct DigitalQuadratic

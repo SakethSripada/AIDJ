@@ -10,7 +10,7 @@
 #include <map>
 #include <unordered_map>
 
-namespace aidj::library
+namespace spritz::library
 {
 namespace
 {
@@ -26,7 +26,7 @@ public:
     explicit TemporaryCopy (const fs::path& original)
     {
         const auto unique = std::to_string (std::chrono::steady_clock::now().time_since_epoch().count());
-        folder = fs::temp_directory_path() / ("aidj-serato-" + unique);
+        folder = fs::temp_directory_path() / ("spritz-serato-" + unique);
         fs::create_directories (folder);
         file = folder / "library.sqlite";
         fs::copy_file (original, file);
@@ -68,7 +68,7 @@ Result<Collection> readSeratoSqlite (const std::string& file)
         const TemporaryCopy copy (original);
         auto database = connect (fromPath (copy.file));
         if (const auto version = schemaVersion (database); version != knownVersion)
-            result.problems.push_back ("This library is from a version of Serato that AIDJ doesn't know (format " + std::to_string (version) + "), so something may be missing.");
+            result.problems.push_back ("This library is from a version of Serato that Spritz DJ doesn't know (format " + std::to_string (version) + "), so something may be missing.");
 
         std::unordered_map<std::int64_t, int> places;
         SQLite::Statement assets (database, "SELECT asset.id, portable_id, coalesce (location.path, ''), name, artist, album, genre, comments, label, key, year, bpm, "

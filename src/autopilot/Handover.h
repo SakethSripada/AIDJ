@@ -4,7 +4,7 @@
 #include "autopilot/Stay.h"
 #include "library/Fit.h"
 
-namespace aidj::autopilot
+namespace spritz::autopilot
 {
 /** Appends a step to a plan. */
 void append (plan::SetPlan&, Step);

@@ -7,7 +7,7 @@
 #include "dsp/filter/StereoSection.h"
 #include "dsp/nonlinear/SoftSaturator.h"
 
-namespace aidj::dsp::modulation
+namespace spritz::dsp::modulation
 {
 /** What happens to sound on its way into a chain of analog delay chips: it loses treble, its peaks
     are rounded, and a noise comes along that breathes with its level. */

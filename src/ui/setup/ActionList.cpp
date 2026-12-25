@@ -1,6 +1,6 @@
 #include "ActionList.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 void ActionList::setRows (std::vector<Row> r)
 {

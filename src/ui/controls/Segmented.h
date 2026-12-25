@@ -2,7 +2,7 @@
 
 #include "ui/controls/Button.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Two to four exclusive options side by side. */
 class Segmented final : public juce::Component, public HintSource, public juce::SettableTooltipClient

@@ -3,7 +3,7 @@
 #include "plan/Styles.h"
 #include <algorithm>
 
-namespace aidj::session
+namespace spritz::session
 {
 using namespace plan;
 

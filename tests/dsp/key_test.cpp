@@ -4,8 +4,8 @@
 #include <catch2/catch_test_macros.hpp>
 #include <ctime>
 
-using namespace aidj::dsp;
-using namespace aidj::dsp::test;
+using namespace spritz::dsp;
+using namespace spritz::dsp::test;
 
 TEST_CASE ("the key and the tuning of songs are found", "[analysis][key]")
 {

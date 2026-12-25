@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace aidj::devices
+namespace spritz::devices
 {
 /** Carries stereo sound from one sound card to another. Each has a clock of its own, and even two that say
     48000 differ by some samples a second, so the reader stretches the sound by as much as they differ.

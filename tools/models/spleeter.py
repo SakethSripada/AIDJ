@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Converts Deezer's Spleeter with four stems into the ONNX files that AIDJ separates tracks with.
+"""Converts Deezer's Spleeter with four stems into the ONNX files that Spritz DJ separates tracks with.
 
     curl -LO https://github.com/deezer/spleeter/releases/download/v1.4.0/4stems.tar.gz
     mkdir 4stems && tar xf 4stems.tar.gz -C 4stems

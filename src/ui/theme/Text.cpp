@@ -3,7 +3,7 @@
 #include <array>
 #include <unordered_map>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 namespace
 {

@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <memory>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 namespace
 {

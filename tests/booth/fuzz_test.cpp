@@ -4,9 +4,9 @@
 #include <cmath>
 #include <random>
 
-using namespace aidj;
-using namespace aidj::booth;
-using namespace aidj::booth::test;
+using namespace spritz;
+using namespace spritz::booth;
+using namespace spritz::booth::test;
 using Lamp = DeckStatus::Lamp;
 using Sync = DeckStatus::Sync;
 

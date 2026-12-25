@@ -4,7 +4,7 @@
 #include "dsp/dynamics/DynamicsCore.h"
 #include "dsp/dynamics/SidechainFilter.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 struct GateParameters
 {

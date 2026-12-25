@@ -2,7 +2,7 @@
 #include "ui/theme/Surface.h"
 #include "ui/theme/Text.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 namespace { constexpr int margin = 12, titleHeight = 18, lineHeight = 14, rowGap = 9; }
 

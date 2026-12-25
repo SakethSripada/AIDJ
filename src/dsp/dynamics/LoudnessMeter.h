@@ -4,7 +4,7 @@
 #include <atomic>
 #include <cstdint>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Stereo loudness to ITU-R BS.1770 and EBU Tech 3341 and 3342. Values are in LUFS, or LU
     for the range, and may be read from any thread. */

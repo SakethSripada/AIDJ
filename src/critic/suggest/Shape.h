@@ -3,7 +3,7 @@
 #include "music/Track.h"
 #include "plan/SetPlan.h"
 
-namespace aidj::critic
+namespace spritz::critic
 {
 /** What is known about a track, asked in bars. Everything has an answer, also for a track that little is known
     about: then it is an even stretch of music with phrases of 8 bars. */

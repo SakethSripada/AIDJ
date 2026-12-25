@@ -20,7 +20,7 @@
  #pragma warning (pop)
 #endif
 
-namespace aidj::control
+namespace spritz::control
 {
 Color between (Color a, Color b, double amount)
 {

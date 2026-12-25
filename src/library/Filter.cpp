@@ -7,7 +7,7 @@
 #include <cmath>
 #include <cstring>
 
-namespace aidj::library
+namespace spritz::library
 {
 namespace
 {

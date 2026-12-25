@@ -4,7 +4,7 @@
 #include <new>
 #include <vector>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Allocates memory aligned for SIMD. */
 template <typename T>

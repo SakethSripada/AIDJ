@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 Result<KeyModel> KeyModel::load (const std::string& folder)
 {

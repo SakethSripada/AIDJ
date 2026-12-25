@@ -6,7 +6,7 @@
 #include <array>
 
 /** The parameters with which note effects are told a key: the song's, or one of their own. */
-namespace aidj::dsp::keysetting
+namespace spritz::dsp::keysetting
 {
 inline constexpr std::string_view rootNames[] { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
 inline constexpr std::size_t numScales = 19;

@@ -4,7 +4,7 @@
 #include "ui/setup/Form.h"
 #include "ui/setup/Page.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** The sound card, and which of its outputs carries what. */
 class AudioPage final : public SetupPage

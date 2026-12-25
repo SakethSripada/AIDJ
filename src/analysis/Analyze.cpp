@@ -5,7 +5,7 @@
 #include "analysis/parts/Parts.h"
 #include <optional>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 namespace
 {

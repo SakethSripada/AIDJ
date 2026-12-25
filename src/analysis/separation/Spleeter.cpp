@@ -6,7 +6,7 @@
 #include <numeric>
 #include <optional>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 namespace
 {

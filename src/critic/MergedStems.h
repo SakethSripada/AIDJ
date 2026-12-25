@@ -2,7 +2,7 @@
 
 #include "media/PcmAsset.h"
 
-namespace aidj::critic
+namespace spritz::critic
 {
 /** A separated track played as one. Stretching four stems takes four times as long as stretching their sum,
     and as long as nothing moves a single stem both sound the same. */

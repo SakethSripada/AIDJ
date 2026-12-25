@@ -4,7 +4,7 @@
 #include <string>
 #include <thread>
 
-namespace aidj::library
+namespace spritz::library
 {
 /** Copies of the library in a folder "Backups" next to it, one for each of the last days on which it was
     changed. They are made when it is opened, in the background. */

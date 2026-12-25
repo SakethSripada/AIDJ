@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace aidj
+namespace spritz
 {
 /** A track in memory as 16-bit samples and one common gain, which is a quarter of the size of what
     a decoder gives and leaves noise at -101 dB. The gain keeps separated stems that overshoot full

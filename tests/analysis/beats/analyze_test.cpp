@@ -2,8 +2,8 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
-using namespace aidj;
-using namespace aidj::analysis;
+using namespace spritz;
+using namespace spritz::analysis;
 using Catch::Approx;
 
 TEST_CASE ("An analysis fills in everything a mix needs, without any model", "[analyze]")

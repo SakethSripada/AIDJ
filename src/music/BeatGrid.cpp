@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace aidj
+namespace spritz
 {
 namespace
 {

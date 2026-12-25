@@ -3,7 +3,7 @@
 #include "ui/Source.h"
 #include "ui/controls/ParamLink.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Three slots for effects. Each shows one of the eight that a deck has, so what the plan uses comes into view by
     itself. The name chooses, the bar is how much is heard. */

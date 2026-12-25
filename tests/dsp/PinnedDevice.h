@@ -2,7 +2,7 @@
 
 #include "DeviceTests.h"
 
-namespace aidj::dsp::test
+namespace spritz::dsp::test
 {
 /** A factory for a device that keeps some parameters at fixed values and ignores attempts to
     change them, so that the common checks can run with settings other than the defaults. */

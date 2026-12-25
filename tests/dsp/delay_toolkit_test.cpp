@@ -7,7 +7,7 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
-using namespace aidj::dsp;
+using namespace spritz::dsp;
 using Catch::Approx;
 
 TEST_CASE ("note lengths convert to beats", "[dsp]")

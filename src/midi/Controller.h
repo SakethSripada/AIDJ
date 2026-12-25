@@ -12,7 +12,7 @@
 /** One device that is plugged in, with its mapping: turns its messages into what the desk does, and the state of the
     desk into its lamps. Knows no ports and no clock, so that tests can play it message by message. One thread at a
     time; Controllers sees to that. */
-namespace aidj::midi
+namespace spritz::midi
 {
 class Controller
 {

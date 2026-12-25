@@ -3,7 +3,7 @@
 #include <cmath>
 
 /** What a deck does by itself: following the plan and making sound. See DeckHands.cpp for the rest. */
-namespace aidj::engine
+namespace spritz::engine
 {
 Deck::Deck (int i, DeckTools& t, const Replacements& r, EventQueue& e) : index (i), tools (t), replacements (r), events (e)
 {

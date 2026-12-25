@@ -2,7 +2,7 @@
 
 #include "booth/EngineLink.h"
 
-namespace aidj::booth
+namespace spritz::booth
 {
 /** What a deck of the engine does, with everything that it has been told but may not have got to yet. */
 struct DeckNow

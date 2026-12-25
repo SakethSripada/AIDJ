@@ -5,7 +5,7 @@
 #include <memory>
 #include <vector>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 namespace
 {

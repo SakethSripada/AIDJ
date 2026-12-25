@@ -1,7 +1,7 @@
 #include "MatrixConvolver.h"
 #include <algorithm>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 namespace
 {

@@ -2,7 +2,7 @@
 
 #include "dsp/analysis/OnsetDetector.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** The beats of a whole song or a loop. */
 struct BeatAnalysis

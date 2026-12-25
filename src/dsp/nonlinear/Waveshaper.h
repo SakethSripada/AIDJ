@@ -3,7 +3,7 @@
 #include "dsp/nonlinear/AntialiasedCurve.h"
 #include "dsp/resample/Oversampler.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Applies a saturation curve to a stereo signal without audible aliasing: an AntialiasedCurve
     between an oversampler's two halves. */

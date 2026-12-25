@@ -5,7 +5,7 @@
 #include "dsp/nonlinear/SoftSaturator.h"
 #include "dsp/resample/HalfbandRoundTrip.h"
 
-namespace aidj::dsp::filter
+namespace spritz::dsp::filter
 {
 /** Saturation in front of the oversampled models. It takes audio at twice the device's rate
     and works at four times, because a filter that removes a tone's harmonics would leave

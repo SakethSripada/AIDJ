@@ -9,7 +9,7 @@
 // The formats are described in https://github.com/Holzhaus/serato-tags and, for the order in which the two tags
 // with markers count, in Mixxx.
 
-namespace aidj::library
+namespace spritz::library
 {
 namespace
 {

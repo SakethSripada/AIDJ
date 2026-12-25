@@ -2,7 +2,7 @@
 
 #include "dsp/core/Math.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** The modified Bessel function of the first kind, order zero. */
 inline double besselI0 (double x)

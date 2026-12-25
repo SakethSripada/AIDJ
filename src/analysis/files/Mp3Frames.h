@@ -4,7 +4,7 @@
 #include <optional>
 #include <span>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** What the four bytes at the start of an MPEG audio frame say. */
 struct Mp3Header

@@ -3,7 +3,7 @@
 #include <span>
 #include <vector>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** Which beats start a bar: those whose number leaves `first` when divided by beatsPerBar. */
 struct Bars

@@ -1,7 +1,7 @@
 #include "engine/mixer/Outputs.h"
 #include <utility>
 
-namespace aidj::engine::mix
+namespace spritz::engine::mix
 {
 namespace
 {

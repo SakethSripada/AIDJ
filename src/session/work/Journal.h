@@ -4,7 +4,7 @@
 #include "session/work/Workers.h"
 #include <fstream>
 
-namespace aidj::session
+namespace spritz::session
 {
 /** Writes down what a set needs to go on after the program was killed, line by line into a file beside the library.
     Writing happens on a thread of its own, so a slow disk holds up nobody. */

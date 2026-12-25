@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes the ONNX file that AIDJ finds beats with from Beat This! by Foscarin, Schlüter and Widmer (MIT, code
+"""Makes the ONNX file that Spritz DJ finds beats with from Beat This! by Foscarin, Schlüter and Widmer (MIT, code
 and weights): the small model with the seed 1.
 
     git clone https://github.com/CPJKU/beat_this

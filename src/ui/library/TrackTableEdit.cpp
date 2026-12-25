@@ -5,7 +5,7 @@
 #include <unordered_map>
 
 // Menus, names, the order of a crate, and what a list remembers.
-namespace aidj::ui
+namespace spritz::ui
 {
 void TrackTable::openHeaderMenu()
 {

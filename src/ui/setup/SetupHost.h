@@ -6,16 +6,16 @@
 #include <string>
 #include <vector>
 
-namespace aidj::ui
+namespace spritz::ui
 {
-/** A program with an AI in it that can be told to start aidj-mcp. */
+/** A program with an AI in it that can be told to start spritz-dj-mcp. */
 struct ClientInfo
 {
     enum class State
     {
         absent,                                 // isn't on this computer, as far as can be seen
         ready,                                  // could be connected
-        connected,                              // is set up to start this copy of AIDJ's bridge
+        connected,                              // is set up to start this copy of Spritz DJ's bridge
         outdated                                // is set up for a copy in another place
     };
 

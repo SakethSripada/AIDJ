@@ -6,7 +6,7 @@
 #include <span>
 #include <vector>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Splits a stereo signal into two to six bands with 24 dB/oct slopes.
 

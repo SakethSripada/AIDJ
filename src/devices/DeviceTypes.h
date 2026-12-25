@@ -6,7 +6,7 @@
 #include <memory>
 #include <optional>
 
-namespace aidj::devices
+namespace spritz::devices
 {
 /** The drivers of the system and the cards that each knows. juce::AudioDeviceManager isn't used, because it goes
     over to the default card when one is unplugged: in a club that is the laptop's own speaker. */

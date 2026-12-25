@@ -3,7 +3,7 @@
 #include "dsp/Processor.h"
 #include <array>
 
-namespace aidj::dsp::filter
+namespace spritz::dsp::filter
 {
 /** The parameters are stored as positions in these lists, so only ever add to the end. */
 enum class Model { stateVariable, ladder, comb, formant };

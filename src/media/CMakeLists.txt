@@ -1,1 +1,1 @@
-aidj_module(aidj_media LINK aidj_music)
+spritz_module(spritz_media LINK spritz_music)

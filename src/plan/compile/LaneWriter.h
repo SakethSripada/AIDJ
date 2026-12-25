@@ -4,7 +4,7 @@
 #include "plan/compile/Voice.h"
 #include <map>
 
-namespace aidj::plan
+namespace spritz::plan
 {
 /** What a parameter of a voice does over its time, made of what the item, its mixes and the defaults say. */
 class ParamCourse

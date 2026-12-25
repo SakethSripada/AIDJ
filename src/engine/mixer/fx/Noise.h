@@ -3,7 +3,7 @@
 #include "dsp/filter/StereoSection.h"
 #include "engine/mixer/fx/Insert.h"
 
-namespace aidj::engine::mix
+namespace spritz::engine::mix
 {
 /** Noise through a band that opens as the amount rises, for risers and sweeps. Each frame of the set has
     its own noise, so that a render is the same wherever it begins. */

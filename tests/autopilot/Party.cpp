@@ -5,7 +5,7 @@
 #include <chrono>
 #include <fstream>
 
-namespace aidj::autopilot::test
+namespace spritz::autopilot::test
 {
 Track invent (const Sketch& s)
 {
@@ -48,7 +48,7 @@ Party::Party (const std::vector<Track>& tracks, Autopilot::Suggester suggester)
 {
     static std::atomic<int> number { 0 };
     const auto unique = std::to_string (std::chrono::steady_clock::now().time_since_epoch().count()) + "-" + std::to_string (++number);
-    folder = std::filesystem::temp_directory_path() / ("aidj-autopilot-" + unique);
+    folder = std::filesystem::temp_directory_path() / ("spritz-autopilot-" + unique);
     std::filesystem::create_directories (folder);
 
     auto opened = library::Library::open ((folder / "library.db").string());
@@ -138,14 +138,14 @@ std::vector<Track> collection (int count, std::uint32_t seed, double slowest, do
 
     for (int i = 0; i < count; ++i)
     {
-        const auto word = [&] { return words[(std::size_t) aidj::test::between (random, 0, 9)]; };
-        Sketch s { "Artist " + std::to_string (aidj::test::between (random, 0, count / 4)), word() + " " + word() + " " + std::to_string (i) };
-        s.bpm = std::round (aidj::test::between (random, (float) slowest, (float) fastest));
-        s.key = Key { aidj::test::between (random, 0, 11), aidj::test::between (random, 0, 3) > 0 }.name();
-        s.energy = aidj::test::between (random, 3.0f, 9.5f);
-        s.bars = 96 + 8 * aidj::test::between (random, 0, 14);
+        const auto word = [&] { return words[(std::size_t) spritz::test::between (random, 0, 9)]; };
+        Sketch s { "Artist " + std::to_string (spritz::test::between (random, 0, count / 4)), word() + " " + word() + " " + std::to_string (i) };
+        s.bpm = std::round (spritz::test::between (random, (float) slowest, (float) fastest));
+        s.key = Key { spritz::test::between (random, 0, 11), spritz::test::between (random, 0, 3) > 0 }.name();
+        s.energy = spritz::test::between (random, 3.0f, 9.5f);
+        s.bars = 96 + 8 * spritz::test::between (random, 0, 14);
         for (int bar = 32; bar < s.bars - 24; bar += 16)
-            if (aidj::test::between (random, 0, 2) == 0) s.vocals.push_back ({ bar * 4.0, bar * 4.0 + 28 });
+            if (spritz::test::between (random, 0, 2) == 0) s.vocals.push_back ({ bar * 4.0, bar * 4.0 + 28 });
         tracks.push_back (invent (s));
     }
 

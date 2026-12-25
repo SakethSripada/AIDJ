@@ -5,7 +5,7 @@
 #include "dsp/control/Smoother.h"
 #include <atomic>
 
-namespace aidj::dsp::eq
+namespace spritz::dsp::eq
 {
 /** One band: smooths its settings, crossfades when its shape changes, and runs its
     dynamics and solo. Works in ticks; every call covers at most the rest of one. */

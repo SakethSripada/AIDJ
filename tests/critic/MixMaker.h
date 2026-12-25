@@ -5,7 +5,7 @@
 #include "plan/Styles.h"
 #include <stdexcept>
 
-namespace aidj::critic::test
+namespace spritz::critic::test
 {
 /** Two tracks and the way from one to the other. Bars are written as they are kept, from 0. */
 struct MixSketch

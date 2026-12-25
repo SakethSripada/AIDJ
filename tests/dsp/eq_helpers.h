@@ -3,7 +3,7 @@
 #include "dsp/devices/eq/EqDevice.h"
 #include <algorithm>
 
-namespace aidj::dsp::eq
+namespace spritz::dsp::eq
 {
 inline void setBand (Processor& device, int band, const BandSettings& s)
 {

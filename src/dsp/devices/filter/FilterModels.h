@@ -9,7 +9,7 @@
 /** The four kinds of filter. All but the first expect a DriveStage in front. Each works in ticks: beginTick() reads the parameters, then
     process() is called once for every sample with the cutoff for that sample. Once beginTick()
     has returned false it need not be called again until a parameter changes. */
-namespace aidj::dsp::filter
+namespace spritz::dsp::filter
 {
 /** Two trapezoidal state-variable sections. Linear until driven, or until a strong
     resonance builds up well past full scale. */

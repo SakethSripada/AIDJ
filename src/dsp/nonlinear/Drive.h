@@ -4,7 +4,7 @@
 #include "dsp/core/Math.h"
 #include <utility>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Distortion with first-order antiderivative antialiasing.
 

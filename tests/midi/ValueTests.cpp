@@ -7,8 +7,8 @@
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include <cmath>
 
-using namespace aidj;
-using namespace aidj::midi;
+using namespace spritz;
+using namespace spritz::midi;
 using Catch::Matchers::WithinAbs;
 
 TEST_CASE ("Messages are told apart by what sent them")

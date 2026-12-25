@@ -11,7 +11,7 @@
 #include <utf8proc.h>
 #include <vector>
 
-namespace aidj::library
+namespace spritz::library
 {
 namespace
 {

@@ -5,8 +5,8 @@
 #include <catch2/generators/catch_generators.hpp>
 #include <optional>
 
-using namespace aidj;
-using namespace aidj::analysis;
+using namespace spritz;
+using namespace spritz::analysis;
 using Catch::Approx;
 
 namespace

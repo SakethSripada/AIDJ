@@ -1,6 +1,6 @@
 #include "TextTabs.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 TextTabs::TextTabs (juce::StringArray n, juce::String what) : names (std::move (n)), kind (std::move (what))   { setTitle (kind); }
 

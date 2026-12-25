@@ -7,7 +7,7 @@
 #include <numbers>
 #include <stdexcept>
 
-namespace aidj::session::test
+namespace spritz::session::test
 {
 namespace
 {
@@ -39,7 +39,7 @@ Folder::Folder()
 {
     static std::atomic<int> number { 0 };
     const auto unique = std::to_string (std::chrono::steady_clock::now().time_since_epoch().count()) + "-" + std::to_string (++number);
-    path = std::filesystem::temp_directory_path() / ("aidj-session-" + unique);
+    path = std::filesystem::temp_directory_path() / ("spritz-session-" + unique);
     std::filesystem::create_directories (path);
 }
 

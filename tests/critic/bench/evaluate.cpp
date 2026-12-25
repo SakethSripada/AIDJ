@@ -13,8 +13,8 @@
     with a crossfade from the last 16 bars into the first 16. Writes the sound for tools that know nothing of the critic. */
 namespace
 {
-using namespace aidj;
-using namespace aidj::critic;
+using namespace spritz;
+using namespace spritz::critic;
 
 struct Version { std::string name; plan::SetPlan plan; };
 

@@ -1,7 +1,7 @@
 #include "booth/EngineLink.h"
 #include <algorithm>
 
-namespace aidj::booth
+namespace spritz::booth
 {
 bool EngineLink::send (engine::Command::What what)
 {

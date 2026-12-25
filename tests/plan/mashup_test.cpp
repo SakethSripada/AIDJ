@@ -7,7 +7,7 @@
 #include <numbers>
 
 /** Many things at once: layers, loops, skips and other ways of counting beats, through the engine. */
-namespace aidj::plan::test
+namespace spritz::plan::test
 {
 using Catch::Approx;
 

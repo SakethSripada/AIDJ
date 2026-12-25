@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <bit>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 namespace
 {

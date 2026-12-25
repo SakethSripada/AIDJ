@@ -55,7 +55,7 @@ void operator delete[] (void* p, std::align_val_t) noexcept                 { re
 void operator delete (void* p, std::size_t, std::align_val_t) noexcept      { release (p); }
 void operator delete[] (void* p, std::size_t, std::align_val_t) noexcept    { release (p); }
 
-int aidj::test::allocationsIn (const std::function<void()>& work)
+int spritz::test::allocationsIn (const std::function<void()>& work)
 {
     allocationCount = 0;
     countAllocations = true;

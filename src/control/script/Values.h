@@ -7,7 +7,7 @@
 #include <string_view>
 
 /** Values that agents write, read with errors that say what would have been right. */
-namespace aidj::control
+namespace spritz::control
 {
 /** "17.3" to 16.5, for a bar of a track that has so many; 0 bars if that isn't known. */
 Result<double> readBar (std::string_view text, double barsOfTrack = 0);

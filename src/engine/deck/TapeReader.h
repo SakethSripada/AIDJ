@@ -5,7 +5,7 @@
 #include <array>
 #include <vector>
 
-namespace aidj::engine
+namespace spritz::engine
 {
 inline constexpr int maxChannels = numStems * 2;
 

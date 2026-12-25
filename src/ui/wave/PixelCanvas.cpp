@@ -1,7 +1,7 @@
 #include "PixelCanvas.h"
 #include <cstring>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 void WaveColors::fill (int first, int count, const Set& c)
 {

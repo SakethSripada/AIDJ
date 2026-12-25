@@ -8,7 +8,7 @@
  #include <windows.h>
 #endif
 
-namespace aidj::ui::motion
+namespace spritz::ui::motion
 {
 bool isReducedBySystem()
 {

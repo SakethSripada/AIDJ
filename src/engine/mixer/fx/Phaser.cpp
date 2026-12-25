@@ -1,6 +1,6 @@
 #include "engine/mixer/fx/Phaser.h"
 
-namespace aidj::engine::mix
+namespace spritz::engine::mix
 {
 namespace mod = dsp::modulation;
 

@@ -1,6 +1,6 @@
 #include "Shortcuts.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 const std::vector<Shortcut>& allShortcuts()
 {

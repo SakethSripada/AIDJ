@@ -1,5 +1,5 @@
-aidj_module(aidj_devices JUCE LINK aidj_dsp aidj_engine)
+spritz_module(spritz_devices JUCE LINK spritz_dsp spritz_engine)
 
 if(APPLE)
-    target_link_libraries(aidj_devices PRIVATE "-framework IOKit" "-framework CoreFoundation")
+    target_link_libraries(spritz_devices PRIVATE "-framework IOKit" "-framework CoreFoundation")
 endif()

@@ -5,7 +5,7 @@
 #include <chrono>
 #include <set>
 
-namespace aidj::critic::test
+namespace spritz::critic::test
 {
 namespace
 {

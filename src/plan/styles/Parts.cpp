@@ -4,7 +4,7 @@
 
 /** Styles that move single parts of the tracks. Without stems the bands stand in for them: lows for drums
     and bass, mids for melody and voice, highs for the hats. */
-namespace aidj::plan::writing
+namespace spritz::plan::writing
 {
 void drumsOnly (Mix& mix, const Track& from, const Track& to, const SetPlan& plan)
 {

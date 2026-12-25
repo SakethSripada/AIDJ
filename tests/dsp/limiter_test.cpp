@@ -7,8 +7,8 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 
-using namespace aidj::dsp;
-using namespace aidj::dsp::test;
+using namespace spritz::dsp;
+using namespace spritz::dsp::test;
 using Catch::Approx;
 
 namespace
@@ -127,7 +127,7 @@ TEST_CASE ("limiter: true peaks stay under the ceiling", "[limiter]")
 TEST_CASE ("limiter: sample peaks never pass the ceiling whatever the input", "[limiter]")
 {
     std::mt19937 random (3);
-    const auto pick = [&] (float low, float high) { return aidj::test::between (random, low, high); };
+    const auto pick = [&] (float low, float high) { return spritz::test::between (random, low, high); };
     auto device = prepared (create);
     double worst = -200;
 

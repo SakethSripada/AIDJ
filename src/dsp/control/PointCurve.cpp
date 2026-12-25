@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 namespace
 {

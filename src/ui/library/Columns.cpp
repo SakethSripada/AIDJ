@@ -2,7 +2,7 @@
 #include "ui/support/Format.h"
 #include <algorithm>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 using library::SortBy;
 

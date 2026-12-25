@@ -4,7 +4,7 @@
 #include <array>
 #include <vector>
 
-namespace aidj::session
+namespace spritz::session
 {
 /** Stereo sound from one fixed sample rate to another. Put frames in, take converted ones out. With equal
     rates it hands on exactly what it got. */

@@ -9,7 +9,7 @@
 #include "ui/support/Motion.h"
 #include <set>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** The list of tracks. It draws the rows that are in view and keeps nothing for the others, so a library of a
     hundred thousand is as quick as one of ten. */

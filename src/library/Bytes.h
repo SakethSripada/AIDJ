@@ -8,7 +8,7 @@
 #include <vector>
 
 /** Numbers and text in the bytes of a database field, the same on every machine. */
-namespace aidj::library
+namespace spritz::library
 {
 class ByteWriter
 {

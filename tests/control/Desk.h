@@ -6,7 +6,7 @@
 #include <functional>
 #include <future>
 
-namespace aidj::control::test
+namespace spritz::control::test
 {
 /** Calls the tools as the MCP server does, and waits for the replies. */
 class Desk

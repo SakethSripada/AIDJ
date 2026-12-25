@@ -2,7 +2,7 @@
 
 #include "booth/Deck.h"
 
-namespace aidj::booth
+namespace spritz::booth
 {
 /** Which deck is shown as the one that the tempo comes from. Only a label: the tempo belongs to the set, and
     doesn't change when the label moves. */

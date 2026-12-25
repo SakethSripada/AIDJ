@@ -8,7 +8,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 namespace
 {

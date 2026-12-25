@@ -11,7 +11,7 @@
         Speed speedFor (double framesPerSample)         how to read at a speed
         StereoFrame read (double position, Speed)
         double limitStart (...), longestGrain (...), samplesLeft (...)      see LiveRecording */
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** The last seconds of what was played into it. Positions count every frame ever written. */
 class LiveRecording

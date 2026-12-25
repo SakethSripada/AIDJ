@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <mutex>
 
-namespace aidj::engine
+namespace spritz::engine
 {
 namespace
 {

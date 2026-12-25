@@ -2,7 +2,7 @@
 #include "ui/deck/CueMenu.h"
 #include "ui/support/Format.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 using Action = booth::Button;
 

@@ -3,9 +3,9 @@
 #include <catch2/catch_test_macros.hpp>
 #include <algorithm>
 
-using namespace aidj;
-using namespace aidj::engine;
-using namespace aidj::engine::test;
+using namespace spritz;
+using namespace spritz::engine;
+using namespace spritz::engine::test;
 using Catch::Approx;
 
 namespace

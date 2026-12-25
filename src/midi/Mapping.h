@@ -12,7 +12,7 @@
 
 /** What the controls of one kind of controller do. Written as JSON, see docs/controllers.md; read once, and then
     this is all that a Controller looks at. */
-namespace aidj::midi
+namespace spritz::midi
 {
 /** Which deck a control is for. */
 struct Place

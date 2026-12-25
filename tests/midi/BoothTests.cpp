@@ -7,8 +7,8 @@
 #include <cmath>
 #include <map>
 
-using namespace aidj;
-using namespace aidj::midi;
+using namespace spritz;
+using namespace spritz::midi;
 using booth::test::BoothStage;
 using Catch::Matchers::WithinAbs;
 

@@ -3,7 +3,7 @@
 #include "dsp/devices/timegate/SongHistory.h"
 #include <array>
 
-namespace aidj::dsp::timegate
+namespace spritz::dsp::timegate
 {
 /** Reads the history at a position that is handed in for every sample. When the position
     jumps, the old one plays on for a moment while it is faded out. */

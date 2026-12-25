@@ -4,7 +4,7 @@
 #include <chrono>
 #include <filesystem>
 
-namespace aidj::session
+namespace spritz::session
 {
 namespace
 {

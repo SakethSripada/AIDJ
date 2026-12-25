@@ -8,7 +8,7 @@
 
 /** Listens to a plan before the audience does. It renders a stretch with the engine that will play it and
     measures what can go wrong, deck by deck. A clean report means that nothing is broken, not that it is good. */
-namespace aidj::critic
+namespace spritz::critic
 {
 struct Finding
 {

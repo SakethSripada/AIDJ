@@ -4,7 +4,7 @@
 #include "control/script/Foreign.h"
 
 /** How times, places and events are written for agents. */
-namespace aidj::control
+namespace spritz::control
 {
 std::string clockText (std::int64_t unixMilliseconds);      // "23:41:07", in the time of this computer
 std::string durationText (double seconds);                  // "0:50", "1:02:05"

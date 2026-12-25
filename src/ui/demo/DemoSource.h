@@ -5,7 +5,7 @@
 #include <map>
 #include <set>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** A set that plays without a sound: made-up tracks, a plan, and an engine that only counts. The decks obey
     the buttons well enough to try the window out, and every call is noted for the tests. */

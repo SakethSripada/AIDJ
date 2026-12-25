@@ -2,7 +2,7 @@
 
 #include "dsp/resample/Halfband.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Runs a stereo process at a multiple of the sample rate, so that harmonics it creates
     above the original Nyquist frequency are filtered out instead of folding back as aliases.

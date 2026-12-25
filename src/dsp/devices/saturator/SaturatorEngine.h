@@ -7,7 +7,7 @@
 #include "dsp/filter/Shelf.h"
 #include "dsp/nonlinear/Waveshaper.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** The saturator's signal path in one configuration:
 

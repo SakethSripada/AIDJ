@@ -8,7 +8,7 @@
  #define DAW_DOUBLE2_NEON 1
 #endif
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Two doubles processed together, normally the left and right channel. */
 struct Double2

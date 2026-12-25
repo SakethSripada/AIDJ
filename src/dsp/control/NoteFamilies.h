@@ -3,7 +3,7 @@
 #include "dsp/control/NoteScheduler.h"
 #include <algorithm>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** The notes that a note effect plays for each key that is down, so that they end, slide and bend
     with it. For effects that answer every note with some of their own. */

@@ -4,12 +4,12 @@
 #include "platform/MessageThread.h"
 #include <iostream>
 
-/** aidj_ui_bench     what a frame costs while decks play, and what its parts cost. It fails if a usual frame at
+/** spritz_ui_bench     what a frame costs while decks play, and what its parts cost. It fails if a usual frame at
                       1440x900 in double density takes longer than 4 ms.
 
     JUCE's software renderer paints into an image, as it does on Linux. Copying that image to a screen is
     extra and isn't measured here. */
-namespace aidj::test
+namespace spritz::test
 {
 namespace
 {
@@ -70,8 +70,8 @@ double measure (juce::Rectangle<int> size, float scale, bool four)
 
 int main()
 {
-    const aidj::MessageThread messageThread;
-    using aidj::test::measure;
+    const spritz::MessageThread messageThread;
+    using spritz::test::measure;
     measure ({ 1440, 900 }, 1.0f, false);
     const double two = measure ({ 1440, 900 }, 2.0f, false), four = measure ({ 1440, 900 }, 2.0f, true);
     measure ({ 1920, 1080 }, 2.0f, true);

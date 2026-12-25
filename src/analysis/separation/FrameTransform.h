@@ -6,7 +6,7 @@
 #include <span>
 #include <vector>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** The Fourier transform that both separators were trained on: 4096 samples under a Hann window, every
     1024 samples, at 44.1 kHz. Adding up the inverse of all frames gives back the sound. */

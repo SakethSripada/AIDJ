@@ -2,7 +2,7 @@
 #include "dsp/core/Math.h"
 #include <cmath>
 
-namespace aidj::engine::mix
+namespace spritz::engine::mix
 {
 Crush::Crush (double sampleRate)
 {

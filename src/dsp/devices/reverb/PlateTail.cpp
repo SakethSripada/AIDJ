@@ -1,7 +1,7 @@
 #include "dsp/devices/reverb/PlateTail.h"
 #include "dsp/devices/reverb/ReverbSpaces.h"
 
-namespace aidj::dsp::reverb
+namespace spritz::dsp::reverb
 {
 namespace
 {

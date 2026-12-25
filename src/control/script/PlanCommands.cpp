@@ -9,7 +9,7 @@
 #include <cmath>
 
 /** What each command of a script does to the plan. */
-namespace aidj::control
+namespace spritz::control
 {
 using namespace plan;
 

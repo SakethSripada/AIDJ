@@ -4,7 +4,7 @@
 #include "dsp/dynamics/LevelDetector.h"
 #include "dsp/dynamics/SlidingMax.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Turns a stereo signal's level into the gain change that a compressor, expander or gate calls
     for. It works in decibels and has two independent halves: what happens above one threshold

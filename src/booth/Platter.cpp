@@ -3,7 +3,7 @@
 #include <cmath>
 
 /** A hand on the platter, and playing backward. */
-namespace aidj::booth
+namespace spritz::booth
 {
 void Deck::scratch (float rate, Hand hand)
 {

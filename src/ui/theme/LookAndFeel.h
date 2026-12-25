@@ -2,7 +2,7 @@
 
 #include "ui/theme/Theme.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Dresses the parts that JUCE draws: menus, the menu bar, tooltips, text fields, scrollbars
     and dialogs. The application's own controls draw themselves. */

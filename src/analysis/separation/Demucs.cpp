@@ -3,7 +3,7 @@
 #include "analysis/separation/Separator.h"
 #include <algorithm>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 namespace
 {

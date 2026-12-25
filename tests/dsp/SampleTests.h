@@ -6,7 +6,7 @@
 #include <complex>
 
 /** Helpers for testing devices that play samples or make tones. */
-namespace aidj::dsp::test
+namespace spritz::dsp::test
 {
 template <typename Function>
 std::shared_ptr<const SampleBuffer> makeSample (double sampleRate, std::size_t numFrames, Function&& valueAt)

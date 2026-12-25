@@ -5,7 +5,7 @@
 #include <cmath>
 
 /** The buttons of the mixer: mutes, solos, kills, headphones and the key. */
-namespace aidj::booth
+namespace spritz::booth
 {
 using engine::DeckParam;
 using engine::ParamId;

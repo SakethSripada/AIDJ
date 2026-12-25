@@ -4,7 +4,7 @@
 #include <cmath>
 #include <random>
 
-namespace aidj::plan::test
+namespace spritz::plan::test
 {
 using Catch::Approx;
 using Shape = Curve::Shape;

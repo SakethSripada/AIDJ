@@ -2,7 +2,7 @@
 
 #include "engine/deck/Strand.h"
 
-namespace aidj::engine
+namespace spritz::engine
 {
 /** Sounds that became available after a plan was made, such as the stems of a track. A plan holds what
     there was when it was compiled, so this has the last word until plans know the new one. */

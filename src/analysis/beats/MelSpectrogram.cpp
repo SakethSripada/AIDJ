@@ -5,7 +5,7 @@
 #include <array>
 #include <cstdint>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 namespace
 {

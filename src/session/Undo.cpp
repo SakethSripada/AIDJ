@@ -2,7 +2,7 @@
 #include "session/plan/Merge.h"
 #include <algorithm>
 
-namespace aidj::session
+namespace spritz::session
 {
 namespace
 {

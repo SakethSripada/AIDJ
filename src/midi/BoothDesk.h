@@ -6,7 +6,7 @@
 
 /** The booth as controllers play it. What goes beyond the booth, such as moving through the library, is the
     window's, and is called from the thread of the port. */
-namespace aidj::midi
+namespace spritz::midi
 {
 class BoothDesk : public Desk
 {

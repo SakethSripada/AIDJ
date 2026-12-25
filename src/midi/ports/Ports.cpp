@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <chrono>
 
-namespace aidj::midi
+namespace spritz::midi
 {
 namespace
 {

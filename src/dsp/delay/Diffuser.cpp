@@ -1,6 +1,6 @@
 #include "dsp/delay/Diffuser.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 namespace
 {

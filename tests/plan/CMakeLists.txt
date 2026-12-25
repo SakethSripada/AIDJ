@@ -1,1 +1,1 @@
-aidj_tests(aidj_plan_tests LINK aidj_plan)
+spritz_tests(spritz_plan_tests LINK spritz_plan)

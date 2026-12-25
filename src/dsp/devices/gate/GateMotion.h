@@ -3,7 +3,7 @@
 #include "dsp/core/FastMath.h"
 #include "dsp/core/Math.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** The gain of a gate that is told when to open and shut. Opening follows half a cosine over
     exactly the attack time, so that a short attack can be over before the hit that caused it.

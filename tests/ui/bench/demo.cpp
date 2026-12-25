@@ -4,13 +4,13 @@
 #include "ui/theme/LookAndFeel.h"
 #include <iostream>
 
-/** aidj_ui_demo [scene] [width] [height]     the window on a made-up set, to try with a real mouse and keyboard.
+/** spritz_ui_demo [scene] [width] [height]     the window on a made-up set, to try with a real mouse and keyboard.
     A scene is a number, in the order of DemoSource::Scene. What the booth was asked to do goes to the output. */
 int main (int argc, char* argv[])
 {
-    using namespace aidj::ui;
-    const aidj::MessageThread messageThread;
-    aidj::ui::LookAndFeel look;
+    using namespace spritz::ui;
+    const spritz::MessageThread messageThread;
+    spritz::ui::LookAndFeel look;
     juce::LookAndFeel::setDefaultLookAndFeel (&look);
     {
         const auto number = [&] (int i, int usual) { return argc > i ? juce::String (argv[i]).getIntValue() : usual; };
@@ -18,7 +18,7 @@ int main (int argc, char* argv[])
 
         struct Window final : juce::DocumentWindow, juce::Timer
         {
-            Window (DemoSource& s, int width, int height) : DocumentWindow ("AIDJ demo", color::ground, allButtons), source (s)
+            Window (DemoSource& s, int width, int height) : DocumentWindow ("Spritz DJ demo", color::ground, allButtons), source (s)
             {
                 setUsingNativeTitleBar (true);
                 auto* view = new MainView (s, {});

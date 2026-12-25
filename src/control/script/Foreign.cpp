@@ -2,7 +2,7 @@
 #include "base/Text.h"
 #include <algorithm>
 
-namespace aidj::control
+namespace spritz::control
 {
 namespace
 {

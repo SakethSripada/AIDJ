@@ -2,7 +2,7 @@
 
 #include "dsp/control/Smoother.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** The mix and output level of an effect with no latency. */
 class DryWet

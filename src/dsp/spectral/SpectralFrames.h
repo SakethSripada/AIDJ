@@ -5,7 +5,7 @@
 #include <array>
 #include <memory>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Cuts stereo audio into overlapping frames, lets a function change the spectrum of each, and
     puts them together again. Frames are faded in and out with a Hann window both before and

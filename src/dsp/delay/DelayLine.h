@@ -5,7 +5,7 @@
 #include <cstddef>
 #include <vector>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** A single-channel delay with whole-sample and interpolated reads. */
 class DelayLine

@@ -3,7 +3,7 @@
 #include <span>
 #include <vector>
 
-namespace aidj::analysis
+namespace spritz::analysis
 {
 /** A beat that was heard: its number, when, and how much to believe it. */
 struct HeardBeat { double number = 0, seconds = 0, weight = 1; };

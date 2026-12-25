@@ -5,7 +5,7 @@
 #include <juce_core/juce_core.h>
 #include <optional>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** Something that the plan will do to a deck, as it is drawn on the wave and listed under Next. */
 struct PlannedMove

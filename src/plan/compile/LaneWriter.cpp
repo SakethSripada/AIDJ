@@ -5,7 +5,7 @@
 #include <cmath>
 #include <utility>
 
-namespace aidj::plan
+namespace spritz::plan
 {
 namespace
 {

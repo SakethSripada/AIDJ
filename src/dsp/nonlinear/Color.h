@@ -8,7 +8,7 @@
 #include "dsp/nonlinear/SoftSaturator.h"
 #include "dsp/nonlinear/Waveshaper.h"
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** The sound of a circuit around another effect, such as a compressor or an equalizer. A tone at
     -18 dBFS keeps its level at any drive, so more drive adds harmonics rather than loudness. Iron

@@ -1,7 +1,7 @@
 #include "Workers.h"
 #include "Machine.h"
 
-namespace aidj::session
+namespace spritz::session
 {
 Workers::Workers (int count, Urgency urgency)
 {

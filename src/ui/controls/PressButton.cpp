@@ -1,6 +1,6 @@
 #include "PressButton.h"
 
-namespace aidj::ui
+namespace spritz::ui
 {
 PressButton::PressButton (juce::String name, juce::String l, TextStyle s) : label (std::move (l)), style (s)
 {

@@ -1,10 +1,10 @@
 cmake_minimum_required(VERSION 3.28)
 
 set(CMAKE_OSX_DEPLOYMENT_TARGET 12.0 CACHE STRING "Minimum macOS version")
-project(AIDJ VERSION 0.1.0 LANGUAGES C CXX)
+project(SpritzDJ VERSION 0.1.0 LANGUAGES C CXX)
 
-option(AIDJ_BUILD_TESTS "Build the test suite" ON)
-option(AIDJ_CORE_ONLY "Build everything that needs no JUCE: engine, analysis, plans and their tests" OFF)
+option(SPRITZ_BUILD_TESTS "Build the test suite" ON)
+option(SPRITZ_CORE_ONLY "Build everything that needs no JUCE: engine, analysis, plans and their tests" OFF)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -21,7 +21,7 @@ include(cmake/Dependencies.cmake)
 include(cmake/Module.cmake)
 add_subdirectory(src)
 
-if(AIDJ_BUILD_TESTS)
+if(SPRITZ_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)
 endif()

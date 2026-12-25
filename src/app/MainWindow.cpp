@@ -6,7 +6,7 @@
 #include "ui/setup/DemoSetup.h"
 #include "ui/support/Motion.h"
 
-namespace aidj::app
+namespace spritz::app
 {
 Shell::Shell (ui::Source& source, ui::MainView::Host host) : view (source, std::move (host))
 {
@@ -56,7 +56,7 @@ void Shell::setAgentCardVisible (bool shouldShow)
 
 //==============================================================================
 MainWindow::MainWindow (Store& s, Program* p)
-    : DocumentWindow ("AIDJ", ui::color::ground, DocumentWindow::allButtons), store (s), program (p)
+    : DocumentWindow ("Spritz DJ", ui::color::ground, DocumentWindow::allButtons), store (s), program (p)
 {
     if (program != nullptr)
     {

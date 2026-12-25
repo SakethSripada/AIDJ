@@ -4,7 +4,7 @@
 #include <array>
 #include <vector>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 struct SincRows
 {

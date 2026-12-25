@@ -4,7 +4,7 @@
 #include <memory>
 #include <utility>
 
-namespace aidj::dsp
+namespace spritz::dsp
 {
 /** Passes immutable objects, such as samples or wavetables, from the message thread to
     the audio thread. The audio thread never waits, allocates or frees.

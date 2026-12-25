@@ -6,7 +6,7 @@
 #include "ui/wave/PixelCanvas.h"
 #include <juce_gui_basics/juce_gui_basics.h>
 
-namespace aidj::ui
+namespace spritz::ui
 {
 /** A half wave of a whole track, drawn once for each size. Also the previews in the library. */
 juce::Image drawWholeTrack (juce::Graphics&, const analysis::Waveform&, int widthInPixels, int heightInPixels, float strength, juce::Colour behind);

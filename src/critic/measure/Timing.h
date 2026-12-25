@@ -2,7 +2,7 @@
 
 #include "critic/measure/Heard.h"
 
-namespace aidj::critic
+namespace spritz::critic
 {
 /** How far the beats of the new track are from those of the old one, by ear: from when sounds begin on both
     decks, not from what the grids say. */

@@ -2,7 +2,7 @@
 #include "app/clients/Clients.h"
 #include <catch2/catch_test_macros.hpp>
 
-using namespace aidj;
+using namespace spritz;
 using State = ui::ClientInfo::State;
 
 namespace
@@ -12,11 +12,11 @@ struct Home
 {
     Home()
     {
-        scratch.file ("AIDJ/aidj-mcp").create();
+        scratch.file ("Spritz DJ/spritz-dj-mcp").create();
         places.home = scratch.path();
         places.settings = scratch.path() / "settings";
         places.programs = { scratch.path() / "bin" };
-        places.bridge = scratch.path() / "AIDJ" / "aidj-mcp";
+        places.bridge = scratch.path() / "Spritz DJ" / "spritz-dj-mcp";
     }
 
     ui::ClientInfo info (const std::string& id) const
@@ -56,21 +56,21 @@ TEST_CASE ("connecting and disconnecting leaves the settings of a program as the
         home.scratch.file (file).replaceWithText (before, false, false, "\n");
         REQUIRE (clients.connect (id));
         CHECK (home.info (id).state == State::connected);
-        CHECK (home.scratch.file (file).loadFileAsString().contains ("aidj-mcp"));
+        CHECK (home.scratch.file (file).loadFileAsString().contains ("spritz-dj-mcp"));
         REQUIRE (clients.disconnect (id));
         CHECK (home.info (id).state == State::ready);
         CHECK (home.scratch.file (file).loadFileAsString() == before);
     }
 }
 
-TEST_CASE ("a program that is connected to another copy of AIDJ is told apart", "[clients]")
+TEST_CASE ("a program that is connected to another copy of Spritz DJ is told apart", "[clients]")
 {
     Home home;
     home.scratch.file (".codex").createDirectory();
     REQUIRE (app::Clients (home.places).connect ("codex"));
 
-    home.scratch.file ("Applications/aidj-mcp").create();
-    home.places.bridge = home.scratch.path() / "Applications" / "aidj-mcp";
+    home.scratch.file ("Applications/spritz-dj-mcp").create();
+    home.places.bridge = home.scratch.path() / "Applications" / "spritz-dj-mcp";
     CHECK (home.info ("codex").state == State::outdated);
     REQUIRE (app::Clients (home.places).connect ("codex"));
     CHECK (home.info ("codex").state == State::connected);
@@ -82,8 +82,8 @@ TEST_CASE ("nothing is connected to a place that won't last", "[clients]")
     home.scratch.file (".codex").createDirectory();
     home.places.bridge = home.scratch.path() / "missing";
     CHECK_FALSE (app::Clients (home.places).connect ("codex"));
-    home.scratch.file ("AppTranslocation/1/aidj-mcp").create();
-    home.places.bridge = home.scratch.path() / "AppTranslocation" / "1" / "aidj-mcp";
+    home.scratch.file ("AppTranslocation/1/spritz-dj-mcp").create();
+    home.places.bridge = home.scratch.path() / "AppTranslocation" / "1" / "spritz-dj-mcp";
     CHECK_FALSE (app::Clients (home.places).connect ("codex"));
     CHECK (home.info ("codex").state == State::ready);
 }
@@ -101,7 +101,7 @@ TEST_CASE ("Claude Code is asked to change its settings itself", "[clients]")
     const auto connected = app::Clients (home.places).connect ("claude-code");
     INFO ((connected ? std::string() : connected.error().message));
     REQUIRE (connected);
-    CHECK (log.loadFileAsString().toStdString() == "mcp|add|--scope|user|aidj|--|" + app::toText (home.places.bridge) + "|--as|claude-code|");
+    CHECK (log.loadFileAsString().toStdString() == "mcp|add|--scope|user|spritz-dj|--|" + app::toText (home.places.bridge) + "|--as|claude-code|");
 
     program.replaceWithText ("#!/bin/sh\necho 'no such thing' >&2\nexit 1\n", false, false, "\n");
     program.setExecutePermission (true);

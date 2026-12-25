@@ -3,8 +3,8 @@
 #include "ui/support/TrackDrag.h"
 #include <catch2/catch_test_macros.hpp>
 
-using namespace aidj;
-using namespace aidj::ui;
+using namespace spritz;
+using namespace spritz::ui;
 using Fixture = test::UiFixture;
 
 namespace
@@ -134,11 +134,11 @@ TEST_CASE ("Crates are dragged into folders, and never into themselves")
     const auto parentOf = [&] (library::CrateId id) { for (auto& c : f.source.crates()) if (c.id == id) return c.parent; return library::CrateId (-1); };
     const auto middle = tree.rowArea (tree.rowOf ({ CrateTree::List::crate, folder.id })).getCentre();
 
-    tree.itemDropped (dragged (tree, "aidj-crate:" + juce::String (crate.id), middle));
+    tree.itemDropped (dragged (tree, "spritz-crate:" + juce::String (crate.id), middle));
     CHECK (parentOf (crate.id) == folder.id);
 
     const auto inside = tree.rowArea (tree.rowOf ({ CrateTree::List::crate, crate.id })).getCentre();
-    tree.itemDropped (dragged (tree, "aidj-crate:" + juce::String (folder.id), inside));
+    tree.itemDropped (dragged (tree, "spritz-crate:" + juce::String (folder.id), inside));
     CHECK (parentOf (folder.id) == folder.parent);
 }
 
