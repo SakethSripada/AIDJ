@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spritz DJ: free DJ software for macOS, Windows and Linux</title>
-<meta name="description" content="DJ software with two or four decks, live stems, effects and controller support. Free and open source, for macOS, Windows and Linux.">
+<meta name="description" content="DJ software with two or four decks, live stems, effects and controller support. Designed for DJs and AI agents. Free and open source, for macOS, Windows and Linux.">
 <meta property="og:title" content="Spritz DJ">
-<meta property="og:description" content="DJ software with two or four decks, live stems, effects and controller support. Free and open source, for macOS, Windows and Linux.">
+<meta property="og:description" content="DJ software with two or four decks, live stems, effects and controller support. Designed for DJs and AI agents. Free and open source, for macOS, Windows and Linux.">
 <meta property="og:image" content="https://sakethsripada.github.io/SpritzDJ/img/card.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0c0d">
@@ -22,6 +22,7 @@
     <a href="#stems">Stems</a>
     <a href="#decks">Decks</a>
     <a href="#mixer">Mixer</a>
+    <a href="#agent">Agents</a>
     <a href="#library">Library</a>
     <a href="#controllers">Controllers</a>
     <a href="https://github.com/SakethSripada/SpritzDJ/tree/main/docs">Manual</a>
@@ -36,7 +37,7 @@
     <h1>DJ software that stays out of&nbsp;your&nbsp;way.</h1>
     <div>
       <p>Four decks, stems you can play like pads, and a mixer that is always one move away. Bring your own music, plug in
-      your controller and start mixing.</p>
+      your controller and start mixing, or let an AI agent take a turn.</p>
       <p class="actions">
         <a class="button" id="get" href="#download">Download free</a>
         <a class="text" href="https://github.com/SakethSripada/SpritzDJ">Source on GitHub</a>
@@ -107,6 +108,34 @@
   </div>
 </section>
 
+<section class="agent" id="agent">
+  <div class="head">
+    <h2>Designed for DJs and&nbsp;agents alike</h2>
+    <p>Connect Claude, Codex, Gemini or any agent that speaks <a href="https://modelcontextprotocol.io">MCP</a>, and it can play
+    the same decks as you. A mix can't wait for an AI to think, so the agent writes its moves ahead of time and Spritz DJ plays them
+    on the beat. The three mixes above were made this way.</p>
+  </div>
+  <figure>
+    <div class="shelf"><img src="img/plan.webp" width="1600" height="303" alt="Two waveforms with the agent's plan in green: highs down, mids in, bass in. At the top it says what it is doing, next to a button to take over" loading="lazy"></div>
+    <figcaption><b>What you see</b> Its next moves in green on the waveforms, and a button to take over</figcaption>
+  </figure>
+  <figure>
+<pre>mix(i1, i2, at=137, in=41, len=16, switch=9, style='long blend')
+in.high = -14 1-5:-5 5-9:-1 9-10:0
+out.low = 0 8.4-9:off
+in.low  = off 9:0</pre>
+    <figcaption><b>What the agent wrote</b> Sixteen bars, highs first, and the bass changes hands on bar 9</figcaption>
+  </figure>
+  <dl class="facts">
+    <div><dt>Your hands come first</dt><dd>Touch a knob and it's yours. The agent is told, and plays around you</dd></div>
+    <div><dt>You decide how far it goes</dt><dd>Let it only watch, suggest tracks and mixes for you to accept, or play the set</dd></div>
+    <div><dt>It checks before the room hears</dt><dd>A mix can be rendered first and searched for clashing voices, basses and keys</dd></div>
+    <div><dt>The music never waits</dt><dd>If the agent goes quiet, its plan plays on, and then the autopilot picks from your library</dd></div>
+    <div><dt>No agent? No problem</dt><dd>Everything else on this page works without one, and without an account</dd></div>
+    <div><dt>Bring your own</dt><dd>Use the agent you already have. <a href="https://github.com/SakethSripada/SpritzDJ/blob/main/docs/agents.md">How to connect it</a></dd></div>
+  </dl>
+</section>
+
 <section class="library" id="library">
   <div class="head">
     <h2>Find the next track fast</h2>
@@ -135,16 +164,6 @@
     <div><dt>Safety net</dt><dd>A track can't be loaded over one that plays, and the last one loops instead of running out</dd></div>
     <div><dt>Keyboard</dt><dd>Play the decks from the keys, so a laptop on its own is enough to practice</dd></div>
   </dl>
-</section>
-
-<section class="agent" id="agent">
-  <h2>Works with AI agents, if you want one</h2>
-  <div>
-    <p>Spritz DJ can be played over <a href="https://modelcontextprotocol.io">MCP</a>. Connect Claude, Codex, Gemini or
-    another agent and it can suggest what comes next, or prepare whole mixes that you can listen to first. You decide how
-    much it may do, and whatever knob you touch is yours.</p>
-    <p><a href="https://github.com/SakethSripada/SpritzDJ/blob/main/docs/agents.md">Playing with an agent</a></p>
-  </div>
 </section>
 
 <section class="download" id="download">
