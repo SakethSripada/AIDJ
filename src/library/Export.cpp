@@ -55,6 +55,14 @@ Status exportPlaylist (const Library& library, CrateId crate, const std::string&
     return save (playlistOf (library.tracksIn (crate)), file);
 }
 
+Status exportPlaylist (const Library& library, const std::vector<TrackId>& ids, const std::string& file)
+{
+    std::vector<TrackRef> tracks;
+    for (const auto id : ids) if (auto track = library.find (id)) tracks.push_back (std::move (track));
+    if (tracks.empty()) return Error { "There is nothing in this list to write down." };
+    return save (playlistOf (tracks), file);
+}
+
 Status exportHistory (const Library& library, const std::string& set, const std::string& file)
 {
     auto plays = library.history (0);

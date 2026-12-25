@@ -145,6 +145,8 @@ ImportReport importRekordboxXml (Library&, const std::string& file, const std::f
 ImportReport importSerato (Library&, const std::string& seratoFolder, const std::function<bool (double)>& keepGoing = {});
 ImportReport importPlaylist (Library&, const std::string& m3uFile);
 Status exportPlaylist (const Library&, CrateId, const std::string& m3uFile);
+/** The same for any list. Tracks that aren't in the library any more are left out. */
+Status exportPlaylist (const Library&, const std::vector<TrackId>&, const std::string& m3uFile);
 /** What was played in a set, from its start. The file is a playlist if it ends in .m3u8 or .m3u, and otherwise a text
     with the times in the set. */
 Status exportHistory (const Library&, const std::string& set, const std::string& file);
