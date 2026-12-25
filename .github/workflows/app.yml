@@ -139,10 +139,14 @@ jobs:
       GH_REPO: ${{ github.repository }}
       NAME: ${{ github.ref_type == 'tag' && github.ref_name || 'preview' }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          path: source
       - uses: actions/download-artifact@v4
         with:
           pattern: SpritzDJ-*
           merge-multiple: true
       - run: |
-          gh release view "$NAME" > /dev/null 2>&1 || gh release create "$NAME" --draft --target "$GITHUB_SHA" --title "Spritz DJ $NAME" --notes "Built from $GITHUB_SHA."
+          notes=source/docs/releases/$(sed -n 's/^project(SpritzDJ VERSION \([0-9.]*\).*/\1/p' source/CMakeLists.txt).md
+          gh release view "$NAME" > /dev/null 2>&1 || gh release create "$NAME" --draft --target "$GITHUB_SHA" --title "Spritz DJ $NAME" --notes-file "$notes"
           gh release upload "$NAME" SpritzDJ-* --clobber

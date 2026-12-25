@@ -121,7 +121,7 @@ A control with only `lamp` and `deck` is a display. `from` and `to` are the ends
   `spinback`, `toStart`, `tempo`, `tempoRange`, `bendUp`, `bendDown`, `nudgeForward`, `nudgeBack`, `keyUp`, `keyDown`,
   `keySync`, `keyReset`, `load`, `eject`, `giveBack` (to the plan)
 - **Pads**: `hotCue 1`, `clearHotCue 1`, `loop 4`, `loop` (of the size that is set), `roll 1/4`, `jumpBack 8`, `jumpForward 8`,
-  `muteStem vocals`, `soloStem drums`, `sample 1`
+  `muteStem vocals`, `soloStem drums`, `sample 1` (to `sample 16`)
 - **Loops**: `loopIn`, `loopOut`, `reloop`, `loopHalve`, `loopDouble`, `moveLoopBack 4`, `moveLoopForward 4`
 - **Mixer**: `fader`, `trim`, `low`, `mid`, `high`, `filter`, `crossfader`, `gain`, `drums`, `bass`, `melody`, `vocals`,
   `headphones`, `headphonesOnly`, `headphoneGain`, `headphoneMix`, `killLow`, `killMid`, `killHigh`

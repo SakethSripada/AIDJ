@@ -67,6 +67,20 @@ TEST_CASE ("headphones can have a card of their own", "[setup]")
     CHECK (demo.settings.headphones.empty());
 }
 
+TEST_CASE ("one stereo output can carry master and headphones", "[setup]")
+{
+    ui::DemoSetup demo;
+    ui::SettingsPanel panel (demo);
+    auto& headphones = menu (panel, Tab::audio, "Headphones");
+    const auto* split = "The right side of the master, for a splitter cable";
+    headphones.choose (idOf (headphones, split));
+    CHECK (demo.settings.split);
+    CHECK (demo.settings.cue == demo.settings.none);
+    CHECK (headphones.getSelected() == idOf (headphones, split));
+    headphones.choose (idOf (headphones, "Mira's AirPods"));
+    CHECK_FALSE (demo.settings.split);
+}
+
 TEST_CASE ("another card starts with its own usual values", "[setup]")
 {
     ui::DemoSetup demo;
