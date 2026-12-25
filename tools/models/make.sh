@@ -24,13 +24,13 @@ checkout() {
 }
 
 checkout https://github.com/CPJKU/beat_this beat_this b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c
-curl -fsSLO https://raw.githubusercontent.com/danigb/beat-this-rs/1ae768e78f1ad83b0ed3886241dc29ffde853c40/models/beat_this_small.onnx
+curl -fsSLO --retry 5 https://raw.githubusercontent.com/danigb/beat-this-rs/1ae768e78f1ad83b0ed3886241dc29ffde853c40/models/beat_this_small.onnx
 python3 "$here/beat_this.py" beat_this beat_this_small.onnx "$to/beat_this_small1.onnx"
 
 checkout https://github.com/a1ex90/MusicalKeyCNN MusicalKeyCNN 61d8fc170f262410f66a12057adffc5aceea0b2c
 python3 "$here/key.py" MusicalKeyCNN "$to/keynet.onnx"
 
-curl -fsSLO https://github.com/deezer/spleeter/releases/download/v1.4.0/4stems.tar.gz
+curl -fsSLO --retry 5 https://github.com/deezer/spleeter/releases/download/v1.4.0/4stems.tar.gz
 python3 - <<'EOF'
 import hashlib
 with open("4stems.tar.gz", "rb") as file:
@@ -40,7 +40,7 @@ EOF
 mkdir 4stems
 tar xf 4stems.tar.gz -C 4stems
 python3 "$here/spleeter.py" 4stems "$to"
-curl -fsSLO https://raw.githubusercontent.com/deezer/spleeter/v1.4.0/LICENSE
+curl -fsSLO --retry 5 https://raw.githubusercontent.com/deezer/spleeter/v1.4.0/LICENSE
 
 {
     echo "The models in this folder were converted from the work of others, who published it under the MIT license."
