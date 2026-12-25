@@ -78,6 +78,28 @@ TEST_CASE ("Scratches and builds stand in the waves, and can be put there, moved
     CHECK (found->startBeat == Catch::Approx (beat).margin (0.01));
     CHECK (p.moves.moveScript (*found, 4, now) == "m900.at = " + plan::printBar (bar + 1));
     CHECK (p.moves.removeScript (*found, now) == "remove(m900)");
+
+    // The jumps a move is made of aren't listed beside it. Others are.
+    const auto skips = [&] (double from)
+    {
+        auto timeline = std::make_shared<std::decay_t<decltype (*state->timeline)>> (*state->timeline);
+        for (auto& place : timeline->places)
+        {
+            if (place.id != first.id) continue;
+            const double track = place.trackBeatAt (from);
+            const auto after = std::find_if (place.path.begin(), place.path.end(), [from] (auto& point) { return point.setBeat > from; });
+            place.path.insert (after, { { from, track }, { from, track + 4 }, { from + 0.5, track + 4.5 }, { from + 0.5, track + 0.5 } });
+        }
+        auto jumping = std::make_shared<session::State> (*state);
+        jumping->timeline = timeline;
+        p.moves.update (jumping, [&] (TrackId id) { return p.source.track (id); });
+        return std::count_if (all.begin(), all.end(), [from] (auto& m)
+        {
+            return (m.kind == PlannedMove::Kind::skip || m.kind == PlannedMove::Kind::loop) && m.startBeat > from - 0.01 && m.startBeat < from + 1;
+        });
+    };
+    CHECK (skips (beat + 1) == 0);
+    CHECK (skips (beat - 3) == 2);
 }
 
 TEST_CASE ("The top bar says who plays")

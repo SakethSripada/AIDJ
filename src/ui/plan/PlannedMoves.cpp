@@ -118,11 +118,22 @@ bool PlannedMoves::update (std::shared_ptr<const session::State> state, const st
         end.label = "End";
         moves.push_back (end);
 
+        // A scratch or a chop jumps about, and says so itself.
+        const auto isInGesture = [&] (double setBeat)
+        {
+            return std::any_of (plan.gestures.begin(), plan.gestures.end(), [&] (auto& g)
+            {
+                if (g.over != place.id || item == nullptr) return false;
+                const auto after = plan::barsAfterEntry (*item, g.atBar);
+                return after && setBeat > place.startBeat + *after * 4.0 - 0.01 && setBeat < place.startBeat + (*after + g.bars) * 4.0 + 0.01;
+            });
+        };
+
         // Jumps have two points at one beat of the set. Back is a round of a loop, forward leaves something out.
         for (std::size_t i = 1; i < place.path.size(); ++i)
         {
             const auto &a = place.path[i - 1], &b = place.path[i];
-            if (b.setBeat > a.setBeat || std::abs (b.trackBeat - a.trackBeat) < 0.01) continue;
+            if (b.setBeat > a.setBeat || std::abs (b.trackBeat - a.trackBeat) < 0.01 || isInGesture (a.setBeat)) continue;
             auto move = start;
             move.startBeat = move.endBeat = a.setBeat;
             move.kind = b.trackBeat < a.trackBeat ? PlannedMove::Kind::loop : PlannedMove::Kind::skip;

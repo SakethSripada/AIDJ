@@ -128,6 +128,29 @@ TEST_CASE ("every move can be heard", "[plan][move][sound]")
     }
 }
 
+TEST_CASE ("a frozen echo lasts until the track is back", "[plan][move][sound]")
+{
+    const auto shelf = oneTrack (false);
+    for (const double bars : { 1.0, 2.0, findMove ("echo freeze")->longestBars })
+    {
+        const auto c = compiled (with ("echo freeze", 8, bars), shelf, playing ([] (const Track& t) { return band (t.analysis->grid, notePeriod); }, shelf, { 1 }));
+        const double end = (8 + bars) * 4;
+        const auto from = frameOf (c, 30);
+        const auto sound = rendered (c, from, frameOf (c, end));       // in one go, as the echo comes from the beginning
+        const auto level = [&] (double beat)
+        {
+            const auto first = (std::size_t) (frameOf (c, beat) - from), last = (std::size_t) (frameOf (c, beat + 0.9) - from);
+            double sum = 0;
+            for (auto i = first; i < last; ++i) sum += std::pow (sound.decks[0][0][i], 2);
+            return 10 * std::log10 (sum / (double) (last - first) + 1.0e-12);
+        };
+        const double before = level (30), last = level (end - 1);
+        INFO (bars << " bars, " << before << " dB before and " << last << " dB at the end");
+        CHECK (last > before - 22);
+        CHECK (last < before);
+    }
+}
+
 TEST_CASE ("chopped beats sound on the beat", "[plan][move][sound]")
 {
     const auto shelf = oneTrack (false);

@@ -122,8 +122,11 @@ void echoThrow (Hands& h)       { h.at ("echo", 0, 0.8f * h.amount); }
 void echoFreeze (Hands& h)
 {
     const double caught = std::min (2 * beat, h.bars / 2);
+    // The feedback takes 9 dB over the whole freeze, or a little more in a long one. The filters in the echo take about as
+    // much again, so nothing longer than four bars would last.
+    const double repeats = (h.bars - caught) / (beat / 2);
     h.at ("echo.time", 0, 0.5f);
-    h.at ("echo.feedback", 0, 0.9f);
+    h.at ("echo.feedback", 0, (float) std::min (0.95, std::pow (10.0, -9.0 / 20 / repeats)));
     h.at ("echo", 0, 1);
     h.at ("vol", caught, 0);
     h.at ("echo", caught, 0);
@@ -246,7 +249,7 @@ constexpr std::array table {
     Entry { { "drums alone", "Only the drums: a rest for the ears, or room for another melody", 8, 0.5, 32, true }, drumsAlone },
     Entry { { "breakdown", "Takes out drums and bass, with a beat of silence at its end. Makes a break where the track has none", 8, 1, 32, true }, breakdown },
     Entry { { "echo throw", "The last word or beat flies off in an echo while the track goes on", 0.25, 0.125, 2, false }, echoThrow },
-    Entry { { "echo freeze", "Two beats keep repeating while the track is silent, until it comes back on the one", 4, 1, 8, false }, echoFreeze },
+    Entry { { "echo freeze", "Two beats keep repeating while the track is silent, until it comes back on the one", 4, 1, 4, false }, echoFreeze },
     Entry { { "wobble", "A low-pass that opens and closes on every other beat, then on every beat", 4, 0.5, 16, false }, wobble },
     Entry { { "transform", "Cuts the sound with the fader, in sixteenths and faster at the end. Over a long note or a voice", 1, 0.25, 4, false }, transform },
     Entry { { "scratch", "Forward and back over the first beat. Begin it on a voice, a horn or a snare, not on a pad", 1, 0.25, 4, false }, scratch },

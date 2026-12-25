@@ -74,7 +74,7 @@ std::string stylesText()
 
 std::string moveText (const plan::Move& m)
 {
-    return std::string (m.name) + ", " + dsp::printNumber (m.usualBars, 3) + (m.usualBars == 1 ? " bar" : " bars") + (m.needsStems ? ", needs stems" : "") + ": " + std::string (m.description);
+    return std::string (m.name) + ", " + (m.usualBars < 1 ? dsp::printNumber (m.usualBars * 4, 1) + " beat" : dsp::printNumber (m.usualBars, 1) + (m.usualBars == 1 ? " bar" : " bars")) + (m.needsStems ? ", needs stems" : "") + ": " + std::string (m.description);
 }
 
 std::string movesText()
