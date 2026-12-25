@@ -41,5 +41,5 @@ const cc = 'https://creativecommons.org/licenses/'
 export const credits = [
   { text: 'Music in the recordings: Chasing Marks by Silver Note (' }, { text: 'CC BY 4.0', link: cc + 'by/4.0/' },
   { text: ') and Geoscape by Karl Macklin (' }, { text: 'CC BY 3.0', link: cc + 'by/3.0/' },
-  { text: '), both mixed and shortened here. Paper Lantern, Corner Booth, Low Cloud and Undertow were made to test the program, and their artists are invented. Typeface: Archivo, under the Open Font License.' },
+  { text: '), both mixed and shortened here. Paper Lantern, Corner Booth, Low Cloud and Undertow were made to test the program, and their artists are invented. Typeface: Archivo, under the Open Font License. Names and logos of other products belong to their owners.' },
 ]
