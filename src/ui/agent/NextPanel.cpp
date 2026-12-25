@@ -92,7 +92,7 @@ void NextPanel::frame()
 
     switch (page)
     {
-        case Page::next:    list.show (nextRows (moves, now), "Nothing is planned. Ask your agent to plan a set, or load a deck and play."); break;
+        case Page::next:    list.show (nextRows (moves, now), "Nothing is planned. What you or an agent put into the set shows up here."); break;
         case Page::queue:   list.show (queueRows (moves, now, [this] (TrackId id) { return source.track (id); }), "No tracks are in the set. Drop some on the strip at the top."); break;
         case Page::log:     list.show (logRows (state, juce::Time::currentTimeMillis()), "Changes to the set are listed here, with who made them and why."); break;
     }

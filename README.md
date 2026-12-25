@@ -3,33 +3,19 @@
   <img src="docs/images/logo-light.svg" alt="Spritz DJ" height="56">
 </picture>
 
-A DJ program that an AI agent can play.
+DJ software for macOS, Windows and Linux, free and open source.
 
-Connect Claude, ChatGPT, or an agent of your own, and tell it what you want to hear. It picks tracks from your
-library, writes the mixes ahead of time, listens to them before you do, and plays them through a real mixing
-engine with stems, key lock, effects and sample-accurate timing. You can watch it work and take any knob out
-of its hands.
+[![A mix in Spritz DJ](docs/images/window.png)](https://sakethsripada.github.io/SpritzDJ/)
 
-**[Watch it play, and hear three of its mixes](https://sakethsripada.github.io/SpritzDJ/)**
+**[Watch it, play with the stems and hear three mixes](https://sakethsripada.github.io/SpritzDJ/)**
 
-[![The window during a mix](docs/images/window.png)](https://sakethsripada.github.io/SpritzDJ/)
-
-## A mix, as the agent writes it
-
-```
-mix(i1, i2, at=137, in=41, len=16, switch=9, style='long blend')
-in.high = -14 1-5:-5 5-9:-1 9-10:0
-out.low = 0 8.4-9:off
-in.low  = off 9:0
-```
-
-Over 16 bars the second track comes in with its highs, and at bar 9 the bass changes hands. The agent can have it
-rendered and scored before anyone hears it, and gets an answer like this one:
-
-```
-FAULT: vocal clash, both sing for 5.2 s, from bar 6.4 to 18. Try: turn i3.vocals off while it lasts
-fine: downbeat offset (bars start together), key clash (6A and 6A fit), bass clash (one low end at a time)
-```
+- **Decks**: two or four, with sync, key lock, hot cues, loops, rolls, beat jump, slip and scratching
+- **Stems**: vocal, melody, bass and drums of any track, separated on your computer
+- **Mixer**: three-band EQ with kills, filter, echo, reverb, flanger, headphone cue and a limiter
+- **Library**: tempo, key, energy and waveforms, with playlists, cues and grids from rekordbox and Serato
+- **Controllers**: mapped ones from Pioneer DJ, Numark, Denon DJ, Hercules, Novation, Akai and Korg, and MIDI learn
+  for any other
+- **Recording**: what you play, or a planned set exported faster than it would play
 
 ## Try it
 
@@ -39,23 +25,30 @@ one under Artifacts, which takes a GitHub account. The models for stems and beat
 yet, so macOS and Windows ask before they open one. To build it yourself, see
 [Contributing](CONTRIBUTING.md#building-and-testing).
 
-To start, add a folder of music, connect an agent under Agents in the settings, and tell it what to play. Without one,
-Start Set lets the autopilot choose.
+To start, add a folder of music, double-click two tracks and press play. The status line at the bottom says what the
+control under your mouse does. [Decks](docs/decks.md) has the whole manual.
 
-## How it works
+## Playing with an agent
 
-A language model takes seconds to think, so it can't press buttons in time with the music. In Spritz DJ it doesn't
-have to. The agent writes a plan of the set, minutes ahead, and can change it until just before it is heard.
-The engine plays the plan. If the agent goes quiet, the autopilot carries on.
+Spritz DJ can also be played over MCP. Connect Claude, Codex, Gemini CLI or an agent of your own under Agents in the
+settings, and it can suggest tracks or prepare whole mixes. It writes them ahead of time, as text:
 
-It is also a DJ program for people: decks, mixer, hot cues, loops, stems, effects, a library that reads
-rekordbox and Serato collections, and controllers.
+```
+mix(i1, i2, at=137, in=41, len=16, switch=9, style='long blend')
+in.high = -14 1-5:-5 5-9:-1 9-10:0
+out.low = 0 8.4-9:off
+in.low  = off 9:0
+```
+
+Over 16 bars the second track comes in with its highs, and at bar 9 the bass changes hands. A mix can be rendered and
+checked for clashing voices, basses and keys before anyone hears it. Whatever you touch stays yours, and if the agent
+goes quiet, the autopilot carries on. [More about agents](docs/agents.md)
 
 ## Documentation
 
-- [Playing with an agent](docs/agents.md)
 - [Decks, mixer and keyboard](docs/decks.md)
 - [Controllers](docs/controllers.md)
+- [Playing with an agent](docs/agents.md)
 - [Architecture](docs/architecture.md)
 - [Contributing](CONTRIBUTING.md)
 
@@ -63,4 +56,4 @@ rekordbox and Serato collections, and controllers.
 
 [AGPL-3.0](LICENSE). Built with [JUCE](https://juce.com).
 
-Making music rather than playing it? [Spritz](https://github.com/SakethSripada/SpritzDAW) is the studio that goes with it.
+Making your own music? [Spritz](https://github.com/SakethSripada/SpritzDAW) is the studio from the same workshop.

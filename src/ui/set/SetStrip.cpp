@@ -111,7 +111,7 @@ void SetStrip::paint (juce::Graphics& g)
     {
         g.setColour (color::text3);
         drawText (g, "Set", TextStyle::label, { 12, 0, size::laneHeader - 12, getHeight() });
-        drawText (g, dropAfter >= 0 ? "Drop to begin a set with this" : "Nothing is planned. Ask your agent for a set, or drop tracks here", TextStyle::body, getLocalBounds().withTrimmedLeft (size::laneHeader + 8));
+        drawText (g, dropAfter >= 0 ? "Drop to begin a set with this" : "Drop tracks here to plan ahead", TextStyle::body, getLocalBounds().withTrimmedLeft (size::laneHeader + 8));
         return;
     }
 

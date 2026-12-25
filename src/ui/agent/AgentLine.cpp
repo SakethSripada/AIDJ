@@ -89,9 +89,9 @@ AgentLine agentLine (const PlannedMoves& moves, const engine::Snapshot& now, std
     {
         const auto count = countText ((int) state->plan->items.size(), "track", "tracks");
         const int minutes = juce::jmax (1, (int) std::lround ((double) (state->timeline->end - state->timeline->places.front().start) / (60.0 * 44100.0)));
-        return { agent != nullptr ? Who::agent : Who::nobody, agent != nullptr ? name : juce::String ("No agent connected"), "The set is ready: " + count + ", " + countText (minutes, "minute", "minutes") };
+        return { agent != nullptr ? Who::agent : Who::nobody, agent != nullptr ? name : juce::String ("Your set"), "The set is ready: " + count + ", " + countText (minutes, "minute", "minutes") };
     }
-    if (agent == nullptr && ! hasPlan) return { Who::nobody, "No agent connected", "Play by hand, or connect one" };
+    if (agent == nullptr && ! hasPlan) return { Who::nobody, "By hand", "Load a deck and play, or drop tracks into the set" };
     if (! hasPlan) return { Who::agent, name, "Ready. Nothing is planned yet" };
     if (state->mode == session::Mode::paused) return { Who::agent, name, "The set is paused" };
     const bool agentPlays = agent != nullptr && (agent->hasBooth || agent->permission >= session::Permission::perform);
