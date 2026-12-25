@@ -7,6 +7,7 @@
 #include "library/Library.h"
 #include "plan/Compile.h"
 #include "session/AudioLoop.h"
+#include "session/work/SamplePads.h"
 #include <functional>
 #include <map>
 #include <memory>
@@ -136,6 +137,11 @@ public:
     booth::Booth& booth();
     library::Library& library();
     AudioLoop& audio();
+    SamplePads& pads();
+    std::vector<std::string> sampleNames() const;           // that come with the program
+    /** Puts the loop of a deck on a pad of the sampler, or what it has just played, as it sounds: without the stems
+        that are muted. Writes a file, so not from a thread that may not wait. */
+    Status catchLoop (int deck, int slot);
     analysis::Cache& cache();                   // waveforms, artwork, stems
     const Options& options() const;
 

@@ -9,6 +9,7 @@
 #include "session/work/EventLog.h"
 #include "session/work/Journal.h"
 #include "session/work/SampleBank.h"
+#include "session/work/SamplePads.h"
 #include "session/work/Sounds.h"
 #include <atomic>
 #include <set>
@@ -45,6 +46,7 @@ struct Session::Impl
     engine::Engine engine;
     AudioLoop audio;
     Workers loaders, thinker, workers;
+    SamplePads pads;
     Sounds sounds;
     Stage stage;
     std::unique_ptr<booth::Booth> booth;
@@ -200,6 +202,7 @@ struct Session::Impl
     Result<AssetRef> loadTrack (const Track&) const;
     int import (std::vector<std::string>, const Actor&);
     int exportSet (std::string file, const Actor&);
+    Status catchLoop (int deck, int slot);                  // Catching.cpp
 
     // People (People.cpp) ----------------------------------------------------------------------------
     std::uint64_t lastConnection = 0;

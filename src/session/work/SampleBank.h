@@ -1,5 +1,6 @@
 #pragma once
 
+#include "base/Result.h"
 #include "media/PcmAsset.h"
 #include <map>
 #include <mutex>
@@ -18,12 +19,19 @@ public:
     /** Null if there is none. Not from the audio thread. */
     AssetRef find (std::string_view name);
     std::vector<std::string> names() const;
+    bool has (std::string_view name) const      { return entries.contains (name); }
+    /** How many beats a sound that has a tempo lasts, from the index beside the sounds, or 0. */
+    double beatsOf (std::string_view name) const;
+    /** A sound of the bank by its name, or any file by its whole path, which isn't kept here. */
+    Result<AssetRef> open (const std::string& nameOrPath);
 
 private:
-    struct Entry { std::string file; AssetRef asset; bool isBroken = false; };
+    struct Entry { std::string file; AssetRef asset; bool isBroken = false; double beats = 0; };
 
     const double sampleRate;
     std::mutex mutex;
-    std::map<std::string, Entry, std::less<>> entries;
+    std::map<std::string, Entry, std::less<>> entries;      // which there are never changes
+
+    void readIndex (const std::string& folder);
 };
 }

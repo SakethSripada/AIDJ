@@ -14,6 +14,9 @@ std::int64_t soundBudget()
     return std::clamp (memoryBytes() / 4, 800 * megabyte, 3000 * megabyte);
 }
 
+/** Of a file beside the library, or nothing if the library is only in memory. */
+std::string beside (const Options& o, const char* ending)      { return o.libraryFile.empty() || o.libraryFile == ":memory:" ? "" : o.libraryFile + ending; }
+
 int workerCount (const Options& o)      { return o.startsThreads ? std::max (1, (int) std::thread::hardware_concurrency() / 2) : 0; }
 }
 
@@ -30,6 +33,7 @@ Session::Impl::Impl (Options o, std::shared_ptr<library::Library> l)
       loaders (options.startsThreads ? 2 : 0, Workers::Urgency::normal),
       thinker (options.startsThreads ? 1 : 0, Workers::Urgency::low),
       workers (workerCount (options), Workers::Urgency::low),
+      pads (engine, samples, loaders, beside (options, ".pads")),
       sounds ({ *library, [this] (const Track& t) { return loadTrack (t); }, options.engine.sampleRate, soundBudget(),
                 [this] (TrackId id)
                 {
@@ -45,7 +49,7 @@ Session::Impl::Impl (Options o, std::shared_ptr<library::Library> l)
                 } }, loaders),
       stage (engine, { *library, [this] (TrackId id) { return sounds.find (id); }, [this] (std::string_view name) { return samples.find (name); } }),
       booth (std::make_unique<booth::Booth> (engine, [this] (TrackRef track, std::function<void (Result<AssetRef>)> done) { sounds.load (track->id, std::move (done)); }, library.get())),
-      journal (options.libraryFile.empty() || options.libraryFile == ":memory:" ? "" : options.libraryFile + ".session", options.startsThreads),
+      journal (beside (options, ".session"), options.startsThreads),
       played (options.engine.sampleRate),
       autopilot (std::make_unique<autopilot::Autopilot> (*library, sources()))
 {
@@ -128,6 +132,9 @@ engine::Engine& Session::engine()                           { return impl->engin
 booth::Booth& Session::booth()                              { return *impl->booth; }
 library::Library& Session::library()                        { return *impl->library; }
 AudioLoop& Session::audio()                                 { return impl->audio; }
+SamplePads& Session::pads()                                 { return impl->pads; }
+std::vector<std::string> Session::sampleNames() const       { return impl->samples.names(); }
+Status Session::catchLoop (int deck, int slot)              { return impl->catchLoop (deck, slot); }
 analysis::Cache& Session::cache()                           { return impl->cache; }
 const Options& Session::options() const                     { return impl->options; }
 std::shared_ptr<const State> Session::state() const         { return impl->state(); }
