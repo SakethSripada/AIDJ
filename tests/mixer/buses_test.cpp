@@ -68,6 +68,16 @@ TEST_CASE ("The crossfader closes fully at its ends and keeps the power even bet
         CHECK (std::abs (same.left + same.right - 1) < 1.0e-5);
     }
 
+    // Halfway between a blend and a cut both sides are open in the middle, and still close evenly on the way out.
+    CHECK (std::abs (mix::Crossfader::gains (0, 0.5f, 0).left - 1) < 1.0e-4);
+    CHECK (std::abs (mix::Crossfader::gains (0, 0.5f, 0).right - 1) < 1.0e-4);
+    for (float curve = 0; curve <= 1; curve += 0.1f)
+        for (float x = -1; x < 0.95f; x += 0.05f)
+        {
+            CHECK (mix::Crossfader::gains (x + 0.05f, curve, 0).left <= mix::Crossfader::gains (x, curve, 0).left + 1.0e-5f);
+            CHECK (mix::Crossfader::gains (x + 0.05f, curve, 0).right >= mix::Crossfader::gains (x, curve, 0).right - 1.0e-5f);
+        }
+
     CHECK (mix::Crossfader::gains (0, 1, 0).left == 1);
     CHECK (mix::Crossfader::gains (0, 1, 0).right == 1);
 }

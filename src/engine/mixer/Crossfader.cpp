@@ -12,9 +12,14 @@ Crossfader::Sides Crossfader::gains (float position, float curve, float likeness
     const float even = 1.0f / std::sqrt (1.0f + 2.0f * likeness * blend.left * blend.right);
     blend = { blend.left * even, blend.right * even };
 
+    // Each side is fully open up to the middle, and then goes away as in the blend.
+    const auto half = [] (float u) { return u >= 1.0f ? 0.0f : u <= 0.0f ? 1.0f : std::cos (u * (float) (dsp::pi * 0.5)); };
+    const Sides open { half (2.0f * t - 1.0f), half (1.0f - 2.0f * t) };
+
     // Each side is fully open until just before its closed end.
     const Sides cut { std::clamp ((1.0f - deadZone - x) / deadZone, 0.0f, 1.0f), std::clamp ((x - deadZone) / deadZone, 0.0f, 1.0f) };
-    return { std::lerp (blend.left, cut.left, curve), std::lerp (blend.right, cut.right, curve) };
+    if (curve <= 0.5f) return { std::lerp (blend.left, open.left, 2.0f * curve), std::lerp (blend.right, open.right, 2.0f * curve) };
+    return { std::lerp (open.left, cut.left, 2.0f * curve - 1.0f), std::lerp (open.right, cut.right, 2.0f * curve - 1.0f) };
 }
 
 void Crossfader::prepare (double sampleRate)

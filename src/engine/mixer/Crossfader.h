@@ -20,7 +20,8 @@ public:
         float left = 1, right = 1;
     };
 
-    /** The gains for a position from -1 to 1, a curve from 0 (blend) to 1 (cut), and a likeness from
+    /** The gains for a position from -1 to 1, a curve from 0 (blend) over 0.5 (both
+        fully open in the middle) to 1 (cut), and a likeness from
         0 (different sounds) to 1 (the same). */
     static Sides gains (float position, float curve, float likeness);
 
