@@ -61,6 +61,10 @@ bool leavesTime (const std::vector<plan::Lane>& lanes)
 
 Judgment beatOffset (const Evidence& e)
 {
+    // A singer isn't a drum: how far the words lie from the beat says nothing about the grid.
+    const auto* layer = e.scene.isLayer() ? e.scene.plan.layer (e.scene.mix.to) : nullptr;
+    if (layer != nullptr && layer->stems == maskOf (Stem::vocals)) return {};
+
     if (! e.timing.offset || e.timing.offset->likeness < 0.12) return {};
     const auto& o = *e.timing.offset;
     double first = 0, last = 0;

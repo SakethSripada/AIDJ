@@ -58,7 +58,7 @@ TEST_CASE ("a clean mix has no findings", "[critic]")
 
 TEST_CASE ("a layer is judged together with what lies under it", "[critic]")
 {
-    const Band band ({ { .name = "a", .bpm = 125 }, { .name = "b", .bpm = 126, .root = 4 }, { .name = "c", .bpm = 126, .root = 1 } });
+    const Band band ({ { .name = "a", .bpm = 125 }, { .name = "b", .bpm = 126, .root = 4, .hasStems = true }, { .name = "c", .bpm = 126, .root = 1 } });
     const auto layered = [&] (const char* track, StemMask stems, float gain)
     {
         auto request = requestFor (drops(), band, around);
@@ -92,6 +92,8 @@ TEST_CASE ("a layer is judged together with what lies under it", "[critic]")
     REQUIRE (find (faint, "balance") != nullptr);
     CHECK (find (faint, "balance")->level != Finding::Level::fine);
     CHECK (find (faint, "balance")->advice.find ("l9.gain = -") != std::string::npos);
+
+    CHECK (find (layered ("b", maskOf (Stem::vocals), 0), "beat offset") == nullptr);       // a singer has no beat to miss
 
     auto nobody = requestFor (drops(), band, around);
     nobody.spot = Spot { 0, 9 };
