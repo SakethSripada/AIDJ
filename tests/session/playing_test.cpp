@@ -50,6 +50,26 @@ TEST_CASE ("a set starts, mixes from track to track, and tells about it")
     CHECK (room.problems() == "");
 }
 
+TEST_CASE ("a set that starts while the last one fades out begins with its own first track")
+{
+    Room room;
+    room.edit ("add(t1)");
+    REQUIRE (room->start ({}));
+    room.play (5);
+    REQUIRE (heard (room)->track == 1);
+
+    REQUIRE (room->stop ({}));
+    room.play (0.2);
+    room.edit ("remove(i1); add(t2)");
+    REQUIRE (room->start ({}));
+    CHECK (room->state()->mode == Mode::playing);
+    room.play (6);
+    CHECK (heard (room)->track == 2);
+    CHECK (room->state()->plan->items.size() == 1);
+    CHECK (room.log (Kind::taken).empty());
+    CHECK (room.problems() == "");
+}
+
 TEST_CASE ("nothing changes before the fence, and an edit behind it is heard")
 {
     Room room;

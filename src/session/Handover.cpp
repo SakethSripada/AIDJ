@@ -28,7 +28,8 @@ std::optional<int> Session::Impl::audibleDeck() const
     {
         const auto& deck = s.decks[(std::size_t) d];
         const float peak = std::max (deck.peak[0], deck.peak[1]);
-        if (deck.isPlaying && deck.track != 0 && deck.rate > 0 && peak > level) { loudest = d; level = peak; }
+        // What nobody has in their hands is the end of a set that fades out.
+        if (deck.isTaken && deck.isPlaying && deck.track != 0 && deck.rate > 0 && peak > level) { loudest = d; level = peak; }
     }
     return loudest;
 }

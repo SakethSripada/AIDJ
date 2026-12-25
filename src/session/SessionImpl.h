@@ -136,7 +136,7 @@ struct Session::Impl
     std::optional<Handover> handover;                       // agreed; the plan goes on at that frame
     Status tryJoin();
     void finishHandover();
-    std::optional<int> audibleDeck() const;                 // the loudest that plays
+    std::optional<int> audibleDeck() const;                 // the loudest that a person plays
 
     /** The item that is heard at the fence or, if two are, the one that leads there. */
     const plan::Timeline::Place* placeAt (Frame) const;
