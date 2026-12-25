@@ -93,6 +93,26 @@ TEST_CASE ("Kills let the knob be", "[booth][mixer]")
     CHECK_FALSE (s.booth.status (0).isKilled[2]);
 }
 
+TEST_CASE ("What a DJ sets up isn't held against the plan, and stays when everything is given back", "[booth][mixer]")
+{
+    BoothStage s;
+    const auto side = deckParam (0, DeckParam::crossfaderSide), cue = deckParam (0, DeckParam::cue), low = deckParam (0, DeckParam::low);
+    const auto phones = engine::masterParam (engine::MasterParam::headphoneGain), crossfader = engine::masterParam (engine::MasterParam::crossfader);
+    for (const auto& [id, to] : { std::pair (side, -1.0f), std::pair (cue, 1.0f), std::pair (phones, 0.3f), std::pair (low, 0.5f), std::pair (crossfader, 1.0f) }) CHECK (s.booth.set (id, to));
+    s.run (0.1);
+    CHECK (s.engine.snapshot().isHeld (low));
+    CHECK (s.engine.snapshot().isHeld (crossfader));
+    for (const auto id : { side, cue, phones }) CHECK_FALSE (s.engine.snapshot().isHeld (id));
+
+    s.booth.letGoOfAll();
+    s.run (1);
+    CHECK (value (s, side) == -1);
+    CHECK (value (s, cue) == 1);
+    CHECK (value (s, phones) == 0.3f);
+    CHECK (value (s, low) == 1);
+    CHECK (value (s, crossfader) == 0);
+}
+
 TEST_CASE ("The filter knob", "[booth][mixer]")
 {
     struct Row { float position, low, high; };

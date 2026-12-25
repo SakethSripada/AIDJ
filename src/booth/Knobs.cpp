@@ -138,12 +138,12 @@ void Knobs::letGoOfAll()
         for (int i = 0; i < engine::numDeckParams; ++i)
         {
             const ParamId p { (std::uint8_t) deck, (std::uint8_t) i };
-            if (slotOf (p).owner && ! slotOf (p).isLoaded) letGo (p, Hand::person);
+            if (slotOf (p).owner && ! slotOf (p).isLoaded && ! engine::isSetup (p)) letGo (p, Hand::person);
         }
     }
 
     for (int i = 0; i < engine::numMasterParams; ++i)
-        if (master[(std::size_t) i].owner) letGo ({ ParamId::masterScope, (std::uint8_t) i }, Hand::person);
+        if (const ParamId p { ParamId::masterScope, (std::uint8_t) i }; master[(std::size_t) i].owner && ! engine::isSetup (p)) letGo (p, Hand::person);
 }
 
 void Knobs::letGoOfLoaded (int deck)

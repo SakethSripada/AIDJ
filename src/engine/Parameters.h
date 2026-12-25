@@ -58,6 +58,13 @@ constexpr ParamId deckParam (int deck, DeckParam p)         { return { (std::uin
 constexpr ParamId masterParam (MasterParam p)               { return { ParamId::masterScope, (std::uint8_t) p }; }
 constexpr ParamId stemGain (int deck, Stem s)               { return { (std::uint8_t) deck, (std::uint8_t) ((int) DeckParam::drums + (int) s) }; }
 
+/** What a DJ sets up for themselves, such as the side of the crossfader or the level of the headphones. A plan never
+    moves it, so setting it doesn't hold it against one, and there is nothing to give back. */
+constexpr bool isSetup (ParamId p)
+{
+    return p.isMaster() ? p.index != (int) MasterParam::crossfader : p.index == (int) DeckParam::crossfaderSide || p.index == (int) DeckParam::cue;
+}
+
 /** How much of an effect is heard, 0 to 1. */
 constexpr ParamId fxAmount (int deck, Fx f)
 {

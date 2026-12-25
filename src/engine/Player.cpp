@@ -351,7 +351,7 @@ void Player::describe (Snapshot& s) const noexcept
         {
             const ParamId id { (std::uint8_t) d, (std::uint8_t) i };
             s.deckValues[(std::size_t) d][(std::size_t) i] = automation.current (id);
-            if (automation.isHeld (id)) held[(std::size_t) i / 64] |= std::uint64_t { 1 } << (i % 64);
+            if (automation.isHeld (id) && ! isSetup (id)) held[(std::size_t) i / 64] |= std::uint64_t { 1 } << (i % 64);
         }
     }
 
@@ -360,7 +360,7 @@ void Player::describe (Snapshot& s) const noexcept
     {
         const ParamId id { ParamId::masterScope, (std::uint8_t) i };
         s.masterValues[(std::size_t) i] = automation.current (id);
-        if (automation.isHeld (id)) s.masterHeld |= 1u << i;
+        if (automation.isHeld (id) && ! isSetup (id)) s.masterHeld |= 1u << i;
     }
 }
 }
