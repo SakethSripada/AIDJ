@@ -1,4 +1,5 @@
 #include "plan/Compile.h"
+#include "plan/Moves.h"
 #include "plan/compile/LaneWriter.h"
 #include "plan/compile/Splice.h"
 #include "plan/compile/Tape.h"
@@ -97,8 +98,12 @@ const Timeline::MixPlace* Timeline::findMix (int id) const
     return found == mixes.end() ? nullptr : &*found;
 }
 
-Result<Compiled> compile (const SetPlan& plan, const TrackSource& tracks, const CompileOptions& options)
+Result<Compiled> compile (const SetPlan& document, const TrackSource& tracks, const CompileOptions& options)
 {
+    std::vector<std::string> unheard;
+    const auto performed = document.gestures.empty() ? SetPlan {} : performMoves (document, tracks, unheard);
+    const auto& plan = document.gestures.empty() ? document : performed;
+
     if (! (options.sampleRate > 0)) return Error { "a plan needs a sample rate" };
     if (options.validFrom % engine::quantum != 0) return Error { "a plan can only begin to apply at a multiple of " + std::to_string (engine::quantum) + " frames" };
 
@@ -147,6 +152,7 @@ Result<Compiled> compile (const SetPlan& plan, const TrackSource& tracks, const 
         timeline->mixes.push_back ({ m.mix->id, m.start, m.change, m.end, frameAt (m.start), frameAt (m.change), frameAt (m.end) });
 
     compiled.notices = findNotices (*draft, *tempo, options);
+    compiled.notices.insert (compiled.notices.end(), unheard.begin(), unheard.end());
     made->lanes = writeLanes (*draft, *tempo);
     made->hits = placeHits (plan, *draft, *tempo, options, compiled.notices);
     if (options.current != nullptr && options.validFrom > options.start) keepPast (*made, *options.current, compiled.notices);

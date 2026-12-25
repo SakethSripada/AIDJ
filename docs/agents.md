@@ -122,7 +122,7 @@ still limited by its permission in Spritz DJ.
 | `suggest` | Has Spritz DJ try many mixes between two tracks and returns the best |
 | `audition` | Renders a mix or a layer without playing it, and says what is wrong with it, with a picture |
 | `review` | Judges the whole set: energy, repeats, risky mixes, time left |
-| `live` | Loops, effects and the like on the track that is playing, from the next bar or phrase |
+| `live` | Loops, effects, scratches, samples and the like on the track that is playing, from the next bar or phrase |
 | `wait` | Sleeps until something happens, such as a request or a plan that gets short |
 | `requests` | What guests have asked for, with matching tracks |
 | `session` | Undo, the booth, messages, proposals, start and stop |
@@ -138,6 +138,47 @@ tempo = 126 1-33:127
 out.vocals = 0 9-13:off
 in.vol = off 1-9:0~s
 ```
+
+## Performing
+
+Between mixes a set lives from small things done by hand. An agent has them by name, and writes them into the plan or
+plays them live from the next beat, bar or phrase:
+
+```
+perform('roll build', over=i7, to=65, len=8)
+perform('gap', over=i7, to=65)
+hit('impact', over=i7, at=65)
+```
+
+That builds up over 8 bars, leaves out the last beat, and lands on the drop at bar 65 with a hit. No move costs time:
+when it ends, the track is where it would have been and every control is back. In the waves a move has its name, and can
+be dragged, taken out or put there with a right click.
+
+| Move | | Bars |
+|---|---|---|
+| `roll build` | Repeats that halve from a bar to a sixteenth, thinner and thinner. Into a drop, or in place of a weak build | 8 |
+| `filter build` | Everything thins out from below until the drop brings it back at once. The least risky build | 8 |
+| `noise build` | Noise that rises over the music. Over a build that lacks tension, or before a drop without one | 8 |
+| `gate build` | Chops the sound, faster and faster. For pads and long chords | 8 |
+| `wash out` | Drowns the track in its own reverb, and the next beat comes in dry | 4 |
+| `gap` | Silence, usually for the last beat before a drop. The cheapest trick there is, and it always works | 0.25 |
+| `bass out` | Takes the lows away and gives them back on the one. Every 16 or 32 bars, to keep a groove alive | 4 |
+| `voice alone` | Only the voice, for a line that everybody sings | 8 |
+| `drums alone` | Only the drums: a rest for the ears, or room for another melody | 8 |
+| `breakdown` | Takes out drums and bass, with a beat of silence at its end. Makes a break where the track has none | 8 |
+| `echo throw` | The last word or beat flies off in an echo while the track goes on | 0.25 |
+| `echo freeze` | Two beats keep repeating while the track is silent, until it comes back on the one | 4 |
+| `wobble` | A low-pass that opens and closes on every other beat, then on every beat | 4 |
+| `transform` | Cuts the sound with the fader, in sixteenths and faster at the end. Over a long note or a voice | 1 |
+| `scratch` | Forward and back over the first beat. Begin it on a voice, a horn or a snare, not on a pad | 1 |
+| `chirp` | A scratch with the fader closed where the record turns: two short notes to a stroke | 1 |
+| `tape stop` | The record slows down to a stop, and is back in time afterwards. Before a drop or at the end of a line | 1 |
+| `rewind` | The record is pulled back, and goes on as if nothing had happened. Once or twice a night | 1 |
+| `chop` | Plays the half beats of one bar in another order, as with cue pads. Over drums or a riff | 4 |
+| `stutter` | The first half beat over and over, then its beginning twice as fast. Begin it on a word | 1 |
+| `tone play` | One sound as a melody: it starts anew for each note, in another key. Begin it on a long note or a stab | 2 |
+
+`voice alone`, `drums alone` and `breakdown` need the stems of the track.
 
 Good first words to an agent: *"Play a two hour house set for a small bar, starting calm. Read help('guide') first. Keep
 at least 15 minutes planned, and wait between."*

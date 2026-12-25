@@ -27,7 +27,7 @@ std::string printBar (double);
 std::optional<engine::ParamId> findParam (std::string_view name);
 std::string_view printedName (engine::ParamId);
 
-/** Like findParam, but knows "loop", "platter" and "tempo" too, which the engine has no parameters for.
+/** Like findParam, but knows "loop", "shift", "platter" and "tempo" too, which the engine has no parameters for.
     Null if there is no such lane. */
 const engine::ParamInfo* findLaneInfo (std::string_view name);
 std::string_view printedLaneName (std::string_view name);

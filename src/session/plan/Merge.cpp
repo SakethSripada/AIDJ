@@ -93,6 +93,7 @@ Mix mergeOne (Fields f, const Mix& b, const Mix& t, const Mix& o)
 
 Layer mergeOne (Fields f, const Layer& b, const Layer& t, const Layer& o)   { return f.pick ("layer", b, t, o); }
 Hit mergeOne (Fields f, const Hit& b, const Hit& t, const Hit& o)           { return f.pick ("hit", b, t, o); }
+Gesture mergeOne (Fields f, const Gesture& b, const Gesture& t, const Gesture& o)   { return f.pick ("move", b, t, o); }
 
 template <class Thing>
 const Thing* withId (const std::vector<Thing>& list, int id)
@@ -196,6 +197,7 @@ Merged merge (const SetPlan& base, const SetPlan& theirs, const SetPlan& ours, c
     m.plan.mixes = mergeAll ('x', base.mixes, theirs.mixes, ours.mixes, untouched, m.conflicts);
     m.plan.layers = mergeAll ('l', base.layers, theirs.layers, ours.layers, untouched, m.conflicts);
     m.plan.hits = mergeAll ('h', base.hits, theirs.hits, ours.hits, untouched, m.conflicts);
+    m.plan.gestures = mergeAll ('m', base.gestures, theirs.gestures, ours.gestures, untouched, m.conflicts);
     return m;
 }
 
@@ -203,6 +205,7 @@ void tidy (SetPlan& plan, const TrackSource& tracks)
 {
     std::erase_if (plan.layers, [&] (auto& l) { return plan.item (l.over) == nullptr; });
     std::erase_if (plan.hits, [&] (auto& h) { return plan.item (h.over) == nullptr; });
+    std::erase_if (plan.gestures, [&] (auto& g) { return plan.item (g.over) == nullptr; });
     std::erase_if (plan.mixes, [&] (auto& m) { const auto* next = plan.after (m.from); return next == nullptr || next->id != m.to; });
 
     for (std::size_t i = 0; i + 1 < plan.items.size(); ++i)

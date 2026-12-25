@@ -104,6 +104,33 @@ Result<double> readTempoRatio (std::string_view text)
     return Error { shown (text) + " must be half, normal or double" };
 }
 
+Result<float> readAmount (std::string_view text)
+{
+    auto rest = dsp::trimmed (text);
+    const auto number = dsp::takeNumber (rest);
+    rest = dsp::trimmed (rest);
+    const bool isPercent = rest == "%";
+    if (! number || ! (rest.empty() || isPercent)) return Error { shown (text) + " isn't an amount; write 80%" };
+    const auto value = isPercent || *number > 1 ? *number / 100 : *number;
+    if (value < 0 || value > 1) return Error { shown (text) + " is too much; an amount goes from 0% to 100%" };
+    return (float) value;
+}
+
+Result<std::vector<float>> readNotes (std::string_view text)
+{
+    std::vector<float> notes;
+    std::string plain (text);
+    for (auto& c : plain) if (c == ',') c = ' ';
+    for (std::string_view rest = dsp::trimmed (plain); ! rest.empty(); rest = dsp::trimmed (rest))
+    {
+        const auto note = dsp::takeNumber (rest);
+        if (! note || *note < -12 || *note > 12 || (! rest.empty() && rest.front() != ' ')) return Error { shown (text) + " isn't a melody; write semitones from -12 to 12, such as '0 3 5 7'" };
+        notes.push_back ((float) *note);
+    }
+    if (notes.empty() || notes.size() > 64) return Error { "a melody has 1 to 64 notes" };
+    return notes;
+}
+
 std::string printStems (StemMask mask)
 {
     if (mask == allStems) return "all";

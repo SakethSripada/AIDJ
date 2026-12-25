@@ -133,15 +133,22 @@ void compare (Collector out, const Hit& a, const Hit& b)
     out.field ("hit", a == b, std::min (a.atBar, b.atBar), hitText (b).substr (out.object.size() + 1));
 }
 
+void compare (Collector out, const Gesture& a, const Gesture& b)
+{
+    out.field ("move", a == b, std::min (a.atBar, b.atBar), gestureText (b).substr (out.object.size() + 1));
+}
+
 double startOf (const Item& i)      { return i.inBar; }
 double startOf (const Mix&)         { return 0; }
 double startOf (const Layer& l)     { return l.atBar; }
 double startOf (const Hit& h)       { return h.atBar; }
+double startOf (const Gesture& g)   { return g.atBar; }
 
 std::string describe (const Item& i)    { return refOf ('i', i.id) + " " + refOf ('t', i.track) + " " + itemDetails (i, nullptr); }
 std::string describe (const Mix& m)     { return mixLine (m); }
 std::string describe (const Layer& l)   { return refOf ('l', l.id) + " " + refOf ('t', l.track) + " over " + refOf ('i', l.over) + "@" + printBar (l.atBar); }
 std::string describe (const Hit& h)     { return hitText (h); }
+std::string describe (const Gesture& g) { return gestureText (g); }
 
 template <class Thing>
 void compareAll (std::vector<Change>& changes, char letter, const std::vector<Thing>& before, const std::vector<Thing>& after)
@@ -187,6 +194,7 @@ std::vector<Change> changesBetween (const SetPlan& before, const SetPlan& after)
     compareAll (changes, 'x', before.mixes, after.mixes);
     compareAll (changes, 'l', before.layers, after.layers);
     compareAll (changes, 'h', before.hits, after.hits);
+    compareAll (changes, 'm', before.gestures, after.gestures);
     return changes;
 }
 
@@ -274,8 +282,9 @@ std::optional<double> beatOfChange (const Change& c, const SetPlan& before, cons
     }
 
     const auto over = [&] (const auto& list) { for (auto& x : list) if (x.id == id) return x.over; return 0; };
-    int item = c.object[0] == 'l' ? over (before.layers) : over (before.hits);
-    if (item == 0) item = c.object[0] == 'l' ? over (after.layers) : over (after.hits);
+    const auto overIn = [&] (const SetPlan& plan) { return c.object[0] == 'l' ? over (plan.layers) : c.object[0] == 'h' ? over (plan.hits) : over (plan.gestures); };
+    int item = overIn (before);
+    if (item == 0) item = overIn (after);
     const auto beat = beatOf (timeline, item, c.fromBar);
     return beat ? std::optional (*beat + c.laterBeats) : beat;
 }

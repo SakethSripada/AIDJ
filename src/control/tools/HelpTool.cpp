@@ -2,6 +2,7 @@
 #include "control/tools/Tool.h"
 #include "dsp/core/Numbers.h"
 #include "mcp/protocol/ToolDefinitions.h"
+#include "plan/Moves.h"
 #include "plan/Notation.h"
 #include "plan/Styles.h"
 #include "plan/Words.h"
@@ -58,7 +59,7 @@ std::string lanesText()
         text += "\n " + name + " (" + valueRange (all[i]) + ", usually " + plan::printValue (all[i].defaultValue, all[i]) + ")";
     }
 
-    for (const auto* name : { "loop", "platter", "tempo" })
+    for (const auto* name : { "loop", "shift", "platter", "tempo" })
         if (const auto* info = plan::findLaneInfo (name)) text += "\n " + std::string (name) + " (" + std::string (info->description) + ")";
     return text + "\nsettings of effects: " + settings + "\nhelp('echo.time') says more about one";
 }
@@ -68,6 +69,20 @@ std::string stylesText()
     std::string text = "Styles write all lanes of a mix. x7.style = 'bass swap', or style= in mix(). A line you write yourself replaces that lane.";
     for (auto& s : plan::styles())
         text += "\n" + std::string (s.name) + ", " + dsp::printNumber (s.usualBars, 2) + " bars: " + std::string (s.description);
+    return text;
+}
+
+std::string moveText (const plan::Move& m)
+{
+    return std::string (m.name) + ", " + dsp::printNumber (m.usualBars, 3) + (m.usualBars == 1 ? " bar" : " bars") + (m.needsStems ? ", needs stems" : "") + ": " + std::string (m.description);
+}
+
+std::string movesText()
+{
+    std::string text = "Moves are what DJs do by hand in the middle of a track. None costs time: when it is over, the track is where it would have been, and every control is back.\n"
+                       "edit: perform('scratch', over=i8, at=33, len=1), or to=65 for one that is over at a bar. It gets a ref such as m12; m12.len = 2 changes it, remove(m12) takes it away.\n"
+                       "live: perform(i8, 'scratch', at=beat). amount=60% makes filters and effects gentler.";
+    for (auto& m : plan::moves()) text += "\n" + moveText (m);
     return text;
 }
 
@@ -89,6 +104,7 @@ std::string search (const std::string& word)
     };
 
     for (auto& t : tables()) for (auto& c : t.commands) look (line (t.tool, c));
+    for (auto& m : plan::moves()) look (moveText (m));
     for (auto& s : plan::styles()) look (std::string (s.name) + ": " + std::string (s.description));
     const auto all = engine::deckParameters();
     for (std::size_t i = 0; i < all.size(); ++i) look (laneLine (plan::printedName ({ 0, (std::uint8_t) i }), all[i]));
@@ -112,6 +128,7 @@ ToolReply helpTool (const Call& c)
     if (topic == "guide")                           return Answer { std::string (guideText()) };
     if (topic == "metrics")                         return Answer { std::string (metricsText()) };
     if (topic == "lanes" || topic == "lane")        return Answer { lanesText() };
+    if (topic == "moves")                           return Answer { movesText() };
     if (topic == "styles")                          return Answer { stylesText() };
 
     std::string text;
@@ -129,10 +146,12 @@ ToolReply helpTool (const Call& c)
     if (const auto* tool = mcp::findTool (topic)) return Answer { (*tool)["description"].get<std::string>() };
 
     for (auto& s : plan::styles()) if (s.name == topic) return Answer { styleText (s) };
+    if (const auto* move = plan::findMove (topic); move != nullptr && move->name == topic)
+        return Answer { moveText (*move) + "\n" + dsp::printNumber (move->shortestBars, 3) + " to " + dsp::printNumber (move->longestBars, 3) + " bars. edit: perform('" + topic + "', over=i8, at=33)" };
     if (const auto* info = plan::findLaneInfo (topic)) return Answer { laneLine (plan::printedLaneName (topic), *info) };
     if (topic.size() > 2) text = search (topic);
 
-    const std::string topics = "Topics: guide, lanes, styles, metrics, edit, live, session, jobs, the name of a style, a lane or a command";
+    const std::string topics = "Topics: guide, lanes, styles, moves, metrics, edit, live, session, jobs, the name of a style, a lane or a command";
     if (text.empty()) return Answer { "nothing about " + foreign (topic, 40) + ". " + topics };
     return Answer { text };
 }

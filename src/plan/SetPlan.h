@@ -39,10 +39,12 @@ struct Curve
 };
 
 /** One parameter of a deck that moves: "low", "vocals", "echo", "echo.time". See engine::deckParameters().
-    Two more exist only in plans:
+    Three more exist only in plans:
 
     "loop"     how many beats repeat from where the track is when the lane says so. Another length starts from the
                same place, and off goes on behind the loop. Its values jump, never glide.
+    "shift"    how many beats before (less than 0) or after its usual place the track is played, as with cue pads. Its
+               values jump. Back at 0 it is where it would have been.
     "platter"  the speed of the record in relation to its tempo, without key lock: 0 is a stop, less goes backward.
                Back at 100% it is where it would have been. */
 struct Lane
@@ -138,6 +140,21 @@ struct Hit
     bool operator== (const Hit&) const = default;
 };
 
+/** Something that DJs do with their hands, by its name: "scratch", "roll build". See Moves.h. It becomes lanes when the
+    plan is compiled, so that here it stays one thing which can be moved, changed and taken away. */
+struct Gesture
+{
+    int id = 0;                                 // m4
+    int over = 0;                               // item
+    double atBar = 0;                           // of its track
+    std::string move;
+    double bars = 1;
+    float amount = 1;                           // of its filters and effects, 0 to 1
+    std::vector<float> notes;                   // semitones, for "tone play"
+    std::string author;
+    bool operator== (const Gesture&) const = default;
+};
+
 struct SetPlan
 {
     double startBpm = 0;                        // 0: that of the first track
@@ -145,6 +162,7 @@ struct SetPlan
     std::vector<Mix> mixes;                     // one between each two neighbors
     std::vector<Layer> layers;
     std::vector<Hit> hits;
+    std::vector<Gesture> gestures;
     int nextId = 1;
 
     std::string goal;                           // what the set should do, in words

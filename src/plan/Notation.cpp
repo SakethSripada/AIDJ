@@ -72,7 +72,7 @@ Result<Curve::Step> parseStep (std::string_view word, const engine::ParamInfo& p
 
     const bool isJump = *end - *start < tiny;
     if (isJump && isBent) return Error { quoted (whole) + " is a jump, which can't bend; write 9-17: for a glide" };
-    if (! isJump && (param.id == "loop" || param.unit == Unit::mask || param.unit == Unit::toggle))
+    if (! isJump && (param.id == "loop" || param.id == "shift" || param.unit == Unit::mask || param.unit == Unit::toggle))
         return Error { std::string (param.id) + " can only jump, so write " + std::string (bars.substr (0, dash)) + ":" + std::string (value) };
 
     return Curve::Step { *start, isJump ? *start : *end, *reached, isJump ? Shape::jump : *shape };

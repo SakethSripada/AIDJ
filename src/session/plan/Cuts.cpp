@@ -36,6 +36,7 @@ plan::SetPlan restOf (const plan::SetPlan& whole, int id, double bar, double hea
     const auto isOver = [&] (int over, double atBar) { return plan.item (over) == nullptr || (over == id && atBar < bar); };
     std::erase_if (plan.layers, [&] (auto& l) { return isOver (l.over, l.atBar); });
     std::erase_if (plan.hits, [&] (auto& h) { return isOver (h.over, h.atBar); });
+    std::erase_if (plan.gestures, [&] (auto& g) { return isOver (g.over, g.atBar); });
     std::erase_if (plan.mixes, [&] (auto& m) { return plan.item (m.from) == nullptr || (m.from == id && m.atBar < bar); });
     plan.startBpm = 0;
     return plan;

@@ -69,6 +69,7 @@ Hearing::Hearing (plan::SetPlan p, int f, TrackId t, const Sources& s)
     for (const auto& m : plan.mixes) next = std::max (next, m.id + 1);
     for (const auto& l : plan.layers) next = std::max (next, l.id + 1);
     for (const auto& h : plan.hits) next = std::max (next, h.id + 1);
+    for (const auto& g : plan.gestures) next = std::max (next, g.id + 1);
     mix = next + 1;
 }
 

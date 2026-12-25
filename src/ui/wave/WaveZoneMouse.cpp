@@ -1,3 +1,4 @@
+#include "plan/Moves.h"
 #include "ui/deck/CueMenu.h"
 #include "ui/support/Format.h"
 #include "ui/wave/WaveZone.h"
@@ -53,7 +54,7 @@ void WaveZone::mouseDown (const juce::MouseEvent& e)
             return;
         }
     if (chosen) { chosen.reset(); repaint(); }
-    if (e.mods.isPopupMenu()) return openLaneMenu (deck);
+    if (e.mods.isPopupMenu()) return openLaneMenu (deck, axis().toBeat (at.x));
     dragDeck = deck;
 
     if (gridEdit != nullptr && deck == gridDeck)
@@ -254,13 +255,29 @@ void WaveZone::openMoveMenu (const PlannedMove& move)
     menu.showMenuAsync (juce::PopupMenu::Options().withMousePosition().withDeletionCheck (*this));
 }
 
-void WaveZone::openLaneMenu (int deck)
+juce::PopupMenu WaveZone::menuOfMoves (int deck, double beat)
+{
+    juce::PopupMenu menu;
+    for (auto& m : plan::moves())
+    {
+        const auto script = moves.addScript (deck, beat, m.name, source.snapshot().beat);
+        if (script.empty()) return {};
+        const juce::String name (std::string (m.name));
+        const auto label = name.substring (0, 1).toUpperCase() + name.substring (1);
+        const auto& track = source.deck (deck).track;
+        menu.addItem (label, ! m.needsStems || track == nullptr || track->hasStems, false, [safe = SafePointer (this), script, label] { if (safe && safe->onEdit) safe->onEdit (script, label); });
+    }
+    return menu;
+}
+
+void WaveZone::openLaneMenu (int deck, std::optional<double> beat)
 {
     juce::PopupMenu menu;
     const auto safe = SafePointer (this);
     const auto& track = source.deck (deck).track;
     menu.addItem ("Edit the beat grid", track != nullptr && track->analysis != nullptr, false, [safe, deck] { if (safe && safe->onEditGrid) safe->onEditGrid (deck); });
     menu.addItem ("Give this deck back to the plan", source.snapshot().decks[(std::size_t) deck].isTaken, false, [safe, deck] { if (safe) safe->source.giveBackDeck (deck); });
+    if (const auto list = beat ? menuOfMoves (deck, *beat) : juce::PopupMenu(); list.getNumItems() > 0) menu.addSubMenu ("Put a move here", list);
     menu.addSeparator();
     menu.addSectionHeader ("Colors of the waves");
     for (const auto& [name, value] : { std::pair ("Low, mid and high", Style::bands), std::pair ("Color of the deck", Style::deckColor), std::pair ("Four stems", Style::stems) })
@@ -315,7 +332,7 @@ Hint WaveZone::hintAt (juce::Point<int> at, juce::ModifierKeys)
     if (at.x < size::laneHeader) return state.isTaken ? Hint { name + ", held by you", { { "Click", "Give it back" } } } : Hint { name, {} };
     if (gridEdit != nullptr && deck == gridDeck) return { "Beat grid of " + name, { { "Drag", "Move the lines" }, { "Alt drag", "Stretch" }, { "Enter", "Save" }, { "Esc", "Leave it" } } };
     if (! state.isLoaded) return { name, { { "Drop a track", "Load" }, { "Wheel", "Zoom" } } };
-    return { name, { { "Drag", state.isPlaying ? "Nudge" : "Move the track" }, { "Wheel", "Zoom" }, { "Sideways wheel", "Look ahead" }, { "Right click", "Grid, colors" } } };
+    return { name, { { "Drag", state.isPlaying ? "Nudge" : "Move the track" }, { "Wheel", "Zoom" }, { "Sideways wheel", "Look ahead" }, { "Right click", "Moves, grid, colors" } } };
 }
 
 //==============================================================================

@@ -147,7 +147,8 @@ private:
     void dropCue();
     void openCueMenu (const CueMark&);
     void openMoveMenu (const PlannedMove&);
-    void openLaneMenu (int deck);
+    void openLaneMenu (int deck, std::optional<double> beat = {});     // the beat of the set under the mouse
+    juce::PopupMenu menuOfMoves (int deck, double beat);
     void paintLane (PixelCanvas&, int index, const WaveAxis&, float scale);
     void paintWave (PixelCanvas&, const WaveLane&, juce::Rectangle<int> area, const WaveAxis&, int stem);
     void paintGrid (const WaveLane&, juce::Rectangle<int> area, const WaveAxis&, float scale);

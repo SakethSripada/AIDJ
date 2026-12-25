@@ -14,6 +14,8 @@ constexpr CommandHelp live[] {
     { "fx", "fx(i7, echo, 40%, len=1)", "An effect such as echo, reverb, flanger, gate or roll, for len bars" },
     { "filter", "filter(i7, 0.3, over=4)", "One knob: below 0 takes the highs away, above 0 the lows. 0 is off" },
     { "fade", "fade(i7, -6, over=8)", "Level of the whole track" },
+    { "perform", "perform(i7, 'roll build', to=phrase, len=8)", "What DJs do by hand: scratches, builds, chops, tape stops. help('moves') lists them. at= says where it begins, to= where it is over. The next bar if neither is given" },
+    { "hit", "hit(i7, 'impact', at=phrase, gain=-3)", "A one-shot from the sampler" },
     { "hold", "hold(8)", "The track plays so many bars longer, and what follows comes later. Alone in its script" },
     { "skip", "skip(style='echo out')", "The next mix begins as soon as it can. Alone in its script" } };
 
@@ -87,6 +89,14 @@ Stems
  A voice alone shows what separation did to it. Keep something under it, or keep it short.
  For a mashup, layer the vocals of one track over another in the same key: l = layer(t5, over=i7, at=33, len=16, stems='vocals').
  Then i7.vocals = 0 33:off if the lower one sings as well. Bars in the lanes of an item count from where it comes in.
+
+Performing
+ Between mixes a set lives from small things done by hand. help('moves') lists them; perform('...', over=i7, at=33) puts one into the plan.
+ A track that plays for 3 minutes can take two or three: bass out before a phrase, a build into a drop that needs one, one surprise.
+ Lead into the drop with to=65: a build of 8 bars, then gap over its last beat, then hit('impact', over=i7, at=65).
+ Scratch, stutter, tone play and chop need the right sound under them. track shows where a voice, a riff or bare drums begin.
+ The same move at most twice in half an hour, and none over a line that people sing. In a warm-up almost none.
+ A routine is a chain on neighboring bars, such as chop for 4, stutter for 1, tape stop for 1 into the drop. Listen to it with audition or review.
 
 Checking
  Audition what is risky: every layer, voices on both sides, keys that don't fit, doubtful grids, long blends, anything you wrote by hand.

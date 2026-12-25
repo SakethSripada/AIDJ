@@ -55,7 +55,7 @@ std::string beatsOf (double x)                  { return dsp::printNumber (x, 2)
 /** Whether a track leaves its own time, in a loop or under a hand on the platter. */
 bool leavesTime (const std::vector<plan::Lane>& lanes)
 {
-    return std::any_of (lanes.begin(), lanes.end(), [] (auto& l) { const auto name = plan::printedLaneName (l.param); return name == "loop" || name == "platter"; });
+    return std::any_of (lanes.begin(), lanes.end(), [] (auto& l) { const auto name = plan::printedLaneName (l.param); return name == "loop" || name == "shift" || name == "platter"; });
 }
 }
 

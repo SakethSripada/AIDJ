@@ -1,4 +1,5 @@
 #include "PlannedMoves.h"
+#include "plan/Moves.h"
 #include "plan/Notation.h"
 #include "ui/support/Format.h"
 #include <algorithm>
@@ -141,8 +142,31 @@ bool PlannedMoves::update (std::shared_ptr<const session::State> state, const st
         addLanes (mix.inLanes, mix.to, mix.id, in->deck, place->startBeat, place->endBeat);
     }
 
+    addGestures();
     std::stable_sort (moves.begin(), moves.end(), [] (auto& a, auto& b) { return a.startBeat < b.startBeat; });
     return true;
+}
+
+void PlannedMoves::addGestures()
+{
+    for (auto& g : current->plan->gestures)
+    {
+        const auto* place = current->timeline->find (g.over);
+        const auto* item = current->plan->item (g.over);
+        const auto after = place != nullptr && item != nullptr ? plan::barsAfterEntry (*item, g.atBar) : std::nullopt;
+        if (! after) continue;
+
+        PlannedMove move;
+        move.kind = PlannedMove::Kind::gesture;
+        move.deck = place->deck;
+        move.startBeat = place->startBeat + *after * 4.0;
+        move.endBeat = move.startBeat + g.bars * 4.0;
+        const juce::String name (g.move);
+        move.label = name.substring (0, 1).toUpperCase() + name.substring (1) + ", " + lengthText (g.bars * 4.0);
+        move.item = g.over;
+        move.gesture = g.id;
+        moves.push_back (move);
+    }
 }
 
 void PlannedMoves::addLanes (const std::vector<plan::Lane>& lanes, int item, int mix, int deck, double startBeat, double endBeat)
@@ -242,6 +266,13 @@ std::string PlannedMoves::moveScript (const PlannedMove& move, double beats, dou
         return "x" + std::to_string (mix->id) + ".at " + (beats > 0 ? "+= " : "-= ") + juce::String (std::abs (beats) / 4.0).toStdString();
     }
 
+    if (move.gesture != 0)
+    {
+        for (auto& g : current->plan->gestures)
+            if (g.id == move.gesture && g.atBar * 4.0 + beats >= 0.0) return "m" + std::to_string (g.id) + ".at = " + plan::printBar (g.atBar + beats / 4.0);
+        return {};
+    }
+
     const auto* before = laneOf (move);
     if (before == nullptr) return {};
     auto lane = *before;
@@ -262,10 +293,23 @@ std::string PlannedMoves::moveScript (const PlannedMove& move, double beats, dou
 std::string PlannedMoves::removeScript (const PlannedMove& move, double nowBeat) const
 {
     if (move.startBeat < nowBeat + lockedBeats) return {};
+    if (move.gesture != 0) return "remove(m" + std::to_string (move.gesture) + ")";
     const auto* before = laneOf (move);
     if (before == nullptr) return {};
     auto lane = *before;
     lane.curve.steps.erase (lane.curve.steps.begin() + move.step);
     return scriptFor (move, lane);
+}
+
+std::string PlannedMoves::addScript (int deck, double setBeat, std::string_view move, double nowBeat) const
+{
+    if (current == nullptr || current->timeline == nullptr || setBeat < nowBeat + lockedBeats) return {};
+    for (auto& place : current->timeline->places)
+        if (! place.isLayer && place.deck == deck && place.startBeat <= setBeat && setBeat < place.endBeat)
+        {
+            const double bar = std::round (place.trackBeatAt (setBeat) / 4.0);
+            return "perform('" + std::string (move) + "', over=i" + std::to_string (place.id) + ", at=" + plan::printBar (std::max (0.0, bar)) + ")";
+        }
+    return {};
 }
 }

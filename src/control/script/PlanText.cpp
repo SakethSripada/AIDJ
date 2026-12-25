@@ -2,7 +2,9 @@
 #include "control/script/Foreign.h"
 #include "control/script/MixPlaces.h"
 #include "control/script/Values.h"
+#include "dsp/core/Numbers.h"
 #include "plan/Notation.h"
+#include <cmath>
 
 namespace spritz::control
 {
@@ -72,5 +74,15 @@ std::string layerDetails (const Layer& l)
 std::string hitText (const Hit& h)
 {
     return refOf ('h', h.id) + " " + foreign (h.sample, 60) + " over " + refOf ('i', h.over) + "@" + printBar (h.atBar) + (h.endsThere ? " ends there" : "") + gainText (h.gainDb);
+}
+
+std::string gestureText (const Gesture& g)
+{
+    auto text = refOf ('m', g.id) + " " + g.move + " over " + refOf ('i', g.over) + "@" + printBar (g.atBar) + " len=" + printBars (g.bars);
+    if (g.amount != 1) text += " amount=" + std::to_string ((int) std::lround (g.amount * 100)) + "%";
+    if (g.notes.empty()) return text;
+    text += " notes='";
+    for (std::size_t i = 0; i < g.notes.size(); ++i) text += (i > 0 ? " " : "") + dsp::printNumber (g.notes[i], 2);
+    return text + "'";
 }
 }

@@ -5,6 +5,7 @@
 #include "music/Stem.h"
 #include <string>
 #include <string_view>
+#include <vector>
 
 /** Values that agents write, read with errors that say what would have been right. */
 namespace spritz::control
@@ -20,6 +21,9 @@ Result<float> readDecibels (std::string_view text);     // -24 to +12
 Result<bool> readSwitch (std::string_view text);        // on, off, yes, no
 Result<StemMask> readStems (std::string_view text);     // "vocals", "drums bass", "all"
 Result<double> readTempoRatio (std::string_view text);  // half, normal, double
+
+Result<float> readAmount (std::string_view text);       // "80%" or 0.8, up to 1
+Result<std::vector<float>> readNotes (std::string_view text);   // "0 3 5 7", semitones from -12 to 12
 
 std::string printStems (StemMask);
 std::string printBars (double);                         // "32", "0.5"

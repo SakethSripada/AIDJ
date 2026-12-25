@@ -68,6 +68,8 @@ Status PlanEditor::run (const Statement& s)
         for (auto& l : edited.layers) if (l.id == id) return setLayer (l, s);
     if (const auto id = (int) refNumber (*ref, 'h'); id != 0)
         for (auto& h : edited.hits) if (h.id == id) return setHit (h, s);
+    if (const auto id = (int) refNumber (*ref, 'm'); id != 0)
+        for (auto& g : edited.gestures) if (g.id == id) return setGesture (g, s);
 
     return Error { "there is no " + shortened (*ref, 40) + " in the plan" };
 }
@@ -79,9 +81,10 @@ constexpr CommandHelp commandTable[] {
     { "mix", "mix(i8, i9, at=97, in=1, len=16, switch=9, style='bass swap')", "Writes the mix between two neighbors anew. at is a bar of the one that leaves, in of the one that comes, switch the bar of the mix where the new one takes over. The second can be a track such as t812, which is then added" },
     { "replace", "replace(i9, t812, in=1, out=65)", "Another track in the same place. Its loops, lanes and layers go; the mixes around it stay and find new bars" },
     { "move", "move(i9, before=i8)", "To another place in the order: before= or after=" },
-    { "remove", "remove(i9)", "An item, a layer l3 or a hit h2. remove(auto) takes away what the autopilot has added" },
+    { "remove", "remove(i9)", "An item, a layer l3, a hit h2 or a move m4. remove(auto) takes away what the autopilot has added" },
     { "layer", "layer(t812, over=i8, at=33, in=1, len=16, stems='vocals', key=0, gain=-2, beats=normal)", "Another track on top, in time, for a mashup. at is a bar of the item below" },
     { "hit", "hit('impact', over=i8, at=65, gain=-3, ends=no)", "A one-shot from the sampler. ends=yes makes a riser end there instead of starting there" },
+    { "perform", "perform('roll build', over=i8, to=65, len=8, amount=100%)", "What DJs do by hand: scratches, builds, chops, tape stops. help('moves') lists them. at= is the bar of the item where it begins, or to= the one where it is over, such as the drop" },
     { "loop", "i8.loop(33, len=4, times=2)", "Bars 33 to 36 play twice instead of once. Everything after comes later", true },
     { "unloop", "i8.unloop(33)", "Takes the loop at that bar away", true },
     { "skip", "i8.skip(41, to=57)", "Goes from bar 41 straight to bar 57, such as over a second verse", true },
@@ -97,7 +100,8 @@ Status PlanEditor::runCall (const Statement& s)
 
     static const std::map<std::string_view, Command> commands {
         { "add", &PlanEditor::add }, { "mix", &PlanEditor::mix }, { "replace", &PlanEditor::replace }, { "move", &PlanEditor::move },
-        { "remove", &PlanEditor::remove }, { "layer", &PlanEditor::layer }, { "hit", &PlanEditor::hit } };
+        { "remove", &PlanEditor::remove }, { "layer", &PlanEditor::layer }, { "hit", &PlanEditor::hit },
+        { "perform", &PlanEditor::perform } };
     static const std::map<std::string_view, Method> methods {
         { "loop", &PlanEditor::loop }, { "unloop", &PlanEditor::unloop }, { "skip", &PlanEditor::skip }, { "unskip", &PlanEditor::unskip } };
 
@@ -105,8 +109,8 @@ Status PlanEditor::runCall (const Statement& s)
 
     if (known == std::end (commandTable))
     {
-        const auto nearest = nearestWord (s.name, { "add", "mix", "replace", "move", "remove", "layer", "hit", "loop", "unloop", "skip", "unskip" });
-        return Error { "no command " + shown (s.name) + (nearest.empty() ? "; there are add mix replace move remove layer hit, and i9.loop i9.skip" : "; did you mean " + nearest + "?") };
+        const auto nearest = nearestWord (s.name, { "add", "mix", "replace", "move", "remove", "layer", "hit", "perform", "loop", "unloop", "skip", "unskip" });
+        return Error { "no command " + shown (s.name) + (nearest.empty() ? "; there are add mix replace move remove layer hit perform, and i9.loop i9.skip" : "; did you mean " + nearest + "?") };
     }
 
     const std::string usage (known->example);
@@ -119,7 +123,7 @@ Status PlanEditor::runCall (const Statement& s)
 
     if (! s.binding.empty())
     {
-        if (refNumber (s.binding, s.binding.front()) != 0 && std::string_view ("itxlh").find (s.binding.front()) != std::string_view::npos)
+        if (refNumber (s.binding, s.binding.front()) != 0 && std::string_view ("itxlhm").find (s.binding.front()) != std::string_view::npos)
             return Error { shown (s.binding) + " looks like something in the plan; choose another name" };
         names[s.binding] = *made;
     }
@@ -134,7 +138,7 @@ Result<std::string> PlanEditor::refOf (std::string_view text) const
     if (const auto found = names.find (name); found != names.end()) return found->second;
     if (lostNames.count (name) > 0) return Error {};        // the line that should have made it says why
 
-    for (const char letter : { 'i', 'x', 't', 'l', 'h' })
+    for (const char letter : { 'i', 'x', 't', 'l', 'h', 'm' })
         if (refNumber (text, letter) != 0) return name;
 
     return Error { shown (text) + " isn't known; use refs such as i7, x7 or t812, or a name given above with a = add(...)" };
@@ -201,6 +205,7 @@ void PlanEditor::removeItem (int id)
     std::erase_if (edited.mixes, [id] (auto& m) { return m.from == id || m.to == id; });
     std::erase_if (edited.layers, [id] (auto& l) { return l.over == id; });
     std::erase_if (edited.hits, [id] (auto& h) { return h.over == id; });
+    std::erase_if (edited.gestures, [id] (auto& g) { return g.over == id; });
 }
 
 void PlanEditor::repairMixes()

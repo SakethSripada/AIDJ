@@ -10,7 +10,7 @@ namespace spritz::ui
 /** Something that the plan will do to a deck, as it is drawn on the wave and listed under Next. */
 struct PlannedMove
 {
-    enum class Kind { start, end, glide, jump, loop, skip };
+    enum class Kind { start, end, glide, jump, loop, skip, gesture };
 
     Kind kind = Kind::glide;
     int deck = 0;
@@ -20,6 +20,7 @@ struct PlannedMove
     std::optional<engine::ParamId> param;
     float from = 0, to = 0;                     // in the unit of the parameter
     int step = -1;                              // of its curve
+    int gesture = 0;                            // a scratch, a build or the like
 
     bool isPoint() const                        { return endBeat <= startBeat; }
     bool operator== (const PlannedMove&) const = default;
@@ -46,10 +47,14 @@ public:
         as with what has begun or is about to. */
     std::string moveScript (const PlannedMove&, double beats, double nowBeat) const;
     std::string removeScript (const PlannedMove&, double nowBeat) const;
+    /** Puts a scratch, a build or the like at the bar nearest to a beat of the set. Empty where the plan has no track
+        on that deck, or where it is too late. */
+    std::string addScript (int deck, double setBeat, std::string_view move, double nowBeat) const;
     /** What begins within two bars stays as it is, so that nothing shifts under the playhead. */
     static constexpr double lockedBeats = 8.0;
 
 private:
+    void addGestures();
     const plan::Lane* laneOf (const PlannedMove&) const;
     std::string scriptFor (const PlannedMove&, const plan::Lane&) const;
 

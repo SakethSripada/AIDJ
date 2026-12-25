@@ -45,6 +45,59 @@ void addRuns (std::vector<PlatterRun>& runs, const Voice& v, const std::vector<L
     if (! run.points.empty()) runs.push_back (std::move (run));
 }
 
+/** The way of the voice with what the lane "shift" does to it. The way itself stays as it is, since everything that
+    is laid on the item is placed by it. */
+std::vector<Route::Stretch> shiftedParts (const Voice& v)
+{
+    const auto parts = v.route.parts();
+    std::vector<Route::Stretch> result (parts.begin(), parts.end());
+    const double last = v.track->analysis->grid.beatAt (v.track->analysis->seconds);
+
+    const auto shift = [&] (double from, double until, double beats)
+    {
+        if (beats == 0 || until <= from + tiny) return;
+        std::vector<Route::Stretch> next;
+        for (const auto& s : result)
+        {
+            const double a = std::max (from, s.set), b = std::min (until, s.setEnd());
+            if (b <= a + tiny) { next.push_back (s); continue; }
+            const auto piece = [&] (double start, double end, double by)
+            {
+                if (end > start + tiny) next.push_back ({ start, s.track + (start - s.set) / v.ratio() + by, end - start, by != 0 || s.isRound });
+            };
+            const double first = s.track + (a - s.set) / v.ratio() + beats / v.ratio();
+            piece (s.set, a, 0);
+            // Before the track and after it there is nothing to play.
+            piece (a, b, first >= 0 && first + (b - a) / v.ratio() <= last ? beats / v.ratio() : 0);
+            piece (b, s.setEnd(), 0);
+        }
+        result = std::move (next);
+    };
+
+    const auto apply = [&] (const std::vector<Lane>& lanes, double origin, double from, double until)
+    {
+        const auto* lane = laneOf (lanes, "shift");
+        if (lane == nullptr) return;
+        double at = origin, beats = lane->curve.first;
+        for (const auto& s : lane->curve.steps)
+        {
+            const double next = origin + s.endBar * 4;
+            shift (std::max (from, at), std::min (until, next), beats);
+            at = next;
+            beats = s.value;
+        }
+        shift (std::max (from, at), until, beats);
+    };
+
+    // As with the platter, a mix comes before the item.
+    const double inEnd = std::min (v.inEnd(), v.outStart);
+    const bool mixDecides = v.in != nullptr && laneOf (v.in->inLanes, "shift") != nullptr;
+    if (mixDecides)         apply (v.in->inLanes, v.start, v.start, inEnd);
+    apply (v.lanes(), v.start, mixDecides ? inEnd : v.start, v.outStart);
+    if (v.out != nullptr)   apply (v.out->outLanes, v.outStart, v.outStart, v.end);
+    return result;
+}
+
 /** Puts anchors and spans of tape together. */
 class TapeWriter
 {
@@ -178,6 +231,7 @@ std::vector<engine::Segment> segmentsOf (const Voice& v, const std::vector<Platt
 {
     std::vector<engine::Segment> result;
     const bool keyLock = v.isLayer() || v.item->keyLock;
+    const auto parts = shiftedParts (v);
 
     const auto finish = [&] (engine::Segment s, double start, double end)
     {
@@ -199,7 +253,7 @@ std::vector<engine::Segment> segmentsOf (const Voice& v, const std::vector<Platt
     {
         TapeWriter tape (v.track->analysis->grid, tempo.sampleRate(), v.ratio());
 
-        for (const auto& s : v.route.parts())
+        for (const auto& s : parts)
         {
             const double start = std::max (from, s.set), end = std::min (to, s.setEnd());
             if (end > start + tiny) tape.add (start, s.track + (start - s.set) / v.ratio(), end - start, s.isRound);

@@ -1,6 +1,7 @@
 #include "Desk.h"
 #include "control/tools/HelpTexts.h"
 #include "library/Library.h"
+#include "plan/Moves.h"
 #include "plan/Styles.h"
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_string.hpp>
@@ -64,6 +65,10 @@ TEST_CASE ("every example of edit works")
     }
     for (auto& s : plan::styles()) scripts.push_back ("mix(i8, i9, len=" + std::to_string (std::max (1, (int) s.usualBars)) + ", style='" + std::string (s.name) + "')");
 
+    // Of the moves that need stems i7 has them.
+    for (auto& m : plan::moves()) scripts.push_back ("m = perform('" + std::string (m.name) + "', over=i7, at=33)\nm.at = 34\nm.amount = 60%");
+    scripts.push_back ("m = perform('tone play', over=i7, at=33, notes='0 3 5 7')\nm.notes = '0 7'\nremove(m)");
+
     for (auto& script : scripts)
     {
         FakeHost host;
@@ -79,7 +84,7 @@ TEST_CASE ("every example of edit works")
 TEST_CASE ("every example of live works, and lands after the fence")
 {
     std::vector<std::string> scripts { mcp::liveExample };
-    for (const auto* more : { "jump(i7, 97)", "stem(i7, vocals, off, over=2)", "eq(i7, low, -6)", "filter(i7, 0.3)", "filter(i7, -0.5)", "fade(i7, -6, over=8)", "hold(8)", "loop(i7, len=1/4, at=beat)" }) scripts.push_back (more);
+    for (const auto* more : { "jump(i7, 97)", "stem(i7, vocals, off, over=2)", "eq(i7, low, -6)", "filter(i7, 0.3)", "filter(i7, -0.5)", "fade(i7, -6, over=8)", "hold(8)", "loop(i7, len=1/4, at=beat)", "perform(i7, 'scratch', at=beat)", "perform(i7, 'tone play', at=bar, notes='0 3 5', amount=50%)", "perform(i7, 'gap', to=phrase)" }) scripts.push_back (more);
     for (auto& c : liveCommands()) scripts.push_back (std::string (c.example));
 
     for (auto& script : scripts)
@@ -156,6 +161,8 @@ TEST_CASE_METHOD (Booth, "help knows everything it names")
 {
     std::vector<std::string> topics { "lanes", "styles", "metrics", "guide", "edit", "live", "session", "jobs", "wait", "echo", "vol", "tempo" };
     for (auto& s : plan::styles()) topics.push_back (std::string (s.name));
+    for (auto& m : plan::moves()) topics.push_back (std::string (m.name));
+    for (const auto* t : { "moves", "shift", "platter" }) topics.push_back (t);
     for (const auto& table : { planCommands(), liveCommands(), sessionCommands(), jobsCommands() })
         for (auto& c : table) topics.push_back (std::string (c.name));
 
@@ -325,6 +332,19 @@ TEST_CASE_METHOD (Booth, "live needs the booth, and leaves what a person holds")
     host.takeDeck (deck, false);
     host.change ([] (session::State& s) { s.mode = session::Mode::handsOn; });
     CHECK_THAT (fails ("live", { { "script", "loop(i7)" } }), ContainsSubstring ("taken over"));
+}
+
+TEST_CASE_METHOD (Booth, "moves say what is wrong with them")
+{
+    const auto edit = [&] (std::string script) { return fails ("edit", { { "script", script }, { "label", "Try" } }); };
+    CHECK_THAT (edit ("perform('scrach', over=i7, at=33)"), ContainsSubstring ("did you mean 'scratch'"));
+    CHECK_THAT (edit ("perform('scratch', over=i7)"), ContainsSubstring ("needs a move and its place"));
+    CHECK_THAT (edit ("perform('scratch', over=i7, at=33, len=40)"), ContainsSubstring ("len"));
+    CHECK_THAT (edit ("perform('tone play', over=i7, at=33, notes='0 44')"), ContainsSubstring ("semitones"));
+    CHECK_THAT (edit ("perform('roll build', over=i7, to=3)"), ContainsSubstring ("shorter len"));
+
+    ok ("edit", { { "script", "perform('roll build', over=i7, to=65, len=8)" }, { "label", "Build" } });
+    CHECK_THAT (ok ("plan", { { "what", "i7" } }), ContainsSubstring ("roll build over i7@57 len=8"));
 }
 
 TEST_CASE_METHOD (Booth, "live says what is wrong, and does all or nothing")

@@ -30,6 +30,7 @@ plan::SetPlan upTo (const plan::SetPlan& plan, int from)
     std::erase_if (result.mixes, [&] (auto& m) { return result.item (m.from) == nullptr || result.item (m.to) == nullptr; });
     std::erase_if (result.layers, [&] (auto& l) { return result.item (l.over) == nullptr; });
     std::erase_if (result.hits, [&] (auto& h) { return result.item (h.over) == nullptr; });
+    std::erase_if (result.gestures, [&] (auto& g) { return result.item (g.over) == nullptr; });
     return result;
 }
 

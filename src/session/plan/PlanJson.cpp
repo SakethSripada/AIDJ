@@ -14,6 +14,7 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT (Skip, fromBar, toBar)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT (Item, id, track, inBar, outBar, loops, skips, semitones, gainDb, tempoRatio, keyLock, lanes, isAutomatic, author, why)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT (Layer, id, over, atBar, track, inBar, bars, stems, loops, semitones, gainDb, tempoRatio, lanes, author, why)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT (Hit, id, over, atBar, sample, gainDb, endsThere, author)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT (Gesture, id, over, atBar, move, bars, amount, notes, author)
 
 // By hand, since its tempo may be missing.
 static void to_json (nlohmann::json& j, const Mix& m)
@@ -42,7 +43,7 @@ static void from_json (const nlohmann::json& j, Mix& m)
     if (j.contains ("tempo")) m.tempo = j.at ("tempo").get<Curve>();
 }
 
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT (SetPlan, startBpm, items, mixes, layers, hits, nextId, goal)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT (SetPlan, startBpm, items, mixes, layers, hits, gestures, nextId, goal)
 }
 
 namespace spritz::session

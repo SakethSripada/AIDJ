@@ -49,7 +49,7 @@ private:
 
     // Each returns the ref of what it made, or nothing.
     Result<std::string> add (Arguments&), mix (Arguments&), replace (Arguments&), move (Arguments&), remove (Arguments&),
-                        layer (Arguments&), hit (Arguments&);
+                        layer (Arguments&), hit (Arguments&), perform (Arguments&);
     Result<std::string> loop (std::string_view object, Arguments&), unloop (std::string_view object, Arguments&),
                         skip (std::string_view object, Arguments&), unskip (std::string_view object, Arguments&);
 
@@ -57,6 +57,8 @@ private:
     Status setMix (plan::Mix&, const Statement&);
     Status setLayer (plan::Layer&, const Statement&);
     Status setHit (plan::Hit&, const Statement&);
+    Status setGesture (plan::Gesture&, const Statement&);
+    Status check (const plan::Gesture&) const;              // whether it fits where it is
 
     Result<std::string> refOf (std::string_view) const;     // resolves names
     Result<plan::Item*> itemAt (std::string_view);

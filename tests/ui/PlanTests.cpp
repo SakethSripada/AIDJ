@@ -1,4 +1,5 @@
 #include "UiFixture.h"
+#include "plan/Notation.h"
 #include "ui/agent/AgentLine.h"
 #include "ui/agent/AgentStatus.h"
 #include "ui/agent/PanelRows.h"
@@ -45,6 +46,38 @@ TEST_CASE ("The bass is gone from the picture where the plan has taken it out")
     CHECK (p.moves.changesSound (bassOut->item));
     CHECK (p.moves.soundAt (bassOut->item, bassOut->startBeat - 0.1, {}).low == Catch::Approx (1.0f));
     CHECK (p.moves.soundAt (bassOut->item, bassOut->endBeat, {}).low < 0.05f);
+}
+
+TEST_CASE ("Scratches and builds stand in the waves, and can be put there, moved and taken out")
+{
+    Planned p (DemoSource::Scene::beforeMix);
+    const double now = p.source.snapshot().beat;
+    const auto places = p.source.state()->timeline->places;
+    const auto playing = std::find_if (places.begin(), places.end(), [now] (auto& s) { return s.startBeat <= now && now < s.endBeat; });
+    REQUIRE (playing != places.end());
+    const auto& first = *playing;
+    const double bar = std::ceil ((first.trackBeatAt (now) + 12) / 4);
+    const double beat = now + bar * 4 - first.trackBeatAt (now);
+
+    const auto script = p.moves.addScript (first.deck, beat + 1, "scratch", now);
+    CHECK (script == "perform('scratch', over=i" + std::to_string (first.id) + ", at=" + plan::printBar (bar) + ")");
+    CHECK (p.moves.addScript (first.deck, now + 1, "scratch", now).empty());
+
+    auto state = std::make_shared<session::State> (*p.source.state());
+    auto plan = std::make_shared<plan::SetPlan> (*state->plan);
+    plan::Gesture g;
+    g.id = 900; g.over = first.id; g.atBar = bar; g.move = "scratch"; g.bars = 1;
+    plan->gestures.push_back (g);
+    state->plan = plan;
+    REQUIRE (p.moves.update (state, [&] (TrackId id) { return p.source.track (id); }));
+
+    const auto& all = p.moves.all();
+    const auto found = std::find_if (all.begin(), all.end(), [] (auto& m) { return m.gesture == 900; });
+    REQUIRE (found != all.end());
+    CHECK (found->label == "Scratch, 1 bar");
+    CHECK (found->startBeat == Catch::Approx (beat).margin (0.01));
+    CHECK (p.moves.moveScript (*found, 4, now) == "m900.at = " + plan::printBar (bar + 1));
+    CHECK (p.moves.removeScript (*found, now) == "remove(m900)");
 }
 
 TEST_CASE ("The top bar says who plays")

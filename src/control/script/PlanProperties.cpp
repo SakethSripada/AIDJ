@@ -4,6 +4,7 @@
 #include "control/script/MixPlaces.h"
 #include "control/script/Values.h"
 #include "dsp/core/Numbers.h"
+#include "plan/Moves.h"
 #include "plan/Notation.h"
 #include "plan/Styles.h"
 #include <algorithm>
@@ -22,7 +23,8 @@ Status change (T& value, const Statement& s, Read read, Print print)
 {
     auto text = s.value;
 
-    if (s.operation != '=')
+    if constexpr (! std::is_arithmetic_v<T>) { if (s.operation != '=') return Error { s.name + " can only be written as a whole" }; }
+    else if (s.operation != '=')
     {
         auto rest = dsp::trimmed (text);
         const auto by = dsp::takeNumber (rest);
@@ -239,5 +241,21 @@ Status PlanEditor::setHit (Hit& h, const Statement& s)
     if (s.name == "gain")       return change (h.gainDb, s, readDecibels, plainNumber);
     if (s.name == "ends")       return change (h.endsThere, s, readSwitch, plainNumber);
     return noProperty (s, "a hit", { "at", "gain", "ends" });
+}
+
+Status PlanEditor::setGesture (Gesture& g, const Statement& s)
+{
+    const auto* move = findMove (g.move);
+    auto changed = g;
+    Status done = Ok {};
+    if (s.name == "at")             done = change (changed.atBar, s, [] (auto& t) { return readBar (t); }, [] (double v) { return printBar (v); });
+    else if (s.name == "len")       done = change (changed.bars, s, [move] (auto& t) { return readBars (t, move != nullptr ? move->shortestBars : 0, move != nullptr ? move->longestBars : 32); }, plainNumber);
+    else if (s.name == "amount")    done = change (changed.amount, s, readAmount, [] (double v) { return plainNumber (v * 100) + "%"; });
+    else if (s.name == "notes")     done = change (changed.notes, s, readNotes, plainNumber);
+    else return noProperty (s, "a move", { "at", "len", "amount", "notes" });
+
+    if (done) done = check (changed);
+    if (done) g = std::move (changed);
+    return done;
 }
 }

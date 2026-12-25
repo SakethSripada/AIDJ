@@ -4,6 +4,7 @@
 #include "control/script/Values.h"
 #include "control/tools/Tool.h"
 #include "dsp/core/Numbers.h"
+#include "plan/Moves.h"
 #include "plan/Notation.h"
 #include <algorithm>
 #include <cmath>
@@ -191,6 +192,63 @@ Result<Action> jumpToCue (const Playing& p, Arguments& a, const std::string& num
     return Error { p.ref() + " has no cue " + std::to_string (*slot) + "; track shows its cues" };
 }
 
+/** A move from the list of moves. Said to be over at a phrase, it begins early enough, or leads into the next one. */
+Result<Action> gesture (const Playing& p, Arguments& a, const std::string& name)
+{
+    const auto* move = plan::findMove (name);
+    if (move == nullptr)
+    {
+        std::string all;
+        for (auto& m : plan::moves()) all += (all.empty() ? "" : ", ") + std::string (m.name);
+        return Error { "there is no move '" + oneLine (name, 40) + "'; there are " + all };
+    }
+    if (const auto free = p.mayMove (""); ! free) return free.error();
+    for (auto& lane : plan::lanesOf (*move)) if (const auto free = p.mayMove (lane); ! free) return free.error();
+
+    double bars = move->usualBars;
+    if (const auto* len = a.named ("len"))
+    {
+        const auto length = readBars (*len, move->shortestBars, move->longestBars);
+        if (! length) return Error { "len: " + length.error().message };
+        bars = *length;
+    }
+
+    double bar = 0;
+    if (const auto* to = a.named ("to"))
+    {
+        if (a.named ("at") != nullptr) return Error { "a move has either at= or to=" };
+        const auto earliest = std::ceil (p.fenceBar() - 1.0e-6) + bars * p.item.tempoRatio;
+        std::optional<double> end;
+        if (*to == "phrase") end = p.track != nullptr ? phraseFrom (*p.track, earliest) : std::nullopt;
+        else if (const auto read = readBar (*to, p.bars() + 1)) end = *read;
+        else return Error { "to: " + read.error().message };
+        if (! end) return Error { p.ref() + " has no phrase left; use at=bar" };
+        if (*end < earliest) return Error { "to=" + *to + " is too early for " + barsText (bars) + "; the first bar it can lead into is " + plan::printBar (earliest) };
+        bar = *end - bars * p.item.tempoRatio;
+    }
+    else
+    {
+        const auto start = startOf (p, a);
+        if (! start) return start.error();
+        bar = *start;
+    }
+
+    auto line = "perform('" + std::string (move->name) + "', over=" + p.ref() + ", at=" + plan::printBar (bar) + ", len=" + printBars (bars);
+    if (const auto* amount = a.named ("amount")) { const auto read = readAmount (*amount); if (! read) return read.error(); line += ", amount=" + std::to_string ((int) std::lround (*read * 100)) + "%"; }
+    if (const auto* notes = a.named ("notes"))   { const auto read = readNotes (*notes); if (! read) return read.error(); line += ", notes='" + *notes + "'"; }
+    return Action { { line + ")" }, std::string (move->name) + ", " + barsText (bars), bar, p.item.id };
+}
+
+Result<Action> hit (const Playing& p, Arguments& a, const std::string& sample)
+{
+    const auto bar = startOf (p, a);
+    if (! bar) return bar.error();
+    if (sample.find ('\'') != std::string::npos) return Error { "there is no such sample" };
+    std::string line = "hit('" + oneLine (sample, 60) + "', over=" + p.ref() + ", at=" + plan::printBar (*bar);
+    if (const auto* gain = a.named ("gain")) { const auto read = readDecibels (*gain); if (! read) return read.error(); line += ", gain=" + printDecibels (*read); }
+    return Action { { line + ")" }, "sample '" + oneLine (sample, 60) + "'", *bar, p.item.id };
+}
+
 /** One knob: to the left it takes the highs away, to the right the lows. */
 Result<Action> filter (const Playing& p, Arguments& a, const std::string& position)
 {
@@ -226,6 +284,18 @@ Result<Action> perform (const Playing& p, const Statement& s, Arguments& a)
         return number ? jumpToCue (p, a, *number) : number.error();
     }
 
+    if (s.name == "perform")
+    {
+        const auto move = needs ("move", "perform(i7, 'scratch', at=beat)");
+        return move ? gesture (p, a, *move) : move.error();
+    }
+
+    if (s.name == "hit")
+    {
+        const auto sample = needs ("sample", "hit(i7, 'impact', at=phrase)");
+        return sample ? hit (p, a, *sample) : sample.error();
+    }
+
     if (s.name == "filter")
     {
         const auto position = needs ("position", "filter(i7, 0.3)");
@@ -257,7 +327,7 @@ Result<Action> perform (const Playing& p, const Statement& s, Arguments& a)
     return moveLane (p, a, *lane, *value, length);
 }
 
-const std::vector<std::string> itemCommands { "loop", "exit", "jump", "cue", "stem", "fx", "eq", "filter", "fade" };
+const std::vector<std::string> itemCommands { "loop", "exit", "jump", "cue", "stem", "fx", "eq", "filter", "fade", "perform", "hit" };
 
 /** hold and skip change the course of the set itself, so they stand alone. */
 Result<Answer> steer (const Call& c, const Statement& s)

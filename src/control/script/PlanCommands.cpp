@@ -3,6 +3,7 @@
 #include "control/script/Foreign.h"
 #include "control/script/MixPlaces.h"
 #include "control/script/Values.h"
+#include "plan/Moves.h"
 #include "plan/Notation.h"
 #include "plan/Styles.h"
 #include <algorithm>
@@ -195,6 +196,7 @@ Result<std::string> PlanEditor::replace (Arguments& a)
     item = fresh;
     std::erase_if (edited.layers, [&] (auto& l) { return l.over == item.id; });
     std::erase_if (edited.hits, [&] (auto& h) { return h.over == item.id; });
+    std::erase_if (edited.gestures, [&] (auto& g) { return g.over == item.id; });
 
     for (auto& m : edited.mixes)
     {
@@ -258,6 +260,7 @@ Result<std::string> PlanEditor::remove (Arguments& a)
 
     if (const auto id = (int) refNumber (*ref, 'l'); id != 0 && std::erase_if (edited.layers, [id] (auto& l) { return l.id == id; }) > 0) return *ref;
     if (const auto id = (int) refNumber (*ref, 'h'); id != 0 && std::erase_if (edited.hits, [id] (auto& h) { return h.id == id; }) > 0) return *ref;
+    if (const auto id = (int) refNumber (*ref, 'm'); id != 0 && std::erase_if (edited.gestures, [id] (auto& g) { return g.id == id; }) > 0) return *ref;
     if (refNumber (*ref, 'x') != 0) return Error { "two neighbors always have a mix. Make " + *ref + " a cut with " + *ref + ".style = 'cut', or remove an item" };
 
     const auto item = itemAt (*ref);
@@ -314,6 +317,62 @@ Result<std::string> PlanEditor::hit (Arguments& a)
     h.id = newId();
     edited.hits.push_back (std::move (h));
     return control::refOf ('h', edited.hits.back().id);
+}
+
+Status PlanEditor::check (const Gesture& g) const
+{
+    const auto* item = edited.item (g.over);
+    const auto* move = findMove (g.move);
+    if (item == nullptr || move == nullptr) return Ok {};
+    const auto track = tracks.find (item->track);
+
+    if (move->needsStems && track != nullptr && ! track->hasStems)
+        return Error { "'" + g.move + "' needs stems, and " + control::refOf ('t', track->id) + " has none yet; run jobs stems(" + control::refOf ('t', track->id) + ") first" };
+    if (! barsAfterEntry (*item, g.atBar)) return Error { control::refOf ('i', item->id) + " doesn't play bar " + printBar (g.atBar) + "; it comes in at " + printBar (item->inBar) };
+    return Ok {};
+}
+
+Result<std::string> PlanEditor::perform (Arguments& a)
+{
+    const auto *text = a.next ("move"), *over = a.named ("over"), *at = a.named ("at"), *to = a.named ("to");
+    if (text == nullptr || over == nullptr || (at == nullptr) == (to == nullptr))
+        return Error { "perform needs a move and its place, as in perform('scratch', over=i7, at=33) or perform('roll build', over=i7, to=65)" };
+
+    const auto* move = findMove (*text);
+    if (move == nullptr)
+    {
+        std::vector<std::string> names;
+        for (auto& m : moves()) names.emplace_back (m.name);
+        const auto nearest = nearestWord (*text, names);
+        std::string all;
+        for (auto& n : names) all += (all.empty() ? "" : ", ") + n;
+        return Error { "no move " + shown (*text) + (nearest.empty() ? "; there are " + all : "; did you mean '" + nearest + "'? help('moves') lists them") };
+    }
+
+    const auto item = itemAt (*over);
+    if (! item) return named ("over", item.error());
+    const auto track = tracks.find ((*item)->track);
+    const auto bars = track != nullptr ? barsOf (*track) : 0;
+
+    Gesture g;
+    g.over = (*item)->id;
+    g.move = move->name;
+    g.bars = move->usualBars;
+    g.author = author;
+    if (auto s = take (a.named ("len"), "len", g.bars, [move] (auto& t) { return readBars (t, move->shortestBars, move->longestBars); }); ! s) return s.error();
+    if (auto s = take (at != nullptr ? at : to, at != nullptr ? "at" : "to", g.atBar, [&] (auto& t) { return readBar (t, at != nullptr ? bars : bars + 1); }); ! s) return s.error();
+    if (to != nullptr) g.atBar -= g.bars * (*item)->tempoRatio;
+    if (g.atBar < 0) return Error { "to: there aren't " + printBars (g.bars) + " bars before " + shown (*to) + "; give a shorter len" };
+    if (auto s = take (a.named ("amount"), "amount", g.amount, readAmount); ! s) return s.error();
+    if (auto s = take (a.named ("notes"), "notes", g.notes, readNotes); ! s) return s.error();
+    if (const auto fits = check (g); ! fits) return fits.error();
+
+    if (const auto left = barsUntilMixDecides (edited, g))
+        notes.push_back ("'" + g.move + "' is cut off after " + printBars (*left) + " of its " + printBars (g.bars) + " bars, because a mix begins or ends there");
+    std::erase_if (edited.gestures, [&] (auto& old) { return old.over == g.over && old.move == g.move && std::abs (old.atBar - g.atBar) < 1.0e-6; });
+    g.id = newId();
+    edited.gestures.push_back (std::move (g));
+    return control::refOf ('m', edited.gestures.back().id);
 }
 
 //==============================================================================

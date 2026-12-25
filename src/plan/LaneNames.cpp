@@ -34,6 +34,7 @@ constexpr std::array aliases {
 
 constexpr std::array onlyInPlans {
     engine::ParamInfo { "loop", "Loop", 0, 256, 0, Unit::beats, 0, "Beats that repeat from where the track is" },
+    engine::ParamInfo { "shift", "Shift", -64, 64, 0, Unit::beats, 0, "Beats before (less than 0) or after its usual place, as with cue pads. It only jumps, and 0 is back in place" },
     engine::ParamInfo { "platter", "Platter", -4, 4, 1, Unit::percent, 0, "Speed of the record, without key lock" },
     engine::ParamInfo { "tempo", "Tempo", 20, 400, 120, Unit::beats, 0, "Beats per minute of the set" },
 };

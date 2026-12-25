@@ -68,6 +68,7 @@ std::string whole (const Call& c, bool isPast)
         text += "\n" + itemLine (c, i, isPlaying);
         for (auto& l : plan.layers) if (l.over == i.id) text += "\n  " + layerText (l, c.host.tracks().find (l.track).get());
         for (auto& h : plan.hits) if (h.over == i.id) text += "\n  " + hitText (h);
+        for (auto& g : plan.gestures) if (g.over == i.id) text += "\n  " + gestureText (g);
         if (const auto* m = plan.mixOutOf (i.id)) text += "\n" + mixSummary (c, *m);
     }
 
@@ -143,6 +144,7 @@ ToolReply planTool (const Call& c)
             if (const auto* m = plan.mixOutOf (id)) text += "\nout by " + mixSummary (c, *m);
             for (auto& l : plan.layers) if (l.over == id) text += "\n" + layerText (l, c.host.tracks().find (l.track).get());
             for (auto& h : plan.hits) if (h.over == id) text += "\n" + hitText (h);
+            for (auto& g : plan.gestures) if (g.over == id) text += "\n" + gestureText (g);
             if (! i->why.empty()) text += "\nput there by " + oneLine (i->author, 40) + ": " + foreign (i->why, 300);
             return Answer { text };
         }
@@ -151,6 +153,8 @@ ToolReply planTool (const Call& c)
         for (auto& l : plan.layers) if (l.id == id) return Answer { layerText (l, c.host.tracks().find (l.track).get()) };
     if (const auto id = (int) refNumber (what, 'h'); id != 0)
         for (auto& h : plan.hits) if (h.id == id) return Answer { hitText (h) };
+    if (const auto id = (int) refNumber (what, 'm'); id != 0)
+        for (auto& g : plan.gestures) if (g.id == id) return Answer { gestureText (g) };
     if (const auto id = (int) refNumber (what, 'p'); id != 0)
         for (auto& p : state.proposals) if (p.id == id) return Answer { proposalText (c, p, true) };
 

@@ -30,7 +30,8 @@ the one before it, and the bars of a mix count from its own start, so changing s
 breaks what was written for later.
 
 A mix has a style, such as `bass swap`, which writes lanes: the way of one parameter over the mix. Lanes
-can then be changed one by one. Agents read and write all of this as short text (`plan/Notation.h`).
+can then be changed one by one. A gesture is what a DJ does by hand, such as a scratch; `plan/Moves.h` writes it into
+lanes when the plan is compiled. Agents read and write all of this as short text (`plan/Notation.h`).
 
 `plan::compile` turns the document into an `engine::CompiledPlan`: segments of tape on decks, and lanes in
 frames. It also returns a `Timeline`, which says where everything ended up and is what the window draws.
