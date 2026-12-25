@@ -98,10 +98,10 @@ section { padding: clamp(72px, 10vw, 150px) var(--side) 0 }
 .agent figure { margin: 0 0 28px }
 .agent figcaption { margin-top: 12px; color: var(--soft); font-size: 16px }
 .agent figcaption b { color: var(--text); font-weight: 620; margin-right: 6px }
-.works { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--line); gap: 1px }
-.works li { display: grid; justify-items: center; gap: 16px; padding: clamp(24px, 3vw, 44px) 8px; background: var(--panel); font-size: 17px; text-align: center }
-.works img { width: clamp(38px, 3.6vw, 52px); height: auto }
-pre { margin: 0; padding: 22px 24px; border-radius: 10px; background: var(--panel); overflow-x: auto; font: 15.5px/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace }
+.works { list-style: none; margin: clamp(36px, 4vw, 60px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 32px 12px }
+.works li { display: grid; justify-items: center; gap: 14px; font-size: 16px; color: var(--soft); text-align: center }
+.works img { width: clamp(40px, 3.6vw, 52px); height: auto }
+.agent .more { margin: 32px 0 0; text-align: center }
 
 .download > p { max-width: 40em; color: var(--soft); margin-top: 20px }
 .systems { list-style: none; padding: 0; margin: 32px 0 20px; border-bottom: 1px solid var(--line) }
@@ -138,9 +138,8 @@ footer { margin-top: clamp(80px, 11vw, 160px); padding: 40px var(--side) 48px; b
   .lanes::after { left: 110px; width: calc(100% - 128px) }
   .gear div { grid-template-columns: minmax(0, 1fr) }
   .shelf img { width: 220%; max-width: none }
-  .works { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .works { grid-template-columns: repeat(3, minmax(0, 1fr)) }
   .agent .shelf img { width: 260%; transform: translateX(-34%) }
-  .agent pre { font-size: 13px; padding: 18px }
   .stage output { display: none }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -111,20 +111,12 @@
 <section class="agent" id="agent">
   <div class="head">
     <h2>Designed for DJs and&nbsp;agents alike</h2>
-    <p>Connect Claude, Codex, Gemini or any agent that speaks <a href="https://modelcontextprotocol.io">MCP</a>, and it can play
-    the same decks as you. A mix can't wait for an AI to think, so the agent writes its moves ahead of time and Spritz DJ plays them
-    on the beat. The three mixes above were made this way.</p>
+    <p>An agent writes its moves ahead of time, and Spritz DJ plays them on the beat. The three mixes above were made this
+    way. Touch a knob and it's yours again.</p>
   </div>
   <figure>
     <div class="shelf"><img src="img/plan.webp" width="1600" height="303" alt="Two waveforms with the agent's plan in green: highs down, mids in, bass in. At the top it says what it is doing, next to a button to take over" loading="lazy"></div>
-    <figcaption><b>What you see</b> Its next moves in green on the waveforms, and a button to take over</figcaption>
-  </figure>
-  <figure>
-<pre>mix(i1, i2, at=137, in=41, len=16, switch=9, style='long blend')
-in.high = -14 1-5:-5 5-9:-1 9-10:0
-out.low = 0 8.4-9:off
-in.low  = off 9:0</pre>
-    <figcaption><b>What the agent wrote</b> Sixteen bars, highs first, and the bass changes hands on bar 9</figcaption>
+    <figcaption>The agent's next moves show in green</figcaption>
   </figure>
   <ul class="works" aria-label="Works with">
     <li><img src="img/with/claude.svg" width="24" height="24" alt="" loading="lazy">Claude</li>
@@ -134,14 +126,7 @@ in.low  = off 9:0</pre>
     <li><img src="img/with/mistral.svg" width="24" height="24" alt="" loading="lazy">Mistral Vibe</li>
     <li><img src="img/with/cursor.svg" width="24" height="24" alt="" loading="lazy">Cursor</li>
   </ul>
-  <dl class="facts">
-    <div><dt>Your hands come first</dt><dd>Touch a knob and it's yours. The agent is told, and plays around you</dd></div>
-    <div><dt>You decide how far it goes</dt><dd>Let it only watch, suggest tracks and mixes for you to accept, or play the set</dd></div>
-    <div><dt>It checks before the room hears</dt><dd>A mix can be rendered first and searched for clashing voices, basses and keys</dd></div>
-    <div><dt>The music never waits</dt><dd>If the agent goes quiet, its plan plays on, and then the autopilot picks from your library</dd></div>
-    <div><dt>No agent? No problem</dt><dd>Everything else on this page works without one, and without an account</dd></div>
-    <div><dt>Bring your own</dt><dd>Use the agent you already have. <a href="https://github.com/SakethSripada/SpritzDJ/blob/main/docs/agents.md">How to connect it</a></dd></div>
-  </dl>
+  <p class="more"><a href="https://github.com/SakethSripada/SpritzDJ/blob/main/docs/agents.md">Connect your agent</a></p>
 </section>
 
 <section class="library" id="library">
@@ -165,19 +150,19 @@ in.low  = off 9:0</pre>
 <section class="more">
   <h2>And the rest</h2>
   <dl class="facts">
-    <div><dt>Recording</dt><dd>Record what you play, or export a planned set to a file faster than it would play</dd></div>
-    <div><dt>Sync</dt><dd>Beat sync, tempo only, or off with a fader of its own. The range is yours to set</dd></div>
-    <div><dt>Set list</dt><dd>Drop tracks into the strip at the top to plan ahead, and see the whole evening at once</dd></div>
-    <div><dt>Autopilot</dt><dd>Need a break? It carries on from your library, in key and in time, until you're back</dd></div>
-    <div><dt>Safety net</dt><dd>A track can't be loaded over one that plays, and the last one loops instead of running out</dd></div>
-    <div><dt>Keyboard</dt><dd>Play the decks from the keys, so a laptop on its own is enough to practice</dd></div>
+    <div><dt>Recording</dt><dd>Record live, or export a planned set</dd></div>
+    <div><dt>Sync</dt><dd>Full, tempo only, or off</dd></div>
+    <div><dt>Set list</dt><dd>Drop tracks in and see the whole evening</dd></div>
+    <div><dt>Autopilot</dt><dd>Takes over when you need a break</dd></div>
+    <div><dt>Safety net</dt><dd>The last track loops instead of running out</dd></div>
+    <div><dt>Keyboard</dt><dd>Practice with nothing but a laptop</dd></div>
   </dl>
 </section>
 
 <section class="download" id="download">
   <h2>Get Spritz DJ</h2>
-  <p>Free, with nothing to unlock. It's still early: the builds are tested on all three systems but not signed yet, so macOS and
-  Windows will ask before they open one. GitHub wants you to be signed in to download them.</p>
+  <p>Free and still early. The builds aren't signed yet, so your computer will ask before it opens one, and GitHub wants you
+  to be signed in.</p>
   <ul class="systems">
     <li data-os="mac"><b>macOS</b><span>Apple silicon</span><a class="button" href="https://github.com/SakethSripada/SpritzDJ/actions/workflows/app.yml?query=is%3Asuccess">Latest build</a></li>
     <li data-os="windows"><b>Windows</b><span>10 and 11, 64-bit</span><a class="button" href="https://github.com/SakethSripada/SpritzDJ/actions/workflows/app.yml?query=is%3Asuccess">Latest build</a></li>
