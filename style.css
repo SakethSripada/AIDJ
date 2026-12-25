@@ -100,7 +100,7 @@ section { padding: clamp(72px, 10vw, 150px) var(--side) 0 }
 .agent figcaption b { color: var(--text); font-weight: 620; margin-right: 6px }
 .works { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--line); gap: 1px }
 .works li { display: grid; justify-items: center; gap: 16px; padding: clamp(24px, 3vw, 44px) 8px; background: var(--panel); font-size: 17px; text-align: center }
-.works svg { width: clamp(36px, 3.6vw, 52px); fill: currentColor }
+.works img { width: clamp(38px, 3.6vw, 52px); height: auto }
 pre { margin: 0; padding: 22px 24px; border-radius: 10px; background: var(--panel); overflow-x: auto; font: 15.5px/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace }
 
 .download > p { max-width: 40em; color: var(--soft); margin-top: 20px }
