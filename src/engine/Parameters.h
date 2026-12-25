@@ -51,7 +51,7 @@ struct ParamId
     std::uint8_t index = 0;
 
     bool operator== (const ParamId&) const = default;
-    bool isMaster() const                       { return scope == masterScope; }
+    constexpr bool isMaster() const             { return scope == masterScope; }
 };
 
 constexpr ParamId deckParam (int deck, DeckParam p)         { return { (std::uint8_t) deck, (std::uint8_t) p }; }
