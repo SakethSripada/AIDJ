@@ -19,6 +19,7 @@ std::string CardSettings::toText() const
     o->setProperty ("master", master);
     o->setProperty ("cue", cue);
     o->setProperty ("booth", booth);
+    o->setProperty ("split", split);
     o->setProperty ("headphones", toJuce (headphones));
     o->setProperty ("headphonesPair", headphonesPair);
     o->setProperty ("mic", toJuce (mic));
@@ -40,6 +41,7 @@ CardSettings CardSettings::fromText (const std::string& text)
     s.master = juce::jmax (0, (int) json.getProperty ("master", s.master));
     s.cue = json.getProperty ("cue", s.cue);
     s.booth = json.getProperty ("booth", s.booth);
+    s.split = json.getProperty ("split", s.split);
     s.headphones = json["headphones"].toString().toStdString();
     s.headphonesPair = juce::jmax (0, (int) json.getProperty ("headphonesPair", s.headphonesPair));
     s.mic = json["mic"].toString().toStdString();

@@ -1,6 +1,6 @@
 file(GLOB ui_test_sources CONFIGURE_DEPENDS *.h *.cpp)
 add_executable(spritz_ui_tests ${ui_test_sources})
-target_link_libraries(spritz_ui_tests PRIVATE spritz_ui Catch2::Catch2)
+target_link_libraries(spritz_ui_tests PRIVATE spritz_ui spritz_library Catch2::Catch2)
 target_include_directories(spritz_ui_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 spritz_use_precompiled_headers(spritz_ui_tests)
 catch_discover_tests(spritz_ui_tests DISCOVERY_TIMEOUT 60)

@@ -17,7 +17,7 @@ public:
 
 private:
     /** What a menu entry stands for, by its id. */
-    struct Choice { std::string name; int channel = 0; bool isStereo = false; };
+    struct Choice { std::string name; int channel = 0; bool isStereo = false, isSplit = false; };
 
     Form form;
     Dropdown driver { "Driver" }, card { "Sound card" }, rate { "Sample rate" }, buffer { "Buffer" },

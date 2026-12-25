@@ -47,9 +47,11 @@ AudioPage::AudioPage (SetupHost& h) : SetupPage (h)
         {
             s.headphones.clear();
             s.cue = s.none;
+            s.split = false;
             if (id == noneId) return;
             const auto& choice = headphoneChoices[(std::size_t) (id - firstId)];
-            if (choice.name.empty()) s.cue = choice.channel; else s.headphones = choice.name;
+            if (choice.isSplit) s.split = true;
+            else if (choice.name.empty()) s.cue = choice.channel; else s.headphones = choice.name;
             if (s.booth == s.cue) s.booth = s.none;
         });
     };
@@ -155,9 +157,10 @@ void AudioPage::fill()
     };
     for (int c = 0; auto& p : pairs)
     {
-        if (p.id != master.getSelected()) addHeadphones ({ {}, c, true }, p.text, chosen.headphones.empty() && chosen.cue == c && status.hasCue, items.size() == 1);
+        if (p.id != master.getSelected()) addHeadphones ({ {}, c, true }, p.text, chosen.headphones.empty() && ! chosen.split && chosen.cue == c && status.hasCue, items.size() == 1);
         c += 2;
     }
+    addHeadphones ({ {}, 0, false, true }, "The right side of the master, for a splitter cable", status.isSplit, items.size() == 1);
     bool isFirst = true;
     for (auto& c : outputs) if (c.driver == usedDriver && c.name != status.name) addHeadphones ({ c.name }, text (c.name), chosen.headphones == c.name, std::exchange (isFirst, false));
     if (! chosen.headphones.empty() && selected == noneId) addHeadphones ({ chosen.headphones }, text (chosen.headphones) + " (not connected)", true, isFirst);
@@ -209,7 +212,8 @@ void AudioPage::showNotes()
     form.setNote (bufferRow, status.overloads > 0 ? "If the sound crackles, choose a larger one" : "");
     if (! status.headphonesProblem.empty())     form.setNote (headphonesRow, text (chosen.headphones) + ": " + text (status.headphonesProblem), true);
     else if (! status.headphones.empty())       form.setNote (headphonesRow, "On a card of their own. Its clock is followed, and it is heard a little later than the master");
-    else if (status.rate > 0 && ! status.hasCue) form.setNote (headphonesRow, "Listening ahead needs a card with four outputs, or a second card");
+    else if (status.rate > 0 && ! status.hasCue) form.setNote (headphonesRow, "Listening ahead needs four outputs, a second card, or a splitter cable");
+    else if (status.isSplit)                    form.setNote (headphonesRow, "The speakers get the left side of the cable and the headphones the right, both in mono");
     else                                        form.setNote (headphonesRow, "");
 }
 }

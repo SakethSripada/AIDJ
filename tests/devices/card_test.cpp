@@ -71,6 +71,22 @@ TEST_CASE ("The cue is never mixed into the master of a card with two outputs", 
     CHECK_FALSE (desk.card->status().hasCue);
 }
 
+TEST_CASE ("With a splitter cable the master is left and the headphones right", "[devices]")
+{
+    Desk desk ({ speakers() });
+    devices::CardSettings s;
+    s.split = true;
+    REQUIRE (desk.card->open (s));
+    auto& card = desk.at ("Laptop");
+    card.run (20);
+    REQUIRE (card.heard.size() == 2);
+    CHECK (card.heard[0].back() == Approx (0.5f));
+    CHECK (card.heard[1].back() == Approx (0.25f));
+    CHECK (card.heard[1].front() < 0.01f);
+    CHECK (desk.card->status().hasCue);
+    CHECK (desk.card->status().isSplit);
+}
+
 TEST_CASE ("Music waits for a card that was unplugged, and never moves to the laptop", "[devices]")
 {
     Desk desk ({ speakers(), usbCard() });
@@ -233,6 +249,7 @@ TEST_CASE ("Settings survive being written down", "[devices]")
     s.buffer = 128;
     s.cue = devices::CardSettings::none;
     s.booth = 4;
+    s.split = true;
     s.mic = "Mic";
     s.micIsStereo = true;
     CHECK (devices::CardSettings::fromText (s.toText()) == s);

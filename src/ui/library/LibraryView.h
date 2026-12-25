@@ -27,6 +27,8 @@ public:
     CrateTree& crates()                         { return tree; }
     juce::TextEditor& searchField()             { return search; }
     void focusSearch();
+    void setSearch (const juce::String&);
+    juce::PopupMenu filters();                  // common searches, for a menu
     void removeSelected();                      // from the crate that is open, never from the library
     void setTreeWidth (int);
 
@@ -45,6 +47,7 @@ private:
     Source& source;
     CrateTree tree;
     SearchField search { "Search", "Search" };
+    Button filter { "Filter", Icon::chevronDown, "Filter", Button::Face::solid };
     Button fits { "Fits what plays", Icon::none, "Fits what plays", Button::Face::solid };
     Button add { "Add music", Icon::plus, "Add music", Button::Face::ghost };
     TrackTable tracks;

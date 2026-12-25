@@ -18,6 +18,8 @@ struct CardSettings
     // The first channel of each pair of outputs, from 0, or none.
     int master = 0, cue = 2, booth = none;
 
+    bool split = false;                         // master left and headphones right on one pair, for a splitter cable
+
     std::string headphones;                     // a second card that carries the cue in place of a pair of the first
     int headphonesPair = 0;
 
@@ -56,7 +58,7 @@ struct CardStatus
     double rate = 0;
     int buffer = 0, outputs = 0;
     double latency = 0;                         // of the card and its driver, in seconds
-    bool hasCue = false, hasBooth = false, hasMic = false;
+    bool hasCue = false, hasBooth = false, hasMic = false, isSplit = false;
 
     std::string headphones, headphonesProblem;  // of the second card
     int overloads = 0;

@@ -27,6 +27,7 @@ public:
     struct Routing
     {
         std::array<int, 2> master { 0, 1 }, cue { -1, -1 }, booth { -1, -1 }, mic { -1, -1 };
+        bool isSplit = false;                   // the pair of the master carries it on the left and the cue on the right
         double latency = 0;                     // seconds, for cards that don't say when a block is heard
     };
     void setRouting (const Routing& r)          { routing = r; }        // while it is stopped
@@ -68,7 +69,7 @@ private:
     juce::SpinLock bridgeLock;                  // the audio thread only tries it
     ClockBridge* bridge = nullptr;
 
-    std::array<std::vector<float>, 2> cueBuffer;
+    std::array<std::vector<float>, 2> cueBuffer, masterBuffer;
     int maxFrames = 0;
     double rate = 48000;
     float gain = 0;

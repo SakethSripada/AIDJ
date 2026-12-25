@@ -1,4 +1,5 @@
 #include "LibraryView.h"
+#include "ui/library/FilterMenu.h"
 #include "ui/support/Format.h"
 
 namespace spritz::ui
@@ -9,7 +10,7 @@ LibraryView::LibraryView (Source& s, const PlannedMoves& moves) : source (s), tr
 {
     setOpaque (true);
     setTitle ("Library");
-    for (auto* c : std::initializer_list<juce::Component*> { &tree, &search, &fits, &add, &tracks }) addAndMakeVisible (c);
+    for (auto* c : std::initializer_list<juce::Component*> { &tree, &search, &filter, &fits, &add, &tracks }) addAndMakeVisible (c);
     addChildComponent (empty);
     addChildComponent (undo);
 
@@ -34,6 +35,8 @@ LibraryView::LibraryView (Source& s, const PlannedMoves& moves) : source (s), tr
         source.undoInLibrary ([safe = SafePointer (this)] (std::string what) { if (safe && safe->onSay && ! what.empty()) safe->onSay ("Undone: " + juce::String (what)); });
     };
     tracks.onMenu = [this] (auto& menu, auto& ids) { fillMenu (menu, ids); };
+    filter.setHint ("Narrow the list down by tempo, key, energy, genre and more");
+    filter.onClick = [this] { filters().showMenuAsync (juce::PopupMenu::Options().withTargetComponent (filter).withDeletionCheck (*this)); };
     fits.setClickingTogglesState (true);
     fits.setHint ("The tracks that follow best on what plays now: by key, tempo, energy and vocals");
     fits.onClick = [this] { ask (false); };
@@ -150,6 +153,23 @@ void LibraryView::focusSearch()
     search.selectAll();
 }
 
+void LibraryView::setSearch (const juce::String& text)
+{
+    search.setText (text, false);
+    searched();
+}
+
+juce::PopupMenu LibraryView::filters()
+{
+    Heard heard;
+    if (const auto track = soundingTrack() != 0 ? source.track (soundingTrack()) : nullptr)
+    {
+        heard.bpm = source.snapshot().bpm;
+        if (track->analysis != nullptr) heard.key = track->analysis->key;
+    }
+    return filterMenu (search.getText(), heard, tracks.items(), [safe = SafePointer (this)] (const juce::String& text) { if (safe) safe->setSearch (text); });
+}
+
 void LibraryView::setTreeWidth (int w)
 {
     treeWidth = w;
@@ -166,7 +186,8 @@ void LibraryView::resized()
 
     auto bar = area.removeFromTop (barHeight);
     search.setBounds (bar.withTrimmedLeft (size::inset).withWidth (juce::jmin (260, bar.getWidth() / 2)).withSizeKeepingCentre (juce::jmin (260, bar.getWidth() / 2), size::fieldHeight));
-    fits.setBounds (search.getRight() + size::relatedGap, bar.getY() + 5, fits.idealWidth(), size::fieldHeight);
+    filter.setBounds (search.getRight() + size::relatedGap, bar.getY() + 5, filter.idealWidth(), size::fieldHeight);
+    fits.setBounds (filter.getRight() + size::relatedGap, bar.getY() + 5, fits.idealWidth(), size::fieldHeight);
     undo.setBounds (bar.withTrimmedRight (8).removeFromRight (undo.idealWidth()).withSizeKeepingCentre (undo.idealWidth(), size::fieldHeight));
     tracks.setBounds (area);
     empty.setBounds (area.withTrimmedTop (size::tableRow));

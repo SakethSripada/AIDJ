@@ -54,7 +54,8 @@ Status SoundCard::openFirst (juce::AudioIODeviceType& type, const std::string& n
     if (outputs == 0) return Error { name + " has no outputs" };
     const auto fits = [&] (int pair) { return pair >= 0 && pairEnd (pair) <= outputs; };
     const int master = fits (chosen.master) ? chosen.master : 0;
-    const int cue = chosen.headphones.empty() && fits (chosen.cue) && chosen.cue != master ? chosen.cue : CardSettings::none;
+    const bool isSplit = chosen.split && chosen.headphones.empty() && outputs >= master + 2;
+    const int cue = ! isSplit && chosen.headphones.empty() && fits (chosen.cue) && chosen.cue != master ? chosen.cue : CardSettings::none;
     const int booth = fits (chosen.booth) && chosen.booth != master && chosen.booth != cue ? chosen.booth : CardSettings::none;
 
     Opening wanted;
@@ -67,7 +68,7 @@ Status SoundCard::openFirst (juce::AudioIODeviceType& type, const std::string& n
 
     const auto activeOut = opened->getActiveOutputChannels(), activeIn = opened->getActiveInputChannels();
     const auto pairOf = [&] (int channel) { return std::array<int, 2> { indexOf (activeOut, channel), channel < 0 ? -1 : indexOf (activeOut, channel + 1) }; };
-    routing = { pairOf (master), pairOf (cue), pairOf (booth), { -1, -1 }, opened->getOutputLatencyInSamples() / juce::jmax (1.0, opened->getCurrentSampleRate()) };
+    routing = { pairOf (master), pairOf (cue), pairOf (booth), { -1, -1 }, isSplit, opened->getOutputLatencyInSamples() / juce::jmax (1.0, opened->getCurrentSampleRate()) };
     if (! wanted.inputs.isZero())
     {
         const int left = indexOf (activeIn, chosen.micChannel), right = indexOf (activeIn, chosen.micChannel + 1);
@@ -224,7 +225,8 @@ CardStatus SoundCard::status() const
     s.buffer = device->getCurrentBufferSizeSamples();
     s.outputs = device->getOutputChannelNames().size();
     s.latency = routing.latency + s.buffer / juce::jmax (1.0, s.rate);
-    s.hasCue = second.isOpen() || routing.cue[0] >= 0;
+    s.hasCue = second.isOpen() || routing.cue[0] >= 0 || routing.isSplit;
+    s.isSplit = routing.isSplit;
     s.hasBooth = routing.booth[0] >= 0;
     s.hasMic = routing.mic[0] >= 0;
     s.overloads = juce::jmax (0, device->getXRunCount());

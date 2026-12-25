@@ -16,7 +16,7 @@ void CardStream::audioDeviceAboutToStart (juce::AudioIODevice* device)
     // Also called when the system has changed the rate or size of the blocks by itself.
     rate = device->getCurrentSampleRate();
     maxFrames = std::max (16, device->getCurrentBufferSizeSamples());
-    for (auto& channel : cueBuffer) channel.assign ((std::size_t) maxFrames, 0.0f);
+    for (auto* buffer : { &cueBuffer, &masterBuffer }) for (auto& channel : *buffer) channel.assign ((std::size_t) maxFrames, 0.0f);
     player.prepare (rate, maxFrames);
     gain = 0;
     failed = false;
@@ -75,14 +75,21 @@ void CardStream::play (const float* const* inputs, int numInputs, float* const* 
     session::AudioLoop::Buses buses;
     for (std::size_t i = 0; i < 2; ++i)
     {
-        buses.master[i] = output (routing.master[i]);
+        buses.master[i] = routing.isSplit ? masterBuffer[i].data() : output (routing.master[i]);
         buses.booth[i] = output (routing.booth[i]);
-        buses.cue[i] = feedsBridge ? cueBuffer[i].data() : output (routing.cue[i]);
+        buses.cue[i] = feedsBridge || routing.isSplit ? cueBuffer[i].data() : output (routing.cue[i]);
         buses.mic[i] = input (routing.mic[i]);
     }
 
     player.process (buses, frames, heardAt);
     fade (buses, frames, state.load (std::memory_order_relaxed) == State::fades);
+    if (routing.isSplit)
+    {
+        // Half of the sum, so that what is in the middle keeps its level and nothing gets louder than it was.
+        const auto toOne = [frames] (const std::array<float*, 2>& bus, float* to) { if (to != nullptr) for (int i = 0; i < frames; ++i) to[i] = 0.5f * (bus[0][i] + bus[1][i]); };
+        toOne (buses.master, output (routing.master[0]));
+        toOne (buses.cue, output (routing.master[1]));
+    }
     if (feedsBridge) bridge->write (buses.cue[0], buses.cue[1], frames, steadyNow());
 }
 

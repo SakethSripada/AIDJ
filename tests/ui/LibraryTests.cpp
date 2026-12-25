@@ -1,4 +1,6 @@
 #include "UiFixture.h"
+#include "library/Filter.h"
+#include "ui/library/FilterMenu.h"
 #include "ui/library/TrackInfo.h"
 #include "ui/support/TrackDrag.h"
 #include <catch2/catch_test_macros.hpp>
@@ -29,6 +31,36 @@ void type (Fixture& f, const char* text)
 }
 
 juce::DragAndDropTarget::SourceDetails dragged (juce::Component& from, const juce::var& what, juce::Point<int> at)     { return { what, &from, at }; }
+}
+
+TEST_CASE ("Filters are conditions in the search, one of a kind, and choosing one again takes it out")
+{
+    CHECK (withCondition ("", "energy=7..10") == "energy=7..10");
+    CHECK (withCondition ("deep energy=1..3", "energy=7..10") == "deep energy=7..10");
+    CHECK (withCondition ("deep energy=7..10", "energy=7..10") == "deep");
+    CHECK (withCondition ("energy", "energy=1..3") == "energy energy=1..3");             // the word isn't a condition
+    CHECK (withCondition ("bpm~126 genre=\"Deep House\"", "genre=\"Techno\"") == "bpm~126 genre=\"Techno\"");
+    CHECK (hasCondition ("a genre=\"Deep House\"", "genre=\"Deep House\""));
+
+    Fixture f (DemoSource::Scene::byHand);
+    auto& library = f.view->library();
+    const auto all = shown (f).size();
+    const auto menu = library.filters();
+    int numChecked = 0;
+    for (juce::PopupMenu::MenuItemIterator i (menu, true); i.next();)
+    {
+        const auto& item = i.getItem();
+        if (item.subMenu != nullptr || ! item.action || ! item.isEnabled) continue;
+        item.action();
+        INFO (item.text);
+        const auto text = library.searchField().getText().toStdString();
+        if (text.empty()) continue;
+        ++numChecked;
+        CHECK (library::parseFilter (text).notices.empty());
+        library.setSearch ({});
+    }
+    CHECK (numChecked > 25);
+    CHECK (shown (f).size() == all);
 }
 
 TEST_CASE ("The search filters with every letter, and clearing it leads back to the place before")

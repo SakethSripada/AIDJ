@@ -47,7 +47,8 @@ void DemoSetup::setCard (const devices::CardSettings& s)
     if (! s.output.empty()) status.name = s.output;
     if (s.rate > 0) status.rate = s.rate;
     if (s.buffer > 0) status.buffer = s.buffer;
-    status.hasCue = s.cue >= 0 && s.headphones.empty() && options.outputs.size() >= 4;
+    status.isSplit = s.split && s.headphones.empty();
+    status.hasCue = status.isSplit || (s.cue >= 0 && s.headphones.empty() && options.outputs.size() >= 4);
     status.hasBooth = s.booth >= 0;
     status.headphones = s.headphones;
     status.hasMic = ! s.mic.empty();
