@@ -25,7 +25,7 @@ public:
     struct Window
     {
         std::function<void (int deck)> load;
-        std::function<void (int rows)> browse;
+        std::function<void (int rows)> browse, browseLists;
         std::function<void()> open;
     };
     void setWindow (Window w)                   { window = std::move (w); }
@@ -46,6 +46,7 @@ public:
     devices::CardSettings cardSettings() const  { return store.card(); }
     void setCard (const devices::CardSettings&);
     void setRecording (const ui::RecordingChoice&);
+    void setPlaying (const booth::Settings&);
 
     Store& store;
     const std::shared_ptr<session::Session> session;
@@ -78,5 +79,9 @@ private:
 
     midi::BoothDesk::Rest deskRest();
     void timerCallback() override;
+
+    /** The mixer stands the next time as somebody has left it: levels, curve, sides and headphones. */
+    void restoreMixer();
+    void keepMixer();
 };
 }

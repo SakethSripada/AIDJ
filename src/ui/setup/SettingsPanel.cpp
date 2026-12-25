@@ -4,6 +4,7 @@
 #include "ui/setup/AudioPage.h"
 #include "ui/setup/KeysPage.h"
 #include "ui/setup/LibraryPage.h"
+#include "ui/setup/PlayingPage.h"
 #include "ui/setup/RecordingPage.h"
 #include "ui/setup/StemsPage.h"
 
@@ -15,6 +16,7 @@ SettingsPanel::SettingsPanel (SetupHost& host, std::unique_ptr<SetupPage> contro
     setOpaque (true);
     setWantsKeyboardFocus (true);
     entries.push_back ({ Tab::audio, "Audio", std::make_unique<AudioPage> (host) });
+    entries.push_back ({ Tab::playing, "Playing", std::make_unique<PlayingPage> (host) });
     entries.push_back ({ Tab::library, "Library", std::make_unique<LibraryPage> (host) });
     if (controllers != nullptr) entries.push_back ({ Tab::controllers, "Controllers", std::move (controllers) });
     entries.push_back ({ Tab::keys, "Keys", std::make_unique<KeysPage> (host) });

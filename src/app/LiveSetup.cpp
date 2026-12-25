@@ -111,6 +111,20 @@ void LiveSetup::chooseFolder (std::function<void (std::string)> chosen)
     dialog.chooseFolder ("Choose a folder", musicFolder(), [chosen = std::move (chosen)] (const juce::File& f) { chosen (f.getFullPathName().toStdString()); });
 }
 
+void LiveSetup::chooseSound (std::function<void (std::string)> chosen)
+{
+    dialog.open ("Choose a sound", musicFolder(), "*.wav;*.aif;*.aiff;*.flac;*.mp3;*.ogg;*.m4a", [chosen = std::move (chosen)] (const juce::File& f) { chosen (f.getFullPathName().toStdString()); });
+}
+
+void LiveSetup::saveFile (const std::string& title, const std::string& name, const std::string& kinds, std::function<void (std::string)> chosen)
+{
+    dialog.save (ui::text (title), musicFolder().getChildFile (ui::text (name)), ui::text (kinds), [chosen = std::move (chosen), ending = juce::File (musicFolder().getChildFile (ui::text (name))).getFileExtension()] (const juce::File& f)
+    {
+        // The ending says what kind of file it becomes.
+        chosen ((f.getFileExtension().isEmpty() ? f.withFileExtension (ending) : f).getFullPathName().toStdString());
+    });
+}
+
 //==============================================================================
 std::int64_t LiveSetup::bytesFree() const
 {
@@ -142,6 +156,17 @@ void LiveSetup::open (Place place)
         case Place::license:    juce::URL (repository + "/blob/main/LICENSE").launchInDefaultBrowser(); break;
         case Place::credits:    juce::URL (repository + "/blob/main/docs/credits.md").launchInDefaultBrowser(); break;
         case Place::files:      program.store.folder().revealToUser(); break;
+        case Place::manual:     juce::URL (repository + "/blob/main/docs/decks.md").launchInDefaultBrowser(); break;
+        case Place::agentGuide: juce::URL (repository + "/blob/main/docs/agents.md").launchInDefaultBrowser(); break;
+        case Place::problems:   juce::URL (repository + "/issues").launchInDefaultBrowser(); break;
+        case Place::recordings:
+        {
+            // It is made by the first recording.
+            const auto folder = fileOf (recording().folder);
+            folder.createDirectory();
+            folder.startAsProcess();
+            break;
+        }
     }
 }
 }

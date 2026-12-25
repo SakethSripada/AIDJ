@@ -17,6 +17,10 @@ const std::vector<Shortcut>& allShortcuts()
             { Action::loop, 0, Key ('l'), "Loop" },
             { Action::loopHalve, 0, Key ('['), "Half the loop" },
             { Action::loopDouble, 0, Key (']'), "Double the loop" },
+            { Action::loopIn, 0, Key ('i'), "Loop in" },
+            { Action::loopOut, 0, Key ('o'), "Loop out" },
+            { Action::reloop, 0, Key ('u'), "Reloop" },
+            { Action::headphones, 0, Key ('h'), "Headphones" },
             { Action::nudgeBack, 0, Key (','), "Nudge back", true },
             { Action::nudgeForward, 0, Key ('.'), "Nudge forward", true },
             { Action::loadLeft, 0, Key (Key::leftKey, shift, 0), "Load on the left" },
@@ -43,6 +47,7 @@ const std::vector<Shortcut>& allShortcuts()
             { Action::zoomIn, 0, Key ('='), "Zoom in", false, true },
             { Action::handOver, 0, Key ('t'), "Take over or give back" },
             { Action::undo, 0, Key ('z', command, 0), "Undo the last change of the set" },
+            { Action::microphone, 0, Key ('m'), "Microphone" },
             { Action::record, 0, Key ('r', command, 0), "Record" },
             { Action::cancel, 0, Key (Key::escapeKey), "Cancel" },
         };

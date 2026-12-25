@@ -15,10 +15,11 @@ public:
 
     std::function<void (bool four)> onDecksChosen;
     std::function<void()> onSettings;
+    std::function<void (juce::Component& button)> onMenu;
     void setFourDecks (bool f)                  { decks.setSelected (f ? 1 : 0); }
     AgentStatus& agent()                        { return status; }
     /** Room for the window's own buttons, where they lie in the bar. */
-    void setLeftMargin (int m)                  { leftMargin = m; repaint(); }
+    void setLeftMargin (int m)                  { leftMargin = m; resized(); repaint(); }
 
     void frame (double seconds);
     void paint (juce::Graphics&) override;
@@ -33,6 +34,7 @@ private:
     const PlannedMoves& moves;
     AgentStatus status;
     TextTabs decks { { "2 Decks", "4 Decks" }, "Layout" };
+    Button menu { "Menu", Icon::list };
     Button settings { "Settings", Icon::settings };
     Numbers shown;
     std::array<Ballistics, 2> levels;

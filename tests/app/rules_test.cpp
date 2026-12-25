@@ -60,7 +60,14 @@ TEST_CASE ("settings are there again the next time", "[app]")
         CHECK (store.card() == devices::CardSettings());
         store.setCard (card);
         store.setRecording ({ "/sets", true, true });
-        store.setLayout ({ "0 0 1300 800", true, false });
+        store.setLayout ({ "0 0 1300 800", "{\"waves\":200}", true, false });
+        booth::Settings playing;
+        playing.cueMode = booth::Settings::CueMode::cuePlay;
+        playing.snapBeats = 4;
+        playing.repeatsTheEnd = false;
+        playing.brakeSeconds = 2;
+        store.setPlaying (playing);
+        store.setMixer ({ { "gain", 0.7f }, { "side1", -1.0f } });
         store.noteAsked (claude);
         store.save();
     }
@@ -68,6 +75,13 @@ TEST_CASE ("settings are there again the next time", "[app]")
     CHECK (store.card() == card);
     CHECK (store.recording() == ui::RecordingChoice { "/sets", true, true });
     CHECK (store.layout().hasFourDecks);
+    CHECK (store.layout().look == "{\"waves\":200}");
+    CHECK (store.playing().cueMode == booth::Settings::CueMode::cuePlay);
+    CHECK (store.playing().snapBeats == 4.0);
+    CHECK_FALSE (store.playing().repeatsTheEnd);
+    CHECK (store.playing().startsAtFirstCue);
+    CHECK (store.playing().brakeSeconds == 2.0f);
+    CHECK (store.mixer() == std::map<juce::String, float> { { "gain", 0.7f }, { "side1", -1.0f } });
     CHECK (store.wasAsked (claude));
     CHECK_FALSE (store.wasAsked (other));
 }

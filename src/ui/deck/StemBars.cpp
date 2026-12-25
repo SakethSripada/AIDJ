@@ -20,8 +20,17 @@ StemBars::StemBars (Source& s, int d) : source (s), deck (d)    { setTitle ("Ste
 juce::Rectangle<int> StemBars::barArea (int i) const
 {
     const auto edge = [&] (int whole, int n) { return (whole + gap) * n / numStems; };
-    return isCompact ? juce::Rectangle<int>::leftTopRightBottom (edge (getWidth(), i), 0, edge (getWidth(), i + 1) - gap, getHeight())
-                     : juce::Rectangle<int>::leftTopRightBottom (0, edge (getHeight(), i), getWidth(), edge (getHeight(), i + 1) - gap);
+    if (isCompact)
+    {
+        // Side by side, each has the same room around its name.
+        static const auto widths = [] { std::array<float, numStems> w {}; for (std::size_t n = 0; n < w.size(); ++n) w[n] = textWidth (names[n], TextStyle::label); return w; }();
+        float before = 0.0f, all = 0.0f;
+        for (int n = 0; n < numStems; ++n) { if (n < i) before += widths[(std::size_t) n]; all += widths[(std::size_t) n]; }
+        const float room = ((float) (getWidth() - gap * (numStems - 1)) - all) / (float) numStems;
+        const auto left = [&] (float names, int n) { return juce::roundToInt (names + (room + (float) gap) * (float) n); };
+        return juce::Rectangle<int>::leftTopRightBottom (left (before, i), 0, left (before + widths[(std::size_t) i], i + 1) - gap, getHeight());
+    }
+    return juce::Rectangle<int>::leftTopRightBottom (0, edge (getHeight(), i), getWidth(), edge (getHeight(), i + 1) - gap);
 }
 
 int StemBars::barAt (juce::Point<int> p) const

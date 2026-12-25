@@ -85,6 +85,14 @@ public:
     virtual void setOpenFolders (const std::vector<std::string>&) = 0;
     virtual void chooseFolder (std::function<void (std::string)> chosen) = 0;
 
+    // Playing ---------------------------------------------------------------------------------------
+    virtual booth::Settings playing() const = 0;
+    virtual void setPlaying (const booth::Settings&) = 0;
+
+    // Files -----------------------------------------------------------------------------------------
+    virtual void chooseSound (std::function<void (std::string)> chosen) = 0;
+    virtual void saveFile (const std::string& title, const std::string& name, const std::string& kinds, std::function<void (std::string)> chosen) = 0;
+
     // Recording -------------------------------------------------------------------------------------
     virtual RecordingChoice recording() const = 0;
     virtual void setRecording (const RecordingChoice&) = 0;
@@ -99,7 +107,7 @@ public:
 
     // About -----------------------------------------------------------------------------------------
     virtual std::string version() const = 0;
-    enum class Place { source, license, credits, files };
+    enum class Place { source, license, credits, files, recordings, manual, agentGuide, problems };
     virtual void open (Place) = 0;
 };
 }

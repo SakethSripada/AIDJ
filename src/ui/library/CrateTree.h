@@ -28,6 +28,8 @@ public:
     juce::String nameOfChoice() const;
     bool isSmart() const                        { const int row = rowOf (choice); return row >= 0 && rows[(std::size_t) row].isSmart; }
     void choose (Choice);
+    /** To the list so many rows further down that can be opened; folders are stepped over. */
+    void step (int rows);
     void update();                              // after a change of the library
 
     void beginNaming (library::CrateId);

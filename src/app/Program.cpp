@@ -64,6 +64,8 @@ Program::Program (Store& s, std::shared_ptr<session::Session> running)
     lastMode = session->state()->mode;
     wasInterrupted = lastMode == session::Mode::paused;
     setRecording (store.recording());
+    session->booth().setSettings (store.playing());
+    restoreMixer();
 
     source.audioStatus = [this]
     {
@@ -77,6 +79,7 @@ Program::Program (Store& s, std::shared_ptr<session::Session> running)
 Program::~Program()
 {
     stopTimer();
+    keepMixer();
     server.reset();
     midiPorts.reset();
     card.close();
@@ -90,6 +93,9 @@ midi::BoothDesk::Rest Program::deskRest()
     rest.load = [this, post] (int deck) { post ([this, deck] { if (window.load) window.load (deck); }); };
     rest.browse = [this, post] (int rows) { post ([this, rows] { if (window.browse) window.browse (rows); }); };
     rest.open = [this, post] { post ([this] { if (window.open) window.open(); }); };
+    rest.browseLists = [this, post] (int steps) { post ([this, steps] { if (window.browseLists) window.browseLists (steps); }); };
+    // At once, and not by way of the window: these are played.
+    rest.sample = [this] (int slot, bool isDown) { if (isDown) (void) session->pads().press (slot); else session->pads().release (slot); };
     return rest;
 }
 
@@ -112,6 +118,56 @@ void Program::setRecording (const ui::RecordingChoice& r)
 {
     store.setRecording (r);
     session->setRecording (r.folder, r.isFlac);
+}
+
+void Program::setPlaying (const booth::Settings& s)
+{
+    store.setPlaying (s);
+    session->booth().setSettings (s);
+}
+
+namespace
+{
+/** Not the crossfader and not the microphone, which would surprise somebody the next evening. */
+std::vector<std::pair<juce::String, engine::ParamId>> keptParams()
+{
+    using engine::MasterParam;
+    std::vector<std::pair<juce::String, engine::ParamId>> all;
+    for (const auto p : { MasterParam::gain, MasterParam::crossfaderCurve, MasterParam::headphoneGain, MasterParam::headphoneMix, MasterParam::headphoneSplit,
+                          MasterParam::boothGain, MasterParam::samplerGain, MasterParam::micDuck })
+    {
+        const auto id = engine::masterParam (p);
+        const auto name = engine::infoFor (id).id;
+        all.emplace_back (juce::String (name.data(), name.size()), id);
+    }
+    for (int d = 0; d < 4; ++d) all.emplace_back ("side" + juce::String (d + 1), engine::deckParam (d, engine::DeckParam::crossfaderSide));
+    return all;
+}
+}
+
+void Program::restoreMixer()
+{
+    // What a DJ expects of a mixer that was never touched: decks 1 and 3 on the left of the crossfader and 2 and 4 on the
+    // right, all of them fully open in the middle.
+    std::map<juce::String, float> usual { { "crossfaderCurve", 0.5f }, { "side1", -1.0f }, { "side2", 1.0f }, { "side3", -1.0f }, { "side4", 1.0f } };
+    const auto kept = store.mixer();
+    for (auto& [name, id] : keptParams())
+    {
+        const auto& info = engine::infoFor (id);
+        const auto mine = kept.find (name);
+        const auto other = usual.find (name);
+        const float value = mine != kept.end() ? mine->second : other != usual.end() ? other->second : info.defaultValue;
+        if (value != info.defaultValue) (void) session->booth().set (id, juce::jlimit (info.min, info.max, value));
+    }
+}
+
+void Program::keepMixer()
+{
+    const auto now = session->engine().snapshot();
+    if (card.status().state != devices::CardStatus::State::running) return;     // nothing has been moved, or not yet
+    std::map<juce::String, float> values;
+    for (auto& [name, id] : keptParams()) values[name] = now.value (id);
+    store.setMixer (values);
 }
 
 //==============================================================================

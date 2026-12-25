@@ -5,19 +5,24 @@
 
 namespace spritz::ui
 {
+namespace { constexpr int numbersLeft = 42; }
+
 TopBar::TopBar (Source& s, const PlannedMoves& m) : source (s), moves (m), status (s, m)
 {
     setOpaque (true);
     setTitle ("Set");
-    for (auto* c : std::initializer_list<juce::Component*> { &status, &decks, &settings }) addAndMakeVisible (c);
+    for (auto* c : std::initializer_list<juce::Component*> { &menu, &status, &decks, &settings }) addAndMakeVisible (c);
     decks.setGap (14);
     decks.onChange = [this] (int i) { if (onDecksChosen) onDecksChosen (i == 1); };
+    menu.setHint ("Everything that can be done here, by name");
+    menu.onClick = [this] { if (onMenu) onMenu (menu); };
     settings.onClick = [this] { if (onSettings) onSettings(); };
 }
 
 void TopBar::resized()
 {
     const auto area = getLocalBounds();
+    menu.setBounds (area.withTrimmedLeft (6 + leftMargin).withWidth (26).withSizeKeepingCentre (26, 24));
     settings.setBounds (area.withLeft (area.getRight() - 36).withSizeKeepingCentre (26, 24));
     status.setBounds (area.withSizeKeepingCentre (AgentStatus::idealWidth, 24));
     const int width = decks.idealWidth();
@@ -60,7 +65,7 @@ void TopBar::frame (double seconds)
 void TopBar::paint (juce::Graphics& g)
 {
     g.fillAll (color::grouped);
-    auto area = getLocalBounds().withTrimmedLeft (14 + leftMargin);
+    auto area = getLocalBounds().withTrimmedLeft (numbersLeft + leftMargin);
 
     const auto write = [&] (const juce::String& text, TextStyle style, juce::Colour c, int width, int drop = 0)
     {
@@ -90,8 +95,8 @@ Hint TopBar::hintAt (juce::Point<int> p, juce::ModifierKeys)
 {
     if (recordArea().contains (p))              return { isRecording ? "Recording the set" : "Record the set", { { "Click", isRecording ? "Stop" : "Start" } } };
     if (meterArea().expanded (0, 10).contains (p)) return { "Level that goes out", {} };
-    if (p.x < 120 + leftMargin)                 return { "Tempo of the set", {} };
-    if (p.x < 260 + leftMargin)                 return { "Bar and beat of the set, and the bar of its phrase", {} };
+    if (p.x < numbersLeft + 106 + leftMargin)                 return { "Tempo of the set", {} };
+    if (p.x < numbersLeft + 246 + leftMargin)                 return { "Bar and beat of the set, and the bar of its phrase", {} };
     return {};
 }
 }

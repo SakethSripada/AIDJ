@@ -1,6 +1,8 @@
 #include "Painter.h"
 #include "UiFixture.h"
 #include "platform/MessageThread.h"
+#include "ui/setup/DemoSetup.h"
+#include "ui/setup/SettingsPanel.h"
 #include <iostream>
 
 /** spritz_ui_shots <folder> [name]     draws every state of the window at three sizes, in both densities
@@ -59,6 +61,7 @@ const std::vector<Shot>& allShots()
               f.view->hintBar().show ({ "Low, Deck 2, off", { { "Drag", "Change" }, { "Double click", "0.0 dB" }, { "Right click", "Give it back" } } });
           } },
         { "pads-more", Scene::inMix, [] (auto& f) { f.view->deckView (0).padGrid().setMode (ui::PadGrid::Mode::more); f.view->deckView (1).padGrid().setMode (ui::PadGrid::Mode::jump); f.view->waves().zoomBy (4.0); } },
+        { "pads-samples", Scene::inMix, [] (auto& f) { for (int d = 0; d < 2; ++d) f.view->deckView (d).padGrid().setMode (ui::PadGrid::Mode::sample); } },
         { "grid", Scene::byHand, [] (auto& f) { f.view->waves().zoomBy (3.0); f.view->editGrid (0); } },
         { "grid-four", Scene::fourDecks, [] (auto& f) { f.view->setFourDecks (true); f.view->editGrid (0); } },
         { "track-info", Scene::beforeMix, [] (auto& f) { f.view->showInfo (13); } },
@@ -117,6 +120,20 @@ int main (int argc, char* argv[])
             write (painter.image, folder.getChildFile ("film-" + juce::String (film.name) + "-" + juce::String (i).paddedLeft ('0', 2) + ".png"));
         }
         std::cout << film.name << "\n";
+    }
+
+    if (argc < 3 || juce::String (argv[2]) == "settings")
+    {
+        spritz::ui::DemoSetup setup;
+        spritz::ui::SettingsPanel panel (setup);
+        using Tab = spritz::ui::SettingsPanel::Tab;
+        for (const auto& [name, tab] : { std::pair ("audio", Tab::audio), std::pair ("playing", Tab::playing), std::pair ("library", Tab::library), std::pair ("keys", Tab::keys),
+                                         std::pair ("agents", Tab::agents), std::pair ("recording", Tab::recording), std::pair ("stems", Tab::stems), std::pair ("about", Tab::about) })
+        {
+            panel.show (tab);
+            write (panel.createComponentSnapshot (panel.getLocalBounds(), true, 2.0f), folder.getChildFile ("settings-" + juce::String (name) + ".png"));
+        }
+        std::cout << "settings\n";
     }
 
     for (auto& shot : allShots())

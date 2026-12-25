@@ -94,9 +94,21 @@ public:
     void analyze (const std::vector<TrackId>&) override             { note ("analyze"); }
     void separate (const std::vector<TrackId>&) override            { note ("separate"); }
     void import (const std::vector<std::string>&) override          { note ("import"); }
+    void exportTracks (const std::vector<TrackId>& ids, const std::string&, Done done) override     { note ("exportTracks " + std::to_string (ids.size())); done ({}); }
+    void exportHistory (const std::string&, Done done) override     { note ("exportHistory"); done ({}); }
+    void exportSet (const std::string&, Done done) override         { note ("exportSet"); done ({}); }
     void preview (TrackId id, double from) override                 { note ("preview " + std::to_string (id)); listening = { id, from }; }
     void stopPreview() override                 { note ("stopPreview"); listening = {}; }
     Preview previewed() const override          { return listening; }
+
+    const session::SamplePads::List& samples() const override       { return pads; }
+    std::vector<std::string> sampleNames() const override           { return { "air horn", "impact", "riser 8" }; }
+    void pressSample (int slot) override        { note ("pressSample " + std::to_string (slot)); now.samplesPlaying |= 1u << slot; }
+    void releaseSample (int slot) override      { note ("releaseSample " + std::to_string (slot)); now.samplesPlaying &= ~(1u << slot); }
+    void stopSamples() override                 { note ("stopSamples"); now.samplesPlaying = 0; }
+    void putSample (int slot, const session::SamplePad& p) override { note ("putSample " + std::to_string (slot) + " " + p.sound); pads[(std::size_t) slot] = p; }
+    void resetSamples() override                { note ("resetSamples"); }
+    void catchLoop (int deck, int slot) override                    { note ("catchLoop " + std::to_string (deck) + " " + std::to_string (slot)); }
 
 private:
     std::vector<std::shared_ptr<Track>> collection;
@@ -124,6 +136,7 @@ private:
     std::array<std::pair<TrackId, double>, engine::maxDecks> ejected {};    // and where it was
     std::vector<std::string> calls;
     Preview listening;
+    session::SamplePads::List pads;
     double last = 0.0;
     int version = 1;
     bool isRunning = true;

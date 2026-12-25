@@ -15,13 +15,14 @@ struct WindowLayout
 
     juce::Rectangle<int> topBar, notice, setStrip, waves, mixer, library, next, hintBar;
     std::array<juce::Rectangle<int>, 4> decks;  // in the two-deck layout the first two are the slots
-    bool showsLowestRow = true;                 // of the decks: effects and loops
     int treeWidth = 180;
 
     static WindowLayout make (juce::Rectangle<int> window, const Wishes&);
 
     static constexpr int minWidth = 1280, minHeight = 760;
-    static constexpr int leastWaves = 140, mostWaves = 420, miniDeck = 120, lowestRow = 33;
+    static constexpr int leastWaves = 140, mostWaves = 420, miniDeck = 120;
+    /** Lower than this, the names of the knobs in the mixer would lie on the knobs below them. */
+    static constexpr int leastDecks = 280, mostDecks = 460;
     static constexpr int leastLibrary = 30 + size::tableRow * 6;        // search, header and 5 rows
 };
 }

@@ -109,10 +109,29 @@ public:
     virtual void separate (const std::vector<TrackId>&) = 0;
     virtual void import (const std::vector<std::string>& paths) = 0;
 
+    // Files for other programs and people. The answer is empty if it was done, or says why not.
+    using Done = std::function<void (std::string problem)>;
+    virtual void exportTracks (const std::vector<TrackId>&, const std::string& file, Done) = 0;
+    /** What was played in the last set, with its times, or as a playlist if the name ends in .m3u8. */
+    virtual void exportHistory (const std::string& file, Done) = 0;
+    /** The planned set as sound. Goes on in the background, faster than it plays. */
+    virtual void exportSet (const std::string& file, Done) = 0;
+
     /** Plays a track in the headphones from a place, 0 to 1, next to everything else. */
     virtual void preview (TrackId, double from) = 0;
     virtual void stopPreview() = 0;
     struct Preview { TrackId track = 0; double at = 0; };
     virtual Preview previewed() const = 0;
+
+    // The sampler --------------------------------------------------------------------------------------
+    virtual const session::SamplePads::List& samples() const = 0;
+    virtual std::vector<std::string> sampleNames() const = 0;   // of the sounds that come with the program
+    virtual void pressSample (int slot) = 0;
+    virtual void releaseSample (int slot) = 0;
+    virtual void stopSamples() = 0;
+    virtual void putSample (int slot, const session::SamplePad&) = 0;
+    virtual void resetSamples() = 0;
+    /** Makes a sample of the loop of a deck, or of what it has just played. */
+    virtual void catchLoop (int deck, int slot) = 0;
 };
 }

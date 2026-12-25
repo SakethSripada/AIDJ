@@ -22,6 +22,63 @@ void changeCue (Source& source, int deck, int slot, const std::function<void (Cu
     source.updateTrack (changed);
 }
 
+namespace
+{
+void putInOrder (Track& changed)
+{
+    std::vector<Cue*> hot;
+    for (auto& c : changed.cues) if (c.slot >= 0) hot.push_back (&c);
+    std::vector<int> slots;
+    for (auto* c : hot) slots.push_back (c->slot);
+    std::sort (slots.begin(), slots.end());
+    std::stable_sort (hot.begin(), hot.end(), [] (auto* a, auto* b) { return a->seconds < b->seconds; });
+    for (std::size_t i = 0; i < hot.size(); ++i) hot[i]->slot = slots[i];
+}
+}
+
+void placeCues (Source& source, int deck)
+{
+    const auto track = source.deck (deck).track;
+    if (track == nullptr || track->analysis == nullptr || ! track->analysis->grid.isValid()) return;
+    using Kind = Section::Kind;
+    constexpr std::array order { Kind::drop, Kind::breakdown, Kind::build, Kind::outro, Kind::intro, Kind::verse };
+    constexpr std::array names { "Intro", "Verse", "Build", "Drop", "Break", "Outro" };     // by kind
+    const auto& grid = track->analysis->grid;
+    auto changed = *track;
+
+    for (const auto kind : order)
+        for (auto& section : track->analysis->sections)
+        {
+            if (section.kind != kind) continue;
+            const double at = juce::jmax (0.0, grid.secondsAt (section.bar * 4.0));
+            const double near = 60.0 / juce::jmax (1.0, grid.bpm());
+            int slot = 0;
+            while (slot < 8 && std::any_of (changed.cues.begin(), changed.cues.end(), [slot] (auto& c) { return c.slot == slot; })) ++slot;
+            if (slot == 8) break;
+            if (std::any_of (changed.cues.begin(), changed.cues.end(), [=] (auto& c) { return c.slot >= 0 && std::abs (c.seconds - at) < near; })) continue;
+            Cue cue;
+            cue.slot = slot;
+            cue.seconds = at;
+            cue.name = names[(std::size_t) kind];
+            changed.cues.push_back (std::move (cue));
+        }
+
+    if (changed.cues == track->cues) return;
+    // New ones among old ones would jump about, but a track that had none gets them in order.
+    const bool hadNone = std::none_of (track->cues.begin(), track->cues.end(), [] (auto& c) { return c.slot >= 0; });
+    if (hadNone) putInOrder (changed);
+    source.updateTrack (changed);
+}
+
+void sortCues (Source& source, int deck)
+{
+    const auto track = source.deck (deck).track;
+    if (track == nullptr) return;
+    auto changed = *track;
+    putInOrder (changed);
+    if (changed.cues != track->cues) source.updateTrack (changed);
+}
+
 void openCueMenu (juce::Component& owner, Source& source, int deck, int slot, juce::Rectangle<int> beside)
 {
     const auto* cue = cueIn (source.deck (deck).track, slot);

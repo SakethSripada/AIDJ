@@ -74,6 +74,9 @@ MainWindow::MainWindow (Store& s, Program* p)
     ui::MainView::Host host;
     host.openSettings = [this] { showSettings(); };
     host.chooseFolder = [this] { setup->import (ui::SetupHost::Import::folder); };
+    host.act = [this] (auto what) { act (what); };
+    host.chooseSound = [this] (auto chosen) { setup->chooseSound (std::move (chosen)); };
+    host.saveFile = [this] (auto& title, auto& name, auto& kinds, auto chosen) { setup->saveFile (title.toStdString(), name.toStdString(), kinds.toStdString(), std::move (chosen)); };
     host.notice = [this] { return notice(); };
     shell = std::make_unique<Shell> (program != nullptr ? static_cast<ui::Source&> (program->source) : *demo, std::move (host));
     shell->agentCard.onAnswer = [this] (std::uint64_t connection, session::Permission permission)
@@ -97,12 +100,14 @@ MainWindow::MainWindow (Store& s, Program* p)
         const auto screen = display != nullptr ? display->userBounds.getSmallestIntegerContainer() : juce::Rectangle<int> (1440, 900);
         centreWithSize (juce::jlimit (ui::WindowLayout::minWidth, 1920, screen.getWidth()), juce::jlimit (ui::WindowLayout::minHeight, 1200, screen.getHeight() - 30));
     }
+    view().restoreLook (layout.look);
     view().setFourDecks (layout.hasFourDecks);
     view().setLibraryBig (layout.isLibraryBig);
 
     if (program != nullptr)
         program->setWindow ({ [this] (int deck) { const auto& table = view().library().table(); if (const auto chosen = table.selected(); ! chosen.empty()) view().loadTo (deck, chosen.front()); },
                               [this] (int rows) { view().library().table().moveSelection (rows, false); },
+                              [this] (int steps) { view().library().crates().step (steps); },
                               [this] { const auto chosen = view().library().table().selected(); if (! chosen.empty()) view().loadFree (chosen.front()); } });
 
     frames = std::make_unique<ui::FrameClock::Window> (*this);
@@ -145,7 +150,7 @@ void MainWindow::say (const std::string& text)  { if (shell != nullptr) view().s
 
 void MainWindow::saveLayout()
 {
-    store.setLayout ({ getWindowStateAsString(), view().hasFourDecks(), view().isLibraryBig() });
+    store.setLayout ({ getWindowStateAsString(), view().saveLook(), view().hasFourDecks(), view().isLibraryBig() });
     store.save();
 }
 
@@ -236,31 +241,27 @@ void MainWindow::lookAtAgents()
     shell->setAgentCardVisible (false);
 }
 
-juce::PopupMenu MainWindow::getMenuForIndex (int, const juce::String&)
+void MainWindow::act (ui::MainView::Host::Does what)
 {
-    juce::PopupMenu menu;
-    menu.addItem (twoDecks, "2 Decks", true, ! view().hasFourDecks());
-    menu.addItem (fourDecks, "4 Decks", true, view().hasFourDecks());
-    menu.addItem (bigLibrary, "Big Library", true, view().isLibraryBig());
-    menu.addSeparator();
-    menu.addItem (addMusic, "Add Music...");
-    menu.addItem (settings, "Settings...");
-    menu.addSeparator();
-    menu.addItem (sourceCode, "Source Code");
-    return menu;
-}
-
-void MainWindow::menuItemSelected (int id, int)
-{
-    switch (id)
+    using Does = ui::MainView::Host::Does;
+    using Import = ui::SetupHost::Import;
+    using Place = ui::SetupHost::Place;
+    using Tab = ui::SettingsPanel::Tab;
+    switch (what)
     {
-        case settings:      return showSettings();
-        case twoDecks:      return view().setFourDecks (false);
-        case fourDecks:     return view().setFourDecks (true);
-        case bigLibrary:    return view().setLibraryBig (! view().isLibraryBig());
-        case addMusic:      return setup->import (ui::SetupHost::Import::folder);
-        case sourceCode:    return setup->open (ui::SetupHost::Place::source);
-        default:            return;
+        case Does::addMusic:            return setup->import (Import::folder);
+        case Does::importRekordbox:     return setup->import (Import::rekordbox);
+        case Does::importSerato:        return setup->import (Import::serato);
+        case Does::importPlaylist:      return setup->import (Import::playlist);
+        case Does::showRecordings:      return setup->open (Place::recordings);
+        case Does::settings:            return showSettings();
+        case Does::keys:                return showSettings (Tab::keys);
+        case Does::about:               return showSettings (Tab::about);
+        case Does::manual:              return setup->open (Place::manual);
+        case Does::agentGuide:          return setup->open (Place::agentGuide);
+        case Does::report:              return setup->open (Place::problems);
+        case Does::sourceCode:          return setup->open (Place::source);
+        case Does::quit:                return quit();
     }
 }
 }

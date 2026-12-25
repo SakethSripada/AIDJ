@@ -16,12 +16,17 @@ DemoSource::DemoSource (Scene scene, int tracks) : collection (scene == Scene::e
     for (int d = 0; d < engine::maxDecks; ++d)
     {
         auto& values = now.deckValues[(std::size_t) d];
-        for (const auto p : { DeckParam::trim, DeckParam::fader, DeckParam::drums, DeckParam::bass, DeckParam::melody, DeckParam::vocals, DeckParam::low, DeckParam::mid, DeckParam::high })
-            values[(std::size_t) p] = 1.0f;
-        values[(std::size_t) DeckParam::highPass] = 20.0f;
-        values[(std::size_t) DeckParam::lowPass] = 20000.0f;
+        for (int p = 0; p < engine::numDeckParams; ++p) values[(std::size_t) p] = engine::deckParameters()[(std::size_t) p].defaultValue;
+        values[(std::size_t) DeckParam::fader] = 1.0f;
     }
-    now.masterValues[(std::size_t) MasterParam::gain] = 1.0f;
+    for (int p = 0; p < engine::numMasterParams; ++p) now.masterValues[(std::size_t) p] = engine::masterParameters()[(std::size_t) p].defaultValue;
+
+    for (std::size_t i = 0; const char* name : { "Impact", "Impact deep", "Crash", "Clap big", "Air horn", "Siren", "Sub drop", "Vinyl stop", "Riser 4", "Riser 8", "Sweep up", "Sweep down" })
+    {
+        auto& pad = pads[i++];
+        pad.sound = pad.name = name;
+        pad.isReady = true;
+    }
 
     if (! collection.empty())
     {
@@ -224,7 +229,7 @@ void DemoSource::followPlan (int d)
         const auto value = moves.valueAt (place->id, (std::uint8_t) p, at);
         if (value) now.deckValues[(std::size_t) d][(std::size_t) p] = *value;
         else if (p <= (int) DeckParam::high) now.deckValues[(std::size_t) d][(std::size_t) p] = 1.0f;
-        else if (p >= (int) DeckParam::fx)   now.deckValues[(std::size_t) d][(std::size_t) p] = 0.0f;
+        else if (p >= (int) DeckParam::fx)   now.deckValues[(std::size_t) d][(std::size_t) p] = engine::deckParameters()[(std::size_t) p].defaultValue;
     }
 }
 

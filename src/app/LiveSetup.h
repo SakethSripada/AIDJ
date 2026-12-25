@@ -35,6 +35,11 @@ public:
     void setOpenFolders (const std::vector<std::string>&) override;
     void chooseFolder (std::function<void (std::string)>) override;
 
+    booth::Settings playing() const override                { return program.store.playing(); }
+    void setPlaying (const booth::Settings& s) override     { program.setPlaying (s); }
+    void chooseSound (std::function<void (std::string)>) override;
+    void saveFile (const std::string& title, const std::string& name, const std::string& kinds, std::function<void (std::string)>) override;
+
     ui::RecordingChoice recording() const override          { return program.store.recording(); }
     void setRecording (const ui::RecordingChoice& r) override       { program.setRecording (r); }
     std::int64_t bytesFree() const override;

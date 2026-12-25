@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ui/controls/PressButton.h"
 #include "ui/mixer/ChannelStrip.h"
 
 namespace spritz::ui
@@ -12,9 +13,12 @@ public:
     explicit MixerView (Source&);
 
     void setFourDecks (bool);
+    ChannelStrip& strip (int deck)              { return *strips[(std::size_t) deck]; }
+    /** Where the names of the knobs in the middle are written, for tests. */
+    std::vector<juce::Rectangle<int>> names() const         { std::vector<juce::Rectangle<int>> all; for (auto& m : masters) all.push_back (m.label); return all; }
     void frame (double seconds);
 
-    static constexpr int widthForTwo = 240, widthForFour = 300;
+    static constexpr int widthForTwo = 240, widthForFour = 320;
 
     void paint (juce::Graphics&) override;
     void resized() override;
@@ -29,6 +33,7 @@ private:
     std::vector<Master> masters;
     Fader crossfader;
     ParamLink crossfaderLink;
+    PressButton microphone { "Microphone", {} }, more { "More of the mixer", {} };
     bool hasFour = false;
 };
 }

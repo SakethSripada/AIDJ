@@ -1,6 +1,8 @@
 #include "PaintMarks.h"
 #include "UiFixture.h"
 #include "ui/controls/ParamLink.h"
+#include "ui/deck/CueMenu.h"
+#include "ui/shell/MainMenu.h"
 #include "ui/support/TrackDrag.h"
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -43,6 +45,80 @@ TEST_CASE ("Pads press and release the button of their mode")
         Fixture::click (pads, pads.padArea (2).getCentre());
         CHECK (f.source.snapshot().decks[0].loopBeats == 1.0);
     }
+    SECTION ("a sample, of which the right decks have the second half")
+    {
+        pads.setMode (PadGrid::Mode::sample);
+        auto& others = f.view->deckView (1).padGrid();
+        others.setMode (PadGrid::Mode::sample);
+        f.frame();
+        f.source.takeCalls();
+        Fixture::click (pads, pads.padArea (1).getCentre());
+        Fixture::click (others, others.padArea (1).getCentre());
+        CHECK (f.source.takeCalls() == Calls { "pressSample 1", "releaseSample 1", "pressSample 9", "releaseSample 9" });
+    }
+}
+
+TEST_CASE ("Cues can be placed at the parts of a track, and brought into order")
+{
+    Fixture f (DemoSource::Scene::byHand);
+    auto track = *f.source.deck (0).track;
+    REQUIRE (track.analysis != nullptr);
+    REQUIRE (track.analysis->sections.size() > 2);
+    const auto hotCues = [&] { std::vector<double> at (8, -1.0); for (auto& c : f.source.deck (0).track->cues) if (c.slot >= 0) at[(std::size_t) c.slot] = c.seconds; return at; };
+
+    track.cues.clear();
+    f.source.updateTrack (track);
+    ui::placeCues (f.source, 0);
+    const auto placed = hotCues();
+    const auto count = std::count_if (placed.begin(), placed.end(), [] (double at) { return at >= 0.0; });
+    CHECK (count == std::min<std::ptrdiff_t> (8, (std::ptrdiff_t) track.analysis->sections.size()));
+    CHECK (std::is_sorted (placed.begin(), placed.begin() + count));
+    ui::placeCues (f.source, 0);
+    CHECK (hotCues() == placed);                // all of them have one now
+
+    // Somebody's own cues keep their pads until they are sorted.
+    track.cues = { { 0, 90.0, 0, "Late" }, { 3, 10.0, 0, "Early" } };
+    f.source.updateTrack (track);
+    ui::sortCues (f.source, 0);
+    CHECK (hotCues()[0] == 10.0);
+    CHECK (hotCues()[3] == 90.0);
+}
+
+TEST_CASE ("Every menu opens, and says the key of what has one")
+{
+    Fixture f;
+    for (auto& name : ui::menuNames())
+    {
+        INFO (name);
+        CHECK (f.view->menu (name).getNumItems() > 2);
+    }
+
+    // The keys that menus name have to be there.
+    juce::StringArray keys;
+    for (auto& name : ui::menuNames())
+    {
+        const auto menu = f.view->menu (name);
+        for (juce::PopupMenu::MenuItemIterator item (menu, true); item.next();)
+            if (item.getItem().shortcutKeyDescription.isNotEmpty()) keys.add (item.getItem().shortcutKeyDescription);
+    }
+    CHECK (keys.size() > 15);
+
+    const auto choose = [&] (const juce::String& menu, const juce::String& text)
+    {
+        const auto items = f.view->menu (menu);
+        for (juce::PopupMenu::MenuItemIterator item (items, true); item.next();)
+            if (item.getItem().text == text && item.getItem().action) { item.getItem().action(); return true; }
+        return false;
+    };
+    CHECK (choose ("File", "Settings..."));
+    CHECK (f.acts == 1);
+    f.source.takeCalls();
+    CHECK (choose ("File", "Export What Was Played..."));
+    CHECK (f.source.takeCalls() == Calls { "exportHistory" });
+    CHECK (choose ("View", "4 Decks"));
+    CHECK (f.view->hasFourDecks());
+    CHECK (choose ("View", "Pads: Samples"));
+    CHECK (f.view->deckView (2).padGrid().getMode() == PadGrid::Mode::sample);
 }
 
 TEST_CASE ("A hand on a knob holds it, and a right click gives it back")

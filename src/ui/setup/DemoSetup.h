@@ -23,6 +23,7 @@ public:
     std::vector<std::string> folders;
     RecordingChoice recordings { "/Users/mira/Music/Spritz DJ Recordings", false, false };
     std::string problem;
+    booth::Settings player;
     int tracks = 214;
     std::int64_t stems = 3'400'000'000;
     std::vector<std::string> takeCalls()        { return std::exchange (calls, {}); }
@@ -45,6 +46,10 @@ public:
     std::vector<std::string> openFolders() const override   { return folders; }
     void setOpenFolders (const std::vector<std::string>& f) override        { folders = f; }
     void chooseFolder (std::function<void (std::string)> chosen) override   { chosen ("/Users/mira/Music/Promos"); }
+    booth::Settings playing() const override                { return player; }
+    void setPlaying (const booth::Settings& s) override     { player = s; }
+    void chooseSound (std::function<void (std::string)> chosen) override    { chosen ("/Users/mira/Music/Samples/Vox.wav"); }
+    void saveFile (const std::string&, const std::string& name, const std::string&, std::function<void (std::string)> chosen) override    { chosen ("/Users/mira/Music/" + name); }
     RecordingChoice recording() const override              { return recordings; }
     void setRecording (const RecordingChoice& r) override   { recordings = r; }
     std::int64_t bytesFree() const override                 { return 182'000'000'000; }

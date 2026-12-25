@@ -28,6 +28,11 @@ public:
     struct Host
     {
         std::function<void()> openSettings, chooseFolder;
+        enum class Does { addMusic, importRekordbox, importSerato, importPlaylist, showRecordings, settings, quit, manual, agentGuide, keys, report, sourceCode, about };
+        std::function<void (Does)> act;         // from the menus
+        /** Asks where to write a file, and calls back with its path unless that is cancelled. */
+        std::function<void (const juce::String& title, const juce::String& name, const juce::String& kinds, std::function<void (std::string)>)> saveFile;
+        ChooseSound chooseSound;
         /** What the program around it has to say under the top bar, asked a few times a second. */
         struct Notice { juce::String text; std::vector<NoticeBar::Choice> choices; };
         std::function<std::optional<Notice>()> notice;
@@ -64,6 +69,11 @@ public:
         what a text doesn't mention stays as it is. */
     juce::String saveLook() const;
     void restoreLook (const juce::String&);
+
+    /** Waves and decks as high as they are at first. */
+    void resetHeights()                         { wishes.waves = wishes.decks = 0; layOut(); }
+    /** For the menu bar of the system. */
+    juce::PopupMenu menu (const juce::String& name);
 
     bool perform (const Shortcut&);
     void say (const juce::String& text, bool isProblem = true)     { hints.say (text, isProblem); }

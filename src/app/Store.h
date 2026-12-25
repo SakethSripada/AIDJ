@@ -2,6 +2,7 @@
 
 #include "devices/CardSettings.h"
 #include "ui/setup/SetupHost.h"
+#include <map>
 #include <juce_data_structures/juce_data_structures.h>
 
 namespace spritz::app
@@ -23,7 +24,14 @@ public:
     ui::RecordingChoice recording() const;
     void setRecording (const ui::RecordingChoice&);
 
-    struct Layout { juce::String window; bool hasFourDecks = false, isLibraryBig = false; };
+    booth::Settings playing() const;
+    void setPlaying (const booth::Settings&);
+
+    /** How the mixer was left, by the names of its parameters. */
+    std::map<juce::String, float> mixer() const;
+    void setMixer (const std::map<juce::String, float>&);
+
+    struct Layout { juce::String window, look; bool hasFourDecks = false, isLibraryBig = false; };
     Layout layout() const;
     void setLayout (const Layout&);
 

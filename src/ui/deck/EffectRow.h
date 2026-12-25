@@ -6,7 +6,8 @@
 namespace spritz::ui
 {
 /** Three slots for effects. Each shows one of the eight that a deck has, so what the plan uses comes into view by
-    itself. The name chooses, the bar is how much is heard. */
+    itself. The name switches it, or throws it in for as long as it is held; the bar is how much is heard, and what is
+    written at the right is its length, behind which everything else about it can be set. */
 class EffectRow final : public juce::Component, public HintSource
 {
 public:
@@ -16,7 +17,7 @@ public:
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
     void mouseDrag (const juce::MouseEvent&) override;
-    void mouseUp (const juce::MouseEvent&) override         { pressed = -1; }
+    void mouseUp (const juce::MouseEvent&) override;
     void mouseDoubleClick (const juce::MouseEvent&) override;
     void mouseMove (const juce::MouseEvent&) override;
     void mouseExit (const juce::MouseEvent&) override       { hovered = -1; repaint(); }
@@ -29,7 +30,7 @@ private:
     struct Slot
     {
         engine::Fx fx {};
-        float amount = 0;
+        float amount = 0, setting = 0;
         Holder holder = Holder::nobody;
         bool operator== (const Slot&) const = default;
     };
@@ -38,11 +39,13 @@ private:
     const int deck;
     std::array<Slot, slots> shown;
     std::array<double, slots> movedAt {};
-    int hovered = -1, pressed = -1;
+    std::array<float, engine::numFx> lastAmounts;   // what switching an effect on brings back
+    int hovered = -1, pressed = -1, thrown = -1;
+    juce::uint32 thrownAt = 0;
     FineDrag drag;
 
     int slotAt (juce::Point<int>) const;
-    juce::Rectangle<int> barArea (int) const;
+    juce::Rectangle<int> nameArea (int) const, barArea (int) const, settingArea (int) const;
     void choose (int slot);
 };
 }

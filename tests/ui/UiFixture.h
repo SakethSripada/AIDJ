@@ -19,6 +19,8 @@ struct UiFixture
 
         ui::MainView::Host host;
         host.isKeyDown = [this] (int code) { return std::find (keysDown.begin(), keysDown.end(), code) != keysDown.end(); };
+        host.act = [this] (auto) { ++acts; };
+        host.saveFile = [] (auto&, auto& name, auto&, auto chosen) { chosen (("/tmp/" + name).toStdString()); };
         view = std::make_unique<ui::MainView> (source, std::move (host));
         view->setSize (size.getWidth(), size.getHeight());
         frame();
@@ -81,6 +83,7 @@ struct UiFixture
     ui::DemoSource source;
     std::unique_ptr<ui::MainView> view;
     std::vector<int> keysDown;
+    int acts = 0;                               // what the menus asked of the program
     double time = 1000.0;
 };
 }

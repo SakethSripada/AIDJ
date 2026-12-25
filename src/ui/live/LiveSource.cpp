@@ -70,6 +70,8 @@ void LiveSource::advance (double)
         && std::none_of (heard.decks.begin(), heard.decks.end(), [] (auto& d) { return d.isPlaying; })) heard.beat = 0;
     for (int d = 0; d < engine::maxDecks; ++d) decks[(std::size_t) d] = booth.status (d);
 
+    if (const int newest = session->pads().version(); std::exchange (padsVersion, newest) != newest) pads = session->pads().pads();
+
     previewer.setVolume (heard.masterValues[(std::size_t) engine::MasterParam::headphoneGain]);
     previewer.collect();
     if (listening != nullptr && listenFrom < 0 && ! previewer.isPlaying()) listening.reset();
@@ -107,6 +109,39 @@ void LiveSource::edit (const std::string& script, const std::string& label, std:
     r.by = person;
     acts.run ([this, r] { const auto result = session->edit (r); return result ? std::string() : result.error().message; },
               [done = std::move (done)] (std::string problem) { if (done) done (std::move (problem)); });
+}
+
+namespace { std::string problemOf (const Status& s)      { return s ? std::string() : s.error().message; } }
+
+void LiveSource::exportTracks (const std::vector<TrackId>& ids, const std::string& file, Done done)
+{
+    acts.run ([this, ids, file] { return problemOf (library::exportPlaylist (library, ids, file)); }, std::move (done));
+}
+
+void LiveSource::exportHistory (const std::string& file, Done done)
+{
+    acts.run ([this, file]
+    {
+        const auto latest = library.history (1);
+        return latest.empty() ? std::string ("Nothing has been played yet") : problemOf (library::exportHistory (library, latest.front().set, file));
+    }, std::move (done));
+}
+
+void LiveSource::exportSet (const std::string& file, Done done)
+{
+    acts.run ([this, file]
+    {
+        const int number = session->exportSet (file, person);
+        for (auto& job : session->state()->jobs) if (job.id == number) return job.problem;
+        return std::string();
+    }, std::move (done));
+}
+
+void LiveSource::pressSample (int slot)
+{
+    if (session->pads().press (slot)) return;
+    const auto& pad = pads[(std::size_t) slot];
+    if (! pad.sound.empty()) tell (Error { "Sample " + std::to_string (slot + 1) + ": " + (pad.problem.empty() ? "still loading" : pad.problem) });
 }
 
 //==============================================================================

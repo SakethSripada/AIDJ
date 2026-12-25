@@ -4,6 +4,7 @@
 #include "ui/controls/Fader.h"
 #include "ui/controls/ParamLink.h"
 #include "ui/controls/PressButton.h"
+#include "ui/deck/ControlRow.h"
 #include "ui/deck/DeckHeader.h"
 #include "ui/deck/EffectRow.h"
 #include "ui/deck/GridPanel.h"
@@ -16,8 +17,8 @@
 
 namespace spritz::ui
 {
-/** One deck. The full form has everything; the compact one, for four decks, is header, overview, a row of
-    buttons and a row of pads; the mini one, for a large library, is the first two beside play and cue. */
+/** One deck. The full form has everything; the compact one, for four decks, is header, overview and a row each of
+    effects, buttons and pads; the mini one, for a large library, is the first two beside play and cue. */
 class DeckView final : public juce::Component, public HintSource, public juce::DragAndDropTarget
 {
 public:
@@ -27,7 +28,7 @@ public:
 
     const int deck;
 
-    void setForm (Form, bool showsLowestRow = true);
+    void setForm (Form);
     Form getForm() const                        { return form; }
     void setFocused (bool f)                    { header.setFocused (f); }
 
@@ -39,11 +40,15 @@ public:
     DropQuestion onAskDrop;
     std::function<void (int deck)> onEditGrid;
     std::function<void (TrackId)> onShowInfo;
+    ChooseSound onChooseSound;
     std::function<void (int from, int to)> onCopy;
 
     GridPanel& gridPanel()                      { return grid; }
     /** Puts the tools for the beat grid where the pads and stems are, or takes them away. */
     void showGridPanel (bool);
+
+    /** Everything that can be set on this deck, for a right click and for the menu of the window. */
+    juce::PopupMenu menu();
 
     PadGrid& padGrid()                          { return pads; }
     void frame (double seconds, double sinceLast);
@@ -71,7 +76,7 @@ private:
     const PlannedMoves& moves;
     Coming coming;                              // what the plan puts on this deck next, while it is empty
     Form form = Form::full;
-    bool showsLowestRow = true, isEmpty = false, isDropTarget = false, isGridShown = false;
+    bool isEmpty = false, isDropTarget = false, isGridShown = false;
     DropAnswer dropAnswer;
 
     DeckHeader header;
@@ -83,7 +88,7 @@ private:
     Fader pitch;
     EffectRow effects;
     GridPanel grid;
-    PressButton loopHalve, loopSize, loopDouble, loop;
+    ControlRow controls;
     NoticeBar notice;
 
     void setUpButtons();
@@ -91,7 +96,6 @@ private:
     void layOutCompact (juce::Rectangle<int>);
     void showParts();
     void openMenu();
-    void openLoopSizes();
     double pitchNow() const;
     Coming comingNow() const;
 };

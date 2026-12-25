@@ -63,6 +63,18 @@ void CrateTree::choose (Choice c)
     if (onChoose) onChoose (c);
 }
 
+void CrateTree::step (int by)
+{
+    for (int row = rowOf (choice), left = std::abs (by); left > 0;)
+    {
+        row += by > 0 ? 1 : -1;
+        if (row < 0 || row >= (int) rows.size()) return;
+        if (rows[(std::size_t) row].isFolder) continue;
+        --left;
+        choose (rows[(std::size_t) row].choice);
+    }
+}
+
 // A gap sets what the user made apart from what is always there.
 juce::Rectangle<int> CrateTree::rowArea (int i) const   { return { 4, top + i * rowHeight + (i > 2 ? 8 : 0) - offset * rowHeight, getWidth() - 8, rowHeight }; }
 

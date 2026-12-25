@@ -5,7 +5,7 @@
 #include "app/ToolWindow.h"
 #include "ui/setup/AgentCard.h"
 #include "ui/setup/SettingsPanel.h"
-#include "ui/shell/MainView.h"
+#include "ui/shell/MainMenu.h"
 
 namespace spritz::app
 {
@@ -45,7 +45,7 @@ public:
     void activeWindowStatusChanged() override;
 
 private:
-    enum Command { settings = 1, twoDecks, fourDecks, bigLibrary, addMusic, sourceCode };
+    enum Command { settings = 1 };
 
     Store& store;
     Program* const program;
@@ -58,13 +58,14 @@ private:
     std::set<std::uint64_t> answered;           // connections, so that a card goes at once
 
     std::optional<ui::MainView::Host::Notice> notice();
+    void act (ui::MainView::Host::Does);
     void lookAtAgents();
     std::unique_ptr<ui::SetupPage> controllersPage();
     void saveLayout();
 
-    juce::StringArray getMenuBarNames() override                { return { "Window" }; }
-    juce::PopupMenu getMenuForIndex (int, const juce::String&) override;
-    void menuItemSelected (int, int) override;
+    juce::StringArray getMenuBarNames() override                { return ui::menuNames(); }
+    juce::PopupMenu getMenuForIndex (int, const juce::String& name) override       { return shell != nullptr ? view().menu (name) : juce::PopupMenu(); }
+    void menuItemSelected (int id, int) override                { if (id == settings) showSettings(); }
     void timerCallback() override               { lookAtAgents(); }
 };
 }

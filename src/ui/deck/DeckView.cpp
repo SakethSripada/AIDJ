@@ -1,5 +1,5 @@
 #include "DeckView.h"
-#include "ui/support/Format.h"
+#include "ui/deck/CueMenu.h"
 #include "ui/support/Format.h"
 #include "ui/support/TrackDrag.h"
 
@@ -10,6 +10,8 @@ using Lamp = booth::DeckStatus::Lamp;
 
 namespace
 {
+constexpr int heightForEffects = 156, rowGap = 5;           // of a compact deck
+
 ValueSpec pitchSpec (int deck)
 {
     ValueSpec s;
@@ -39,12 +41,11 @@ bool isLampOn (Lamp lamp, double seconds)
 DeckView::DeckView (Source& s, const PlannedMoves& m, int d)
     : deck (d), source (s), moves (m), header (s, d), overview (s, m, d),
       sync ("Sync", "Sync"), cue ("Cue", "Cue"), play ("Play", "Play", TextStyle::strong), platter (s, d), pads (s, d), stems (s, d),
-      pitch (pitchSpec (d), Fader::Direction::vertical), effects (s, d), grid (s, d),
-      loopHalve ("Half the loop", "<"), loopSize ("Size of the loop", "4 beats"), loopDouble ("Double the loop", ">"), loop ("Loop", "Loop")
+      pitch (pitchSpec (d), Fader::Direction::vertical), effects (s, d), grid (s, d), controls (s, d)
 {
     setOpaque (true);
     setTitle ("Deck " + juce::String (d + 1));
-    for (auto* c : std::initializer_list<juce::Component*> { &header, &overview, &sync, &cue, &play, &platter, &pads, &stems, &pitch, &effects, &loopHalve, &loopSize, &loopDouble, &loop })
+    for (auto* c : std::initializer_list<juce::Component*> { &header, &overview, &sync, &cue, &play, &platter, &pads, &stems, &pitch, &effects, &controls })
         addAndMakeVisible (c);
     addChildComponent (grid);
     addChildComponent (notice);
@@ -62,14 +63,10 @@ void DeckView::setUpButtons()
     wire (sync, Action::sync);
     wire (cue, Action::cue);
     wire (play, Action::play);
-    wire (loopHalve, Action::loopHalve);
-    wire (loopDouble, Action::loopDouble);
-    wire (loop, Action::loop);
-    loopSize.setQuiet (true);
-    loopSize.onPress = [this] { openLoopSizes(); };
+    pads.onChooseSound = [this] (auto chosen) { if (onChooseSound) onChooseSound (std::move (chosen)); };
+    controls.onFocus = [this] { if (onFocus) onFocus (deck); };
     sync.setHint ("Sync: beats stay on the beats of the set");
     cue.setHint ("Cue: back to the cue point, or set it while the deck stands still. Hold to hear it");
-    loop.setHint ("Loop from the last beat, or go on");
 
     pitch.setTicks (9);
     pitch.onBegin = [this] { if (onFocus) onFocus (deck); };
@@ -121,24 +118,23 @@ void DeckView::frame (double seconds, double sinceLast)
     pads.frame();
     stems.frame (seconds);
     effects.frame (seconds);
+    controls.frame();
 
     play.setLabel (state.isPlaying ? "Pause" : "Play");
     play.setLit (state.isPlaying || (status.playLamp != Lamp::slow && isLampOn (status.playLamp, seconds)));
     cue.setLit (! state.isPlaying && isLampOn (status.cueLamp, seconds));
     sync.setLit (state.followsTempo);
-    loop.setLit (state.loopBeats > 0.0);
-    loopSize.setLabel (form == Form::full ? beatsText (status.loopPower) : shortBeatsText (status.loopPower));
     pitch.setValue (pitchNow());
 }
 
 //==============================================================================
-void DeckView::setForm (Form f, bool showsRow)
+void DeckView::setForm (Form f)
 {
-    if (form == f && showsLowestRow == showsRow) return;
+    if (form == f) return;
     form = f;
-    showsLowestRow = showsRow;
     pads.setCompact (form != Form::full);
     stems.setCompact (form != Form::full);
+    controls.setCompact (form != Form::full);
     showParts();
     resized();
     repaint();
@@ -155,21 +151,21 @@ void DeckView::showParts()
 {
     const bool isFull = form == Form::full, isMini = form == Form::mini;
     for (auto* c : std::initializer_list<juce::Component*> { &overview, &cue, &play }) c->setVisible (! isEmpty);
-    for (auto* c : std::initializer_list<juce::Component*> { &sync, &stems, &pads, &loop, &loopSize, &loopHalve, &loopDouble }) c->setVisible (! isEmpty && ! isMini);
+    for (auto* c : std::initializer_list<juce::Component*> { &sync, &stems, &pads, &controls }) c->setVisible (! isEmpty && ! isMini);
     for (auto* c : std::initializer_list<juce::Component*> { &platter, &pitch }) c->setVisible (! isEmpty && isFull);
-    effects.setVisible (! isEmpty && isFull && showsLowestRow);
-    if (isFull && ! showsLowestRow) for (auto* c : { &loop, &loopSize, &loopHalve, &loopDouble }) c->setVisible (false);
+    effects.setVisible (! isEmpty && ! isMini && (isFull || getHeight() >= heightForEffects));
 
     grid.setVisible (isGridShown && ! isEmpty && ! isMini);
     grid.setCompact (! isFull);
     if (! grid.isVisible()) return;
     pads.setVisible (false);
     stems.setVisible (false);
-    if (! isFull) for (auto* c : { &sync, &cue, &play, &loop, &loopSize, &loopHalve, &loopDouble }) c->setVisible (false);
+    if (! isFull) for (auto* c : std::initializer_list<juce::Component*> { &sync, &cue, &play, &controls }) c->setVisible (false);
 }
 
 void DeckView::resized()
 {
+    showParts();
     auto area = getLocalBounds().withTrimmedLeft (size::deckEdge).reduced (size::inset, 0);
     if (form == Form::full) layOutFull (area.withTrimmedTop (4).withTrimmedBottom (size::inset));
     else                    layOutCompact (area.withTrimmedTop (3).withTrimmedBottom (6));
@@ -184,22 +180,14 @@ void DeckView::layOutFull (juce::Rectangle<int> area)
     notice.setBounds (overview.getBounds().withSizeKeepingCentre (overview.getWidth(), 26));
     area.removeFromTop (size::relatedGap);
 
-    if (showsLowestRow)
-    {
-        auto row = area.removeFromBottom (25);
-        area.removeFromBottom (size::relatedGap);
-        loop.setBounds (row.removeFromRight (52));
-        row.removeFromRight (size::gap);
-        loopDouble.setBounds (row.removeFromRight (24));
-        row.removeFromRight (size::gap);
-        loopSize.setBounds (row.removeFromRight (56));
-        row.removeFromRight (size::gap);
-        loopHalve.setBounds (row.removeFromRight (24));
-        row.removeFromRight (12);
-        effects.setBounds (row);
-    }
+    effects.setBounds (area.removeFromBottom (24));
+    area.removeFromBottom (6);
+    controls.setBounds (area.removeFromBottom (24));
+    area.removeFromBottom (size::relatedGap);
 
-    auto buttons = area.removeFromLeft (64);
+    // What a narrow deck lacks is taken from everything a little, so that the pads stay large enough to hit.
+    const bool isNarrow = area.getWidth() < 560;
+    auto buttons = area.removeFromLeft (isNarrow ? 58 : 64);
     const int unit = (buttons.getHeight() - 2 * size::gap) / 11;
     sync.setBounds (buttons.removeFromTop (juce::jmax (22, unit * 2)));
     buttons.removeFromTop (size::gap);
@@ -207,14 +195,15 @@ void DeckView::layOutFull (juce::Rectangle<int> area)
     buttons.removeFromBottom (size::gap);
     cue.setBounds (buttons);
 
-    area.removeFromLeft (10);
-    platter.setBounds (area.removeFromLeft (juce::jmin (area.getHeight(), 164)));
-    area.removeFromLeft (12);
+    const int gap = isNarrow ? 8 : 12;
+    area.removeFromLeft (gap);
+    platter.setBounds (area.removeFromLeft (juce::jmin (area.getHeight(), isNarrow ? 104 : 164)));
+    area.removeFromLeft (gap);
     pitch.setBounds (area.removeFromRight (28));
-    area.removeFromRight (8);
-    stems.setBounds (area.removeFromRight (juce::jlimit (84, 140, area.getWidth() * 27 / 100)));
+    area.removeFromRight (isNarrow ? 4 : 8);
+    stems.setBounds (area.removeFromRight (juce::jlimit (72, 140, area.getWidth() * 27 / 100)));
     grid.setBounds (area.withRight (stems.getRight()));
-    area.removeFromRight (12);
+    area.removeFromRight (gap);
     pads.setBounds (area);
 }
 
@@ -241,27 +230,28 @@ void DeckView::layOutCompact (juce::Rectangle<int> area)
 
     header.setBounds (area.removeFromTop (44));
     area.removeFromTop (2);
-    const int rowHeight = juce::jlimit (22, 30, (area.getHeight() - 30) * 3 / 10);
-    grid.setBounds (area.withTop (area.getBottom() - 2 * rowHeight - 5));
+    const bool hasEffects = getHeight() >= heightForEffects;
+    const int rows = hasEffects ? 3 : 2, least = 26 + rowGap;      // of the overview
+    const int rowHeight = juce::jlimit (20, 30, (area.getHeight() - least - (rows - 1) * rowGap) / rows);
+    grid.setBounds (area.withTop (area.getBottom() - 2 * rowHeight - rowGap));
     pads.setBounds (area.removeFromBottom (rowHeight));
-    area.removeFromBottom (5);
+    area.removeFromBottom (rowGap);
     auto row = area.removeFromBottom (rowHeight);
-    area.removeFromBottom (5);
+    area.removeFromBottom (rowGap);
+    if (hasEffects)
+    {
+        effects.setBounds (area.removeFromBottom (rowHeight));
+        area.removeFromBottom (rowGap);
+    }
     overview.setBounds (area);
     notice.setBounds (area.withHeight (26));
 
     const bool isWide = row.getWidth() > 640;
-    placeRow (row, cue, isWide ? 64 : 44);
+    placeRow (row, cue, isWide ? 64 : 40);
     placeRow (row, play, isWide ? 80 : 54);
-    placeRow (row, sync, isWide ? 56 : 44, 10);
-    loop.setBounds (row.removeFromRight (isWide ? 56 : 42));
-    row.removeFromRight (size::gap);
-    loopDouble.setBounds (row.removeFromRight (20));
-    row.removeFromRight (2);
-    loopSize.setBounds (row.removeFromRight (30));
-    row.removeFromRight (2);
-    loopHalve.setBounds (row.removeFromRight (20));
-    row.removeFromRight (10);
+    placeRow (row, sync, isWide ? 56 : 42, 7);
+    controls.setBounds (row.removeFromRight (ControlRow::compactWidth));
+    row.removeFromRight (7);
     stems.setBounds (row);
 }
 
@@ -303,15 +293,14 @@ void DeckView::showNotice (const juce::String& text, std::vector<NoticeBar::Choi
 }
 
 //==============================================================================
-void DeckView::openMenu()
+juce::PopupMenu DeckView::menu()
 {
     const auto& status = source.deck (deck);
     juce::PopupMenu menu, ranges, copies;
     if (status.track == nullptr)
     {
         menu.addItem ("Bring back the last track", [safe = SafePointer (this)] { if (safe) safe->source.eject (safe->deck); });
-        menu.showMenuAsync (juce::PopupMenu::Options().withMousePosition().withDeletionCheck (*this));
-        return;
+        return menu;
     }
     const auto& state = source.snapshot().decks[(std::size_t) deck];
     const auto press = [safe = SafePointer (this)] (Action b) { return [safe, b] { if (safe) { safe->source.press (safe->deck, b); safe->source.release (safe->deck, b); } }; };
@@ -327,6 +316,8 @@ void DeckView::openMenu()
     menu.addItem ("Match key to what is playing", press (Action::keySync));
     menu.addItem ("Own key again", press (Action::keyReset));
     menu.addSeparator();
+    menu.addItem ("Cues at the parts of the track", status.track->analysis != nullptr && ! status.track->analysis->sections.empty(), false, [safe = SafePointer (this)] { if (safe) placeCues (safe->source, safe->deck); });
+    menu.addItem ("Cues in the order of time", status.track->cues.size() > 1, false, [safe = SafePointer (this)] { if (safe) sortCues (safe->source, safe->deck); });
     menu.addItem ("Edit the beat grid", status.track->analysis != nullptr, false, [safe = SafePointer (this)] { if (safe && safe->onEditGrid) safe->onEditGrid (safe->deck); });
     menu.addItem ("Track info", [safe = SafePointer (this), id = status.track->id] { if (safe && safe->onShowInfo) safe->onShowInfo (id); });
     for (int other = 0; other < 4; ++other)
@@ -336,26 +327,10 @@ void DeckView::openMenu()
     if (state.isTaken && source.state()->plan != nullptr && ! source.state()->plan->items.empty())
         menu.addItem ("Give this deck back to the plan", [safe = SafePointer (this)] { if (safe) safe->source.giveBackDeck (safe->deck); });
     menu.addItem ("Eject", ! state.isPlaying, false, [safe = SafePointer (this)] { if (safe) safe->source.eject (safe->deck); });
-    menu.showMenuAsync (juce::PopupMenu::Options().withMousePosition().withDeletionCheck (*this));
+    return menu;
 }
 
-void DeckView::openLoopSizes()
-{
-    juce::PopupMenu menu;
-    const int now = source.deck (deck).loopPower;
-    for (int power = -5; power <= 5; ++power)
-        menu.addItem (beatsText (power), true, power == now, [safe = SafePointer (this), power]
-        {
-            // The booth steps by halves and doubles, so that a loop that is on changes with its size.
-            for (int at = safe ? safe->source.deck (safe->deck).loopPower : power; safe && at != power; at += power > at ? 1 : -1)
-            {
-                const auto b = power > at ? Action::loopDouble : Action::loopHalve;
-                safe->source.press (safe->deck, b);
-                safe->source.release (safe->deck, b);
-            }
-        });
-    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (loopSize));
-}
+void DeckView::openMenu()       { menu().showMenuAsync (juce::PopupMenu::Options().withMousePosition().withDeletionCheck (*this)); }
 
 void DeckView::mouseDown (const juce::MouseEvent& e)
 {

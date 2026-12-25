@@ -1,4 +1,5 @@
 #include "MainView.h"
+#include "ui/shell/MainMenu.h"
 #include "ui/support/Format.h"
 #include "ui/support/TrackDrag.h"
 
@@ -20,6 +21,7 @@ MainView::MainView (Source& s, Host h)
     trackInfo.onClose = [this] { trackInfo.setVisible (false); nextPanel.setVisible (true); grabKeyboardFocus(); };
 
     topBar.onDecksChosen = [this] (bool four) { setFourDecks (four); };
+    topBar.onMenu = [this] (juce::Component& button) { allMenus (*this, source, host).showMenuAsync (juce::PopupMenu::Options().withTargetComponent (button).withDeletionCheck (*this)); };
     topBar.onSettings = [this] { if (host.openSettings) host.openSettings(); };
     notice.onVisibilityChanged = [this] { wishes.hasNotice = notice.isVisible(); layOut(); };
     setStrip.onLook = [this] (double beat) { waveZone.lookAt (beat); };
@@ -54,6 +56,8 @@ MainView::MainView (Source& s, Host h)
 
 MainView::~MainView()       { clock->remove (*this); }
 
+juce::PopupMenu MainView::menu (const juce::String& name)      { return menuNamed (name, *this, source, host); }
+
 void MainView::wireDecks()
 {
     for (int d = 0; d < 4; ++d)
@@ -67,6 +71,7 @@ void MainView::wireDecks()
         view->onAskDrop = [this] (int deck, const juce::var& what) { return dropAnswer (deck, what); };
         view->onEditGrid = [this] (int deck) { editGrid (deck); };
         view->onShowInfo = [this] (TrackId id) { showInfo (id); };
+        view->onChooseSound = [this] (auto chosen) { if (host.chooseSound) host.chooseSound (std::move (chosen)); };
         view->onCopy = [this] (int first, int second) { copyDeck (first, second); };
         view->gridPanel().onClose = [this] { gridClosed(); };
     }
@@ -131,7 +136,7 @@ void MainView::place()
         auto& view = *deckViews[(std::size_t) d];
         const auto area = wishes.hasFourDecks ? to.decks[(std::size_t) d] : slots[(std::size_t) d % 2] == d ? to.decks[(std::size_t) d % 2] : juce::Rectangle<int>();
         view.setVisible (! area.isEmpty());
-        view.setForm (form, to.showsLowestRow);
+        view.setForm (form);
         view.setSwitchable (! wishes.hasFourDecks);
         view.setBounds (area);
     }

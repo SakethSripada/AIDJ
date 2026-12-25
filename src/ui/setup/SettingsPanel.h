@@ -9,7 +9,7 @@ namespace spritz::ui
 class SettingsPanel final : public juce::Component, private juce::Timer
 {
 public:
-    enum class Tab { audio, library, controllers, keys, agents, recording, stems, about };
+    enum class Tab { audio, playing, library, controllers, keys, agents, recording, stems, about };
 
     /** `controllers` is made by whoever has the MIDI devices; without one there is no such page. */
     SettingsPanel (SetupHost&, std::unique_ptr<SetupPage> controllers = {});

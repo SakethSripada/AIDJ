@@ -34,6 +34,8 @@ public:
 
     /** The fader on the left and the knobs on the right, for the channel on the right of two. */
     void setMirrored (bool);
+    /** Where the names of the knobs are written, for tests. */
+    std::vector<juce::Rectangle<int>> names() const         { std::vector<juce::Rectangle<int>> all; for (auto& r : rows) all.push_back (r.label); return all; }
     void frame (double seconds);
 
     void paint (juce::Graphics&) override;

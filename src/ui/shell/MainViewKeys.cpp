@@ -1,4 +1,5 @@
 #include "MainView.h"
+#include "ui/mixer/MixerMenu.h"
 
 // The keys of the window. Those that are held, such as Cue, need to know when they are let go.
 namespace spritz::ui
@@ -86,6 +87,11 @@ bool MainView::perform (const Shortcut& s)
         case Action::loop:          return tap (Button::loop);
         case Action::loopHalve:     return tap (Button::loopHalve);
         case Action::loopDouble:    return tap (Button::loopDouble);
+        case Action::loopIn:        return tap (Button::loopIn);
+        case Action::loopOut:       return tap (Button::loopOut);
+        case Action::reloop:        return tap (Button::reloop);
+        case Action::headphones:    return tap (Button::headphones);
+        case Action::microphone:    switchMicrophone (source, source.snapshot().value (engine::masterParam (engine::MasterParam::micGain)) <= 0.0f); return true;
         case Action::cue:           press (focused, Button::cue, 0, true); return true;
         case Action::nudgeBack:     press (focused, Button::nudgeBack, 0, true); return true;
         case Action::nudgeForward:  press (focused, Button::nudgeForward, 0, true); return true;

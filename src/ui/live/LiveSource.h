@@ -90,9 +90,22 @@ public:
     void separate (const std::vector<TrackId>&) override;
     void import (const std::vector<std::string>& paths) override;
 
+    void exportTracks (const std::vector<TrackId>&, const std::string& file, Done) override;
+    void exportHistory (const std::string& file, Done) override;
+    void exportSet (const std::string& file, Done) override;
+
     void preview (TrackId, double from) override;
     void stopPreview() override;
     Preview previewed() const override;
+
+    const session::SamplePads::List& samples() const override       { return pads; }
+    std::vector<std::string> sampleNames() const override           { return session->sampleNames(); }
+    void pressSample (int slot) override;
+    void releaseSample (int slot) override                          { session->pads().release (slot); }
+    void stopSamples() override                                     { session->pads().stopAll(); }
+    void putSample (int slot, const session::SamplePad& p) override { session->pads().put (slot, p); }
+    void resetSamples() override                                    { session->pads().reset(); }
+    void catchLoop (int deck, int slot) override                    { act ([this, deck, slot] { return session->catchLoop (deck, slot); }); }
 
     session::Session& running()                                     { return *session; }
 
@@ -106,6 +119,8 @@ private:
     engine::Snapshot heard;
     HeardSnapshots snapshots;
     std::array<booth::DeckStatus, engine::maxDecks> decks;
+    session::SamplePads::List pads;
+    int padsVersion = 0;
     std::atomic<double> latency { 0 };          // from the time that a block has to when its end is heard
 
     std::atomic<bool> isEnding { false };

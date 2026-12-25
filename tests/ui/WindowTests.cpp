@@ -35,24 +35,80 @@ TEST_CASE ("The usual window has the measures of the design")
     const auto two = WindowLayout::make ({ 1440, 900 }, {});
     CHECK (two.setStrip == juce::Rectangle<int> (5, 45, 1430, 56));
     CHECK (two.waves == juce::Rectangle<int> (5, 106, 1430, 196));
-    CHECK (two.decks[0] == juce::Rectangle<int> (5, 307, 590, 272));
+    CHECK (two.decks[0] == juce::Rectangle<int> (5, 307, 590, 304));
     CHECK (two.mixer.getWidth() == 240);
-    CHECK (two.library.getY() == 584);
+    CHECK (two.library.getY() == 616);
 
     WindowLayout::Wishes w;
     w.hasFourDecks = true;
     const auto four = WindowLayout::make ({ 1440, 900 }, w);
-    CHECK (four.decks[0].getHeight() == 148);
+    CHECK (four.decks[0].getHeight() == 160);
     CHECK (four.decks[2].getY() == four.decks[0].getBottom() + 5);
-    CHECK (four.mixer.getWidth() == 300);
+    CHECK (four.mixer.getWidth() == 320);
 }
 
-TEST_CASE ("A low window gives up the lowest row of the decks first")
+namespace
 {
-    CHECK (WindowLayout::make ({ 1440, 900 }, {}).showsLowestRow);
-    const auto low = WindowLayout::make ({ 1280, 760 }, {});
-    CHECK_FALSE (low.showsLowestRow);
-    CHECK (low.library.getHeight() >= WindowLayout::leastLibrary);
+bool holdsText (const juce::Component& c)       { return dynamic_cast<const ui::PressButton*> (&c) != nullptr; }
+
+/** Nothing that can be seen lies on anything beside it or leaves its parent, all the way down. */
+void checkRoom (const juce::Component& parent)
+{
+    std::vector<const juce::Component*> seen;
+    for (auto* child : parent.getChildren()) if (child->isVisible()) seen.push_back (child);
+
+    for (std::size_t i = 0; i < seen.size(); ++i)
+    {
+        INFO (parent.getTitle() << " > " << seen[i]->getTitle() << " " << seen[i]->getBounds().toString());
+        CHECK_FALSE (seen[i]->getBounds().isEmpty());
+        CHECK (parent.getLocalBounds().contains (seen[i]->getBounds()));
+        for (std::size_t j = i + 1; j < seen.size(); ++j)
+        {
+            INFO (seen[j]->getTitle() << " " << seen[j]->getBounds().toString());
+            CHECK_FALSE (seen[i]->getBounds().intersects (seen[j]->getBounds()));
+        }
+        if (holdsText (*seen[i])) CHECK (ui::textFits (dynamic_cast<const ui::PressButton&> (*seen[i]).getLabel(), ui::TextStyle::label, seen[i]->getWidth()));
+        if (const auto* tabs = dynamic_cast<const ui::TextTabs*> (seen[i])) CHECK (tabs->idealWidth() <= tabs->getWidth());
+        checkRoom (*seen[i]);
+    }
+}
+
+void checkNames (const juce::Component& parent, const std::vector<juce::Rectangle<int>>& names)
+{
+    for (auto& name : names)
+        for (auto* child : parent.getChildren())
+        {
+            INFO (parent.getTitle() << ": " << name.toString() << " and " << child->getTitle() << " " << child->getBounds().toString());
+            if (child->isVisible()) CHECK_FALSE (name.intersects (child->getBounds()));
+        }
+}
+}
+
+TEST_CASE ("Nothing in the decks and the mixer lies on anything else, however small the window")
+{
+    const auto size = GENERATE (juce::Rectangle<int> (1280, 760), juce::Rectangle<int> (1280, 800), juce::Rectangle<int> (1440, 900), juce::Rectangle<int> (1512, 945),
+                                juce::Rectangle<int> (1728, 1080), juce::Rectangle<int> (2560, 1440));
+    const bool hasFour = GENERATE (false, true);
+    const int height = GENERATE (0, 1, 1000);                   // of the decks, by hand
+    test::UiFixture f (ui::DemoSource::Scene::fourDecks, size);
+    auto look = juce::JSON::parse (f.view->saveLook());
+    look.getDynamicObject()->setProperty ("decks", height);
+    f.view->setFourDecks (hasFour);
+    f.view->restoreLook (juce::JSON::toString (look));
+    f.view->setFourDecks (hasFour);
+    f.view->setSize (size.getWidth() + 1, size.getHeight());    // at once, and not as it glides
+    f.view->setSize (size.getWidth(), size.getHeight());
+    f.frame();
+    INFO (size.toString() << ", " << (hasFour ? 4 : 2) << " decks, height " << height);
+
+    checkRoom (f.view->mixer());
+    checkNames (f.view->mixer(), f.view->mixer().names());
+    for (int d = 0; d < 4; ++d)
+    {
+        if (auto& strip = f.view->mixer().strip (d); strip.isVisible()) checkNames (strip, strip.names());
+        if (auto& deck = f.view->deckView (d); deck.isVisible())
+            for (const auto mode : { PadGrid::Mode::hotCue, PadGrid::Mode::sample }) { deck.padGrid().setMode (mode); f.frame(); checkRoom (deck); }
+    }
 }
 
 TEST_CASE ("Every key does one thing")

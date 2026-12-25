@@ -1,5 +1,6 @@
 #include "MixerView.h"
 #include "ui/controls/HoldMark.h"
+#include "ui/mixer/MixerMenu.h"
 
 namespace spritz::ui
 {
@@ -37,6 +38,8 @@ MixerView::MixerView (Source& s) : source (s), crossfader (crossfaderSpec(), Fad
     };
 
     add (trimSpec ("Main volume", engine::infoFor (engine::masterParam (MasterParam::gain)).max), "Main", MasterParam::gain, true);
+    add (trimSpec ("Volume of the samples", engine::infoFor (engine::masterParam (MasterParam::samplerGain)).max), "Samples", MasterParam::samplerGain, true);
+    add (volumeSpec ("Volume of the booth monitors"), "Booth", MasterParam::boothGain, false);
     add (volumeSpec ("Volume of the headphones"), "Phones", MasterParam::headphoneGain, false);
     auto mix = partSpec ("Headphones, from cue to main");
     mix.print = [] (double v) { return v < 0.01 ? juce::String ("cue only") : v > 0.99 ? juce::String ("main only") : juce::String (juce::roundToInt (v * 100.0)) + "% main"; };
@@ -44,6 +47,16 @@ MixerView::MixerView (Source& s) : source (s), crossfader (crossfaderSpec(), Fad
 
     addAndMakeVisible (crossfader);
     crossfader.setTicks (3);
+    addAndMakeVisible (microphone);
+    microphone.setIcon (Icon::mic);
+    microphone.setHint ("Microphone. The music steps back while somebody speaks. Right click for its level");
+    microphone.onPress = [this] { switchMicrophone (source, ! microphone.isLit()); };
+    microphone.onMenu = [this] { microphoneMenu (source).showMenuAsync (juce::PopupMenu::Options().withTargetComponent (microphone)); };
+    addAndMakeVisible (more);
+    more.setIcon (Icon::ellipsis);
+    more.setQuiet (true);
+    more.setHint ("Crossfader curve, split headphones and more");
+    more.onPress = more.onMenu = [this] { mixerMenu (source).showMenuAsync (juce::PopupMenu::Options().withTargetComponent (more)); };
     setFourDecks (false);
 }
 
@@ -59,6 +72,7 @@ void MixerView::frame (double seconds)
 {
     for (auto& s : strips) if (s->isVisible()) s->frame (seconds);
     crossfaderLink.frame (seconds);
+    microphone.setLit (source.snapshot().value (engine::masterParam (MasterParam::micGain)) > 0.0f);
     for (auto& m : masters)
     {
         m.link->frame (seconds);
@@ -69,10 +83,13 @@ void MixerView::frame (double seconds)
 void MixerView::resized()
 {
     auto area = getLocalBounds().reduced (6, 0).withTrimmedTop (4).withTrimmedBottom (6);
-    crossfader.setBounds (area.removeFromBottom (24).withSizeKeepingCentre (juce::jmin (190, area.getWidth() - 40), 24));
+    auto lowest = area.removeFromBottom (24);
+    microphone.setBounds (lowest.removeFromLeft (26).withSizeKeepingCentre (26, 20));
+    more.setBounds (lowest.removeFromRight (26).withSizeKeepingCentre (26, 20));
+    crossfader.setBounds (lowest.withSizeKeepingCentre (juce::jmin (190, lowest.getWidth() - 16), 24));
     area.removeFromBottom (6);
 
-    const int width = hasFour ? 61 : 84;
+    const int width = hasFour ? 62 : 84;
     auto left = area.removeFromLeft (hasFour ? 2 * width : width), right = area.removeFromRight (hasFour ? 2 * width : width);
     if (hasFour)
     {
@@ -104,6 +121,7 @@ void MixerView::paint (juce::Graphics& g)
 
 void MixerView::mouseDown (const juce::MouseEvent& e)
 {
-    for (auto& m : masters) if (m.isHeld && m.label.contains (e.getPosition())) m.link->giveBack();
+    for (auto& m : masters) if (m.isHeld && m.label.contains (e.getPosition())) return m.link->giveBack();
+    if (e.mods.isPopupMenu()) mixerMenu (source).showMenuAsync (juce::PopupMenu::Options().withMousePosition().withDeletionCheck (*this));
 }
 }
