@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spritz DJ</title>
+<meta name="description" content="A DJ program that an AI agent can play, with your own music. Free and open source, for macOS, Windows and Linux.">
+<meta property="og:title" content="Spritz DJ">
+<meta property="og:description" content="A DJ program that an AI agent can play, with your own music.">
+<meta property="og:image" content="https://sakethsripada.github.io/SpritzDJ/img/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0c0d">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="bar">
+  <a class="logo" href="#top"><img src="img/logo.svg" alt="Spritz DJ" width="155" height="30"></a>
+  <nav>
+    <a href="#listen">Listen</a>
+    <a href="#window">The window</a>
+    <a href="#connect">Connect</a>
+    <a href="https://github.com/SakethSripada/SpritzDJ/tree/main/docs">Docs</a>
+  </nav>
+  <a class="button small" href="https://github.com/SakethSripada/SpritzDJ">GitHub</a>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="words">
+    <h1>Hand your agent the&nbsp;decks.</h1>
+    <div>
+      <p>Spritz DJ is a DJ program that an AI agent can play. It picks from your music, writes every mix ahead of
+      time and checks how it sounds before the room hears it. Reach for a fader and it's yours again.</p>
+      <p class="actions">
+        <a class="button" id="get" href="#download">Download</a>
+        <a class="text" href="#listen">Hear a mix first</a>
+      </p>
+    </div>
+  </div>
+  <figure class="film" id="film">
+    <video src="media/film.mp4" poster="img/film.jpg" width="1600" height="970" muted loop playsinline preload="metadata"
+      aria-label="A recording of Spritz DJ: an agent plays two tracks together, and a hand takes over a fader"></video>
+    <button type="button" class="sound" aria-pressed="false">Sound on</button>
+    <figcaption aria-live="off"></figcaption>
+  </figure>
+</section>
+
+<section class="listen" id="listen">
+  <div class="head">
+    <h2>Hear one of its mixes</h2>
+    <p>These were planned through the same tools your agent gets, and recorded from the program. Follow the script as it
+    plays: those lines are the whole performance.</p>
+  </div>
+  <div class="player" id="player">
+    <div class="tabs" role="tablist" aria-label="Mixes"></div>
+    <div class="stage">
+      <button type="button" class="play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+      <div class="now"><b></b><span></span></div>
+      <output></output>
+    </div>
+    <canvas tabindex="0" role="slider" aria-label="Position in the mix" aria-valuemin="0"></canvas>
+    <div class="below">
+      <ol class="script"></ol>
+      <p class="about"></p>
+    </div>
+  </div>
+</section>
+
+<section class="ahead">
+  <h2>A language model is too slow to DJ. So it doesn't press the buttons.</h2>
+  <div class="columns">
+    <p>By the time a model has answered, the drop has passed. In Spritz DJ the agent writes the set as a plan, minutes
+    ahead, and the engine plays that plan to the sample. It can change its mind until just before a bar is heard.</p>
+    <p>It can have any mix rendered in the background and measured before it's due: are the beats together, do two voices
+    or two basses collide, do the keys fit, does the level jump. It reads the result and fixes what it says.</p>
+    <p>If the agent goes quiet, loses its connection or runs out of tokens, an autopilot that needs no AI at all carries
+    on from your library. The music doesn't stop.</p>
+  </div>
+  <div class="check" id="check"></div>
+</section>
+
+<section class="window" id="window">
+  <div class="head">
+    <h2>A real pair of decks underneath</h2>
+    <p>Close the agent and it's still a DJ program. Pick something to look at it closely.</p>
+  </div>
+  <div class="tour" id="tour">
+    <div class="glass"><img src="img/window.webp" width="2880" height="1800" alt="The window of Spritz DJ with two decks, the mixer, the library and the plan" loading="lazy"></div>
+    <div class="places"></div>
+  </div>
+  <dl class="facts">
+    <div><dt>Decks</dt><dd>Two or four, with sync, key lock, slip, scratching, hot cues, loops, rolls and beat jump</dd></div>
+    <div><dt>Stems</dt><dd>Vocals, melody, bass and drums, separated on your computer. Mute one, or lay it over another track</dd></div>
+    <div><dt>Library</dt><dd>Your folders, plus playlists, cues and grids from rekordbox and Serato</dd></div>
+    <div><dt>Mixer</dt><dd>Three-band EQ, filter, echo, reverb, flanger and more, headphone cue, a limiter at the end</dd></div>
+    <div><dt>Controllers</dt><dd>Pioneer DDJ-400, FLX4 and SB3, Denon MC7000, Hercules Inpulse 300 and 500, Numark Mixtrack Pro FX and Platinum FX, Akai, Korg and Novation. Any other MIDI controller can be taught</dd></div>
+    <div><dt>Output</dt><dd>Plays live, records what you hear, and exports a planned set to a file faster than it would play</dd></div>
+  </dl>
+</section>
+
+<section class="connect" id="connect">
+  <div>
+    <h2>Bring the agent you already use</h2>
+    <p>Spritz DJ speaks <a href="https://modelcontextprotocol.io">MCP</a>, so anything that can use tools can play it. The
+    program finds the ones below on your computer and connects them with one click, under Agents in the settings.
+    There is no account, and no key to paste.</p>
+    <p class="names">Claude Desktop, Claude Code, Codex, Gemini CLI, Cursor, LM Studio</p>
+    <p>Or do it by hand:</p>
+    <div class="code"><code>claude mcp add --scope user spritz-dj -- "/Applications/Spritz DJ.app/Contents/MacOS/spritz-dj-mcp" --as claude-code</code><button type="button">Copy</button></div>
+  </div>
+  <div class="allowed">
+    <h3>What it may do is up to you</h3>
+    <ul id="levels"></ul>
+    <p>A new agent can only watch until you allow more. Whatever knob you hold stays yours until you give it back.</p>
+  </div>
+</section>
+
+<section class="download" id="download">
+  <h2>Get Spritz DJ</h2>
+  <p>It's early. The builds work and are tested on all three systems, but they aren't signed yet, so macOS and Windows will
+  ask before they open one. GitHub wants you to be signed in to download them.</p>
+  <ul class="systems">
+    <li data-os="mac"><b>macOS</b><span>Apple silicon</span><a class="button" href="https://github.com/SakethSripada/SpritzDJ/actions/workflows/app.yml?query=is%3Asuccess">Latest build</a></li>
+    <li data-os="windows"><b>Windows</b><span>10 and 11, 64-bit</span><a class="button" href="https://github.com/SakethSripada/SpritzDJ/actions/workflows/app.yml?query=is%3Asuccess">Latest build</a></li>
+    <li data-os="linux"><b>Linux</b><span>64-bit</span><a class="button" href="https://github.com/SakethSripada/SpritzDJ/actions/workflows/app.yml?query=is%3Asuccess">Latest build</a></li>
+  </ul>
+  <p class="small">Open the newest run and take your system from Artifacts at the bottom. Or
+  <a href="https://github.com/SakethSripada/SpritzDJ/blob/main/CONTRIBUTING.md#building-and-testing">build it yourself</a>.</p>
+</section>
+
+</main>
+
+<footer>
+  <div class="foot">
+    <img src="img/logo.svg" alt="Spritz DJ" width="155" height="30">
+    <p>Free software under the <a href="https://github.com/SakethSripada/SpritzDJ/blob/main/LICENSE">AGPL&#8209;3.0</a>. Making
+    music rather than playing it? <a href="https://sakethsripada.github.io/SpritzDAW/">Spritz</a> is the studio that goes with it.</p>
+  </div>
+  <p class="credits" id="credits"></p>
+</footer>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
