@@ -17,7 +17,7 @@ function level(lane, t) {
 
 export function player(root) {
   const $ = q => root.querySelector(q)
-  const canvas = $('canvas'), g = canvas.getContext('2d'), button = $('.play'), script = $('.script'), audio = new Audio()
+  const canvas = $('canvas'), g = canvas.getContext('2d'), button = $('.play'), audio = new Audio()
   audio.preload = 'none'
   let mix, at = 0, seen = 0, frame = 0, drag, wide = 0, high = 0
 
@@ -61,13 +61,13 @@ export function player(root) {
     mix.decks.forEach((d, i) => {
       const top = i * (tall + gap)
       deck(d, top, tall, left, right)
-      // What the agent wrote for its bass, voice or fader
-      g.strokeStyle = '#5cc4a6'; g.lineWidth = 2; g.beginPath()
+      // The bass, voice or fader that makes the mix
+      g.strokeStyle = '#8fc742'; g.lineWidth = 2; g.beginPath()
       for (let p = 0; p <= wide; p += 3) { const y = top + tall - 4 - level(d.level, left + p / wide * view) * (tall - 8); p ? g.lineTo(p, y) : g.moveTo(p, y) }
       g.stroke()
       g.font = '12px Archivo, sans-serif'; g.fillStyle = '#0b0c0dd9'
       g.fillRect(4, top + tall - 24, g.measureText(d.lane).width + 20, 24)
-      g.fillStyle = '#5cc4a6'; g.fillText(d.lane, 14, top + tall - 8)
+      g.fillStyle = '#8fc742'; g.fillText(d.lane, 14, top + tall - 8)
       g.fillStyle = i ? '#dc5a40' : '#3f8fe0'; g.fillRect(0, top, 4, tall)
       g.font = '600 14px Archivo, sans-serif'
       const w = g.measureText(d.name).width
@@ -81,7 +81,6 @@ export function player(root) {
     draw()
     $('output').textContent = `${clock(at)} / ${clock(mix.seconds)}`
     canvas.ariaValueNow = Math.round(at); canvas.ariaValueText = clock(at)
-    ;[...script.children].forEach((li, i) => { const [from, to] = mix.lines[i]; li.className = at < from ? '' : at < to ? 'on' : 'past' })
   }
 
   // currentTime moves in jumps, so the picture runs on its own clock and is pulled towards it.
@@ -98,7 +97,6 @@ export function player(root) {
     ;[...$('.tabs').children].forEach((b, n) => { b.ariaSelected = n === i; b.tabIndex = n === i ? 0 : -1 })
     const chosen = mix = mixes[i]
     $('.now b').textContent = mix.title; $('.now span').textContent = mix.sub; $('.about').textContent = mix.about
-    script.replaceChildren(...mix.lines.map(l => Object.assign(document.createElement('li'), { textContent: l[2] })))
     canvas.ariaValueMax = Math.round(mix.seconds)
     audio.src = `media/${mix.id}.m4a`; at = 0
     if (!mix.decks) {

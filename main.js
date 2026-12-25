@@ -1,5 +1,6 @@
 import { player } from './mix.js'
-import { film, check, places, levels, credits } from './content.js'
+import { split } from './stems.js'
+import { film, gear, credits } from './content.js'
 
 const $ = (q, from = document) => from.querySelector(q)
 const make = (tag, props = {}, ...inside) => { const e = Object.assign(document.createElement(tag), props); e.append(...inside); return e }
@@ -30,41 +31,9 @@ const make = (tag, props = {}, ...inside) => { const e = Object.assign(document.
 
 player($('#player'))
 
-$('#check').append(...check.map(c => make('article', {},
-  make('header', {}, make('h3', { textContent: c.name }), make('strong', { textContent: c.score })),
-  make('pre', { textContent: c.text }))))
+split($('#split'))
 
-// The window: each place moves the picture there. [x, y, width] are shares of the picture.
-{
-  const image = $('#tour img'), list = $('#tour .places')
-  const look = (button, [x, y, w]) => {
-    for (const b of list.children) b.ariaPressed = b === button
-    image.style.transform = `scale(${1 / w}) translate(${-x * 100}%, ${-y * 100}%)`
-  }
-  for (const p of places) {
-    const b = make('button', { type: 'button' }, make('b', { textContent: p.name }), p.text)
-    b.onclick = () => look(b, p.at)
-    list.append(b)
-  }
-  look(list.firstChild, places[0].at)
-}
-
-// Each level includes those before it.
-{
-  const list = $('#levels')
-  const choose = i => [...list.children].forEach((li, n) => { li.className = n <= i ? 'in' : ''; li.firstChild.ariaPressed = n === i })
-  levels.forEach(([name, text], i) => {
-    const b = make('button', { type: 'button', onclick: () => choose(i) }, make('b', { textContent: name }), make('span', { textContent: text }))
-    b.onmouseenter = () => choose(i)
-    list.append(make('li', {}, b))
-  })
-  choose(0)
-}
-
-for (const b of document.querySelectorAll('.code button')) b.onclick = async () => {
-  await navigator.clipboard.writeText(b.previousElementSibling.textContent)
-  b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500)
-}
+$('.gear').append(...gear.map(([maker, names]) => make('div', {}, make('dt', { textContent: maker }), make('dd', { textContent: names.join(', ') }))))
 
 {
   const a = navigator.userAgent, names = { mac: 'Mac', windows: 'Windows', linux: 'Linux' }
